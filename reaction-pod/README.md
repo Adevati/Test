@@ -17,7 +17,7 @@ Each ring has its own LED strip and its own sealed light box, so the top and sid
 - **Logo:** the V is debossed 1 mm into the cap. Swap filament at 1.0 mm (or paint it) to colour it.
 - **Electronics:** everything sits inside. XIAO ESP32-C3, 2000 mAh LiPo, 5 V boost, level shifter, slide switch. USB-C charges from underneath.
 
-Open `index.html` through a local web server (`python3 -m http.server`, then visit `localhost:8000`) to orbit the real CAD. The viewer has exploded and section views, both cap types, and colour swatches for each ring.
+Open `index.html` through a local web server (`python3 -m http.server` in this folder, then visit `localhost:8000`) to orbit the real CAD. The viewer has exploded and section views, both cap types, and colour swatches for each ring.
 
 ## Printed parts
 
@@ -124,10 +124,12 @@ For 4 pods, print 4 of everything except the caps. Print as many push and proxim
 Everything is parametric in `cad/pod.scad` (OpenSCAD 2021.01 or newer). All parts are modelled in their assembled position. `print_orient=true` lays a part flat for printing.
 
 ```sh
-python3 tools/build.py      # export every part to stl/print, stl/assembly, stl/ghosts
+python3 tools/build.py      # export every part to stl/print, stl/assembly, stl/ghosts and mesh/ (viewer)
 python3 tools/check_fit.py  # pairwise interference check, cap at rest and pressed
 python3 tools/section.py    # redraw images/section_*.png
 ```
+
+`mesh/*.json` holds the same assembled meshes as `stl/assembly` and `stl/ghosts`, in a compact form the viewer loads: indexed Float32 vertices, base64-encoded. Print from `stl/print`, not from these.
 
 `build.py` and `check_fit.py` need `openscad`, `trimesh` and `manifold3d`. `section.py` also needs `matplotlib`, `scipy` and `networkx`. The check passes when it reports "no unexpected interference" for every cap state. These designed overlaps are expected:
 - the halo crush ribs
