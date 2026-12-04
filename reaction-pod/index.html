@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Pod Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a maker's spec sheet with a product reveal on top: exact, calm, a little cinematic
+   IDEA   the pod parked on a light-cycle grid, the CAD itself, not a rendering of it
+   PICTURE live 3D of the real STL parts; two glowing zones, exploded + section views, a "hit" button
+   COLOUR night grid #05080c in both themes (Tron mood), cyan #2fd9ff blue team, orange #ff8a1f, white text
+   TYPE   Saira 300 titles / 400 body / 600 labels, tabular figures; LAYOUT viewer band first, then tables */
+:root{color-scheme:dark;--bg:#05080c;--panel:#0b1118;--line:#1a2633;--ink:#e9f1f8;--mute:#8ea0b2;--blue:#2fd9ff;--orange:#ff8a1f;--good:#46f28c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:400;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 14px}
+h3{font-weight:600;font-size:17px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--mute);max-width:72ch}
+.wrap{max-width:1240px;margin:0 auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border-block:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,#0a1520 0%,var(--bg) 70%)}
+.view{position:relative;height:min(72vh,680px);min-height:380px}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;text-align:center}
+#load b{display:block;width:220px;height:3px;background:var(--line);margin:10px auto 0;position:relative;overflow:hidden}
+#load b i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+#tip{position:absolute;z-index:3;pointer-events:none;padding:4px 10px;border:1px solid var(--line);background:#0b1118e6;border-radius:6px;font-size:13px;display:none;white-space:nowrap}
+.hud{position:absolute;z-index:2;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.side{border-left:1px solid var(--line);background:#070c12cc;padding:16px;display:flex;flex-direction:column;gap:14px;max-height:min(72vh,680px);overflow:auto}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1118}
+.seg button{all:unset;cursor:pointer;padding:0 14px;min-height:40px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#14212e;color:var(--ink);box-shadow:inset 0 -2px 0 var(--blue)}
+.seg button:focus-visible,.sw:focus-visible,.btn:focus-visible,.plist button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;border:2px solid #0000;display:grid;place-items:center;position:relative}
+.sw::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.sw[data-c=off]::after{background:#1c252f;box-shadow:none;border:1px dashed #4b5b6b}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.btn{all:unset;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;background:#0b1118;border:1px solid var(--line)}
+.btn.hit{background:var(--blue);color:#001018;border-color:var(--blue);box-shadow:0 0 18px #2fd9ff88}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.plist{display:flex;flex-direction:column;gap:2px}
+.plist button{all:unset;cursor:pointer;display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;font-size:14px}
+.plist button:hover,.plist button[aria-pressed=true]{background:#132030}
+.plist i{width:12px;height:12px;border-radius:3px;background:var(--c);border:1px solid #ffffff30}
+.plist small{color:var(--mute);font-size:13px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.facts div{background:var(--bg);padding:14px 16px}
+.facts b{display:block;font-size:clamp(24px,2.4vw,30px);font-weight:300;line-height:1.1}
+.facts span{color:var(--mute);font-size:13px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:0;background:var(--c)}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#0b0f14}
+figcaption{color:var(--mute);font-size:13px;margin-top:6px}
+ol{padding-left:1.3em;margin:0}ol li{margin:0 0 8px;max-width:70ch}
+.note{color:var(--mute);font-size:13.5px}
+.scroll{overflow-x:auto}
+code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line);max-height:none}.cols{grid-template-columns:minmax(0,1fr)}.view{height:62vh}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.hud .btn{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band wrap">
+  <h1>Reaction pod: two light zones, one V, nine printed parts</h1>
+  <p class="lede">Ø127 × 34 mm. A glowing top ring and a separate side band, each lit by its own LED strip in a sealed light box. The strike cap can be pushable (three keyboard switches) or fixed (proximity sensor in the V). This is the actual CAD you print. Drag to orbit, then press <b>Hit</b>.</p>
+</header>
+
+<section class="stage" aria-label="3D prototype">
+  <div class="view" id="view">
+    <div id="load">Loading parts <span id="loadtxt">0 MB</span><b><i id="bar"></i></b></div>
+    <div id="tip"></div>
+    <div class="hud">
+      <button class="btn hit" id="hit" type="button">▶ Hit</button>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="assembled" aria-pressed="true">Assembled</button>
+        <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
+        <button type="button" data-view="section" aria-pressed="false">Section</button>
+      </div>
+    </div>
+  </div>
+  <aside class="side">
+    <div><div class="lbl">Top ring</div><div class="sws" data-zone="top"></div></div>
+    <div><div class="lbl">Side band</div><div class="sws" data-zone="side"></div></div>
+    <div><div class="lbl">Strike cap</div>
+      <div class="seg" role="group" aria-label="Cap type">
+        <button type="button" data-cap="push" aria-pressed="true">Push (switches)</button>
+        <button type="button" data-cap="prox" aria-pressed="false">Proximity</button>
+      </div></div>
+    <label class="chk"><input type="checkbox" id="ghost" checked> Show electronics and LED strips</label>
+    <div><div class="lbl">Parts (tap to isolate)</div><div class="plist" id="plist"></div></div>
+  </aside>
+</section>
+
+<section class="band wrap">
+  <div class="facts" id="facts"></div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Printed parts</h2>
+    <div class="scroll"><table class="stack" id="ptable"><thead><tr><th>Part</th><th>Material</th><th>Size (mm)</th><th>Print</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-top:10px">Everything fits a 220 × 220 bed (FlashForge Adventurer 5M). No supports on any part. Print the cap and the top body face-down for a clean strike surface.</p>
+  </div>
+  <div>
+    <h2>Key dimensions</h2>
+    <div class="scroll"><table id="dtable"><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>Cross-sections</h2>
+  <p class="lede">A true cut through the 90° switch tower. The side band and the top ring each have their own light box. The shared wall between them carries a strip on each face, so the two zones never bleed into each other.</p>
+  <div class="cols" style="margin-top:14px">
+    <figure><img src="images/section_full.png" alt="Full cross-section of the assembled pod" loading="lazy"><figcaption>Whole pod. Hatched blocks are space reserved for bought parts: battery, switches, IMU and LED strips.</figcaption></figure>
+    <figure><img src="images/section_edge.png" alt="Enlarged rim cross-section" loading="lazy"><figcaption>Rim detail: 4.0 mm LED-to-diffuser gap, the 2.5 mm cap travel to its hard stop, and the TPU bumper and foot.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Bought parts and reserved space</h2>
+    <div class="scroll"><table class="stack" id="btable"><thead><tr><th>Item</th><th>Space reserved</th><th>Where</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+    <h2>Assembly order</h2>
+    <ol id="steps"></ol>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>Check before you print four</h2>
+  <ol id="checks"></ol>
+  <p class="note" style="margin-top:14px">Bought-part sizes are reserved envelopes taken from the parts list (Adafruit 2011 LiPo, XIAO ESP32-C3, Pololu-class 5 V boost, LIS3DH, VCNL4040). Measure your actual boards before printing all four pods. Every dimension is a named parameter in <code>cad/pod.scad</code>.</p>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------- content -----------------
+const PARTS=[
+ {id:'top_body',name:'Top body',kind:'black',ex:44,mat:'Black PETG',size:'Ø124.0 × 30.0',print:'Upside-down, bezel on bed. 4 walls, 20 % gyroid. Press in 3 M3 heat-set inserts.'},
+ {id:'halo',name:'Halo (top ring)',kind:'glow',zone:'top',ex:64,mat:'Translucent PETG',size:'Ø100.6 / Ø88.4 × 3.0',print:'Flat, 100 % infill. Press-fits on 8 crush ribs.'},
+ {id:'cap_push',name:'Strike cap (push)',kind:'cap',ex:80,cap:'push',mat:'Black PETG',size:'Ø83.4 × 5.0 (face Ø81.6)',print:'Face-down. Optional filament swap at 1.0 mm colours the V.'},
+ {id:'cap_prox',name:'Strike cap (proximity)',kind:'cap',ex:80,cap:'prox',mat:'Black PETG',size:'Ø83.4 × 6.5',print:'Face-down. Ø7 sensor window inside the V.'},
+ {id:'v_inlay',name:'V colour layer',kind:'v',ex:80,mat:'Second colour, or paint',size:'in the 1.0 mm deboss',print:'Not a separate part. It is the colour you swap to at 1.0 mm.',noTable:1},
+ {id:'deck',name:'Sensor deck',kind:'dark',ex:20,mat:'Black PETG',size:'Ø87.2 × 14.5',print:'Upright. 3 switch towers that double as hard stops.'},
+ {id:'band',name:'Side band',kind:'glow',zone:'side',ex:12,mat:'Translucent PETG',size:'Ø121.0 / Ø117.0 × 12.7',print:'Upright, solid 2 mm wall (5 perimeters).'},
+ {id:'base',name:'Base',kind:'black',ex:-8,mat:'Black PETG',size:'Ø123.4 × 13.3',print:'Upright. Battery bay, XIAO cradle, USB-C and switch openings.'},
+ {id:'bumper',name:'Side bumper',kind:'tpu',ex:-16,mat:'TPU 95A',size:'Ø127.0 / Ø123.2 × 10.5',print:'Upright, 20–25 mm/s. Snaps into the base channel.'},
+ {id:'foot',name:'Foot ring',kind:'tpu',ex:-26,mat:'TPU 95A',size:'Ø118.1 / Ø107.9 × 3.5',print:'Flat. Presses into the dovetail groove.'},
+ {id:'lock_spacer',name:'Lock spacers ×3',kind:'dark',ex:20,cap:'prox',multi:[90,210,330],mat:'PETG',size:'20 × 20 × 2.5',print:'Proximity cap only. They lock the cap rigid.'}
+];
+const GHOSTS=[
+ {id:'battery',ex:-8,c:'#c7ced6',name:'LiPo 2000 mAh'},{id:'foam',ex:-8,c:'#333a42',name:'Foam pad'},
+ {id:'xiao',ex:-8,c:'#2fd16b',name:'XIAO ESP32-C3'},{id:'boost',ex:-8,c:'#3d7bff',name:'5 V boost'},
+ {id:'shifter',ex:-8,c:'#9b5cff',name:'Level shifter'},{id:'slide',ex:-8,c:'#9aa3ad',name:'Power switch'},
+ {id:'imu',ex:20,c:'#e7b33c',name:'LIS3DH IMU'},{id:'antenna',ex:20,c:'#ffd84d',name:'Wi-Fi antenna'},
+ {id:'mx',ex:20,c:'#ff4d4d',name:'MX-style switches',cap:'push'},{id:'prox',ex:80,c:'#2dd1c4',name:'VCNL4040 sensor',cap:'prox'},
+ {id:'strip_side',ex:44,c:'#fff3c4',name:'Side LED strip',strip:'side'},{id:'strip_top',ex:44,c:'#fff3c4',name:'Top LED strip',strip:'top'}
+];
+const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['2.5','mm cap travel to a hard stop (push)'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
+const DIMS=[
+ ['Overall diameter / height','Ø127.0 / 34.0'],['Strike face','Ø81.6, 4.0 thick'],['Top ring (halo), visible','Ø88.4 → Ø100.6'],
+ ['Side band, visible','Ø121.0, z 12.0 → 21.0'],['Side strip land (shared wall OD)','Ø105.0, z 10.5 → 22.5'],
+ ['Top strip land (tower OD)','Ø88.0, z 17.8 → 29.8'],['LED to diffuser gap, side','4.0'],['LED to reflector gap, top','4.5'],
+ ['Strip width accepted','10 or 12 mm'],['Lower electronics bay','Ø101 × 9.0 high'],['Upper bay (deck to cap)','Ø84 × 14.5 high'],
+ ['Battery pocket','62.4 × 37.4 × 8'],['Main walls / floor','2.0 / 2.5'],['Sliding clearance','0.2 per side'],
+ ['USB-C plug opening (underside)','8.5 × 13.0'],['Screws','3 × M3 × 10 countersunk into heat-set inserts']
+];
+const BOUGHT=[
+ ['WS2812B strip, 144/m (10–12 mm)','Side ≈ 330 mm (47 LEDs), top ≈ 277 mm (39 LEDs)','Side: shared wall OD. Top: tower OD.'],
+ ['LiPo 2000 mAh (Adafruit 2011)','60 × 36 × 7 + 1 mm foam','Base floor, under the deck'],
+ ['XIAO ESP32-C3','4.5 × 17.5 × 21.2, standing','Base cradle; USB-C faces down'],
+ ['5 V boost (Pololu U3V16F5 class)','25 × 13.8 × 8.1','Base floor'],
+ ['Level shifter (74AHCT125 board)','20 × 10 × 6','Base floor'],
+ ['Mini slide switch','15 × 8 × 8 envelope','Base floor; lever through underside slot'],
+ ['LIS3DH accelerometer','25.4 × 17.8 × 5','Deck centre pad (both cap types)'],
+ ['3 × MX-style switch + 3 × M3×6 grub screw','14 × 14 plate cut-out, 1.5 plate','Deck towers (push cap)'],
+ ['VCNL4040 breakout + Ø10 × 1 clear disc','25.3 × 17.8 × 4.6','Cradle under the prox cap'],
+ ['White vinyl tape, 12 mm','~320 mm','Top light-box reflector wall'],
+ ['3 × M3 heat-set insert, 3 × M3×10 countersunk','Ø4.2 × 6.5 holes','Top body bosses / base underside']
+];
+const STEPS=[
+ 'Heat-set the 3 M3 inserts into the top body bosses.',
+ 'Line the inside of the top light box (the outer wall, Ø101) with white vinyl tape.',
+ 'Wrap the top strip around the tower (Ø88) inside the light box, LEDs facing out. Feed its leads down through the floor hole at 128°.',
+ 'Wrap the side strip around the shared wall (Ø105), LEDs facing out. Feed its leads through the wall slot at 128°. Add JST connectors so the top can come off.',
+ 'Press the halo into its slot from the top until it sits on the two ledges.',
+ 'Base: place the battery on foam, the XIAO in its cradle (USB-C down), the slide switch, boost and level shifter.',
+ 'Deck: clip the 3 switches in (or nothing, for proximity), stick the LIS3DH on the centre pad, and pass the XIAO through its slot. Drop the deck onto the 3 column pins.',
+ 'Set the cap on the switch towers with its key tab at 90°. Set the band on the base step. Lower the top body over everything; the tower lip captures the cap.',
+ 'Drive 3 M3×10 countersunk screws up from underneath. Roll the bumper onto the base and press the foot ring into its groove.',
+ 'Push cap only: turn each grub screw until its switch clicks after about 1.5 mm of cap press.'
+];
+const CHECKS=[
+ '<b>Diffuser test.</b> Print a 30 mm slice of the band and hold it 4 mm from a lit strip. If you see dots, use the 144/m strip, a whiter filament, or 2.4 mm walls.',
+ '<b>Halo fit.</b> The crush ribs are 0.35 mm proud. Too tight: sand them. Loose: add three drops of clear CA under the halo.',
+ '<b>Switch height.</b> MX stem height varies by brand, so the 3 grub screws set the preload. Kailh Choc also fits the 14 mm cut-out but needs M3×10 grubs.',
+ '<b>Power.</b> 86 LEDs at full white is over 5 A. Cap firmware to about 1.5 A (FastLED setMaxPowerInVoltsAndMilliamps) and use a boost rated for it.',
+ '<b>Prox window.</b> Leave it open or fit a 1 mm clear acrylic disc. Printed clear PETG scatters IR and causes false triggers.'
+];
+const ZCOL={blue:'#2fd9ff',orange:'#ff8a1f',green:'#46f28c',red:'#ff3355',white:'#e8f4ff',off:'off'};
+
+$('#facts').innerHTML=FACTS.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+const KC={black:'#2a2f36',glow:'#5fe3ff',cap:'#3a4049',dark:'#3a4049',tpu:'#111',v:'#c9d6e2'};
+$('#ptable tbody').innerHTML=PARTS.filter(p=>!p.noTable).map(p=>`<tr><td><span class="dot" style="--c:${KC[p.kind]}"></span>${esc(p.name)}</td><td>${esc(p.mat)}</td><td class="n">${esc(p.size)}</td><td>${esc(p.print)}</td></tr>`).join('');
+$('#dtable tbody').innerHTML=DIMS.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join('');
+$('#btable tbody').innerHTML=BOUGHT.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+$('#steps').innerHTML=STEPS.map(s=>`<li>${esc(s)}</li>`).join('');
+$('#checks').innerHTML=CHECKS.map(s=>`<li>${s}</li>`).join('');
+for(const box of $$('.sws')){const z=box.dataset.zone;box.innerHTML=Object.entries(ZCOL).map(([k,c])=>`<button type="button" class="sw" data-c="${k}" style="--c:${c==='off'?'#000':c}" aria-label="${z} ${k}" aria-pressed="false"></button>`).join('');}
+
+// ---------------- 3D -----------------
+const state={top:'blue',side:'blue',cap:'push',view:'assembled',ghost:true,iso:null,explode:0,press:0,flash:0};
+const view=$('#view');
+let THREE,api;
+try{
+  THREE=await import('three');
+  const [{OrbitControls},{STLLoader},BGU,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RoomEnvironment}]=await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/STLLoader.js'),import('three/addons/utils/BufferGeometryUtils.js'),
+    import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/environments/RoomEnvironment.js')]);
+  api={OrbitControls,STLLoader,BGU,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment};
+}catch(e){$('#load').textContent='3D viewer could not load (no network access to the three.js CDN). The tables below are complete.';throw e}
+
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.85;R.localClippingEnabled=true;
+view.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#05080c');scene.fog=new THREE.Fog('#05080c',420,1100);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new api.RoomEnvironment(),0.04).texture;const ENV=0.28;
+const cam=new THREE.PerspectiveCamera(32,1,1,3000);cam.position.set(-30,210,190);
+const ctl=new api.OrbitControls(cam,R.domElement);ctl.target.set(0,12,0);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;ctl.minDistance=90;ctl.maxDistance=700;
+scene.add(new THREE.HemisphereLight('#cfe6f5','#05080c',0.18));
+const key=new THREE.DirectionalLight('#ffffff',1.1);key.position.set(120,220,160);scene.add(key);
+const rim=new THREE.DirectionalLight('#9fdcff',0.6);rim.position.set(-200,90,-180);scene.add(rim);
+const grid=new THREE.GridHelper(1600,64,'#1d9fd0','#0c3346');grid.material.transparent=true;grid.material.opacity=0.55;scene.add(grid);
+// floor glow
+const gc=document.createElement('canvas');gc.width=gc.height=128;{const g=gc.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.16}));
+glow.rotation.x=-Math.PI/2;glow.position.y=0.2;scene.add(glow);
+
+const comp=new api.EffectComposer(R);comp.addPass(new api.RenderPass(scene,cam));
+const bloom=new api.UnrealBloomPass(new THREE.Vector2(256,256),0.75,0.35,0.32);comp.addPass(bloom);comp.addPass(new api.OutputPass());
+
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);   // CAD is Z-up
+const clip=new THREE.Plane(new THREE.Vector3(-1,0,0),0);
+
+function cutMat(m,cut){m.side=THREE.DoubleSide;m.envMapIntensity=ENV;m.clippingPlanes=[clip];m.clipShadows=true;
+  m.onBeforeCompile=sh=>{sh.uniforms.cutColor={value:new THREE.Color(cut)};sh.fragmentShader='uniform vec3 cutColor;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(!gl_FrontFacing){diffuseColor.rgb=cutColor;}');};return m;}
+const mats={
+ black:()=>cutMat(new THREE.MeshPhysicalMaterial({color:'#121418',roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5}),'#59636e'),
+ dark:()=>cutMat(new THREE.MeshPhysicalMaterial({color:'#1a1d22',roughness:0.5}),'#6b7682'),
+ cap:()=>cutMat(new THREE.MeshPhysicalMaterial({color:'#15181c',roughness:0.35,clearcoat:0.5,clearcoatRoughness:0.35}),'#6b7682'),
+ tpu:()=>cutMat(new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:0.9}),'#3c4046'),
+ v:()=>cutMat(new THREE.MeshStandardMaterial({color:'#c9d6e2',roughness:0.35,metalness:0.6}),'#c9d6e2'),
+ glow:()=>cutMat(new THREE.MeshStandardMaterial({color:'#2a3238',roughness:0.75,transparent:true,opacity:0.92,emissive:'#2fd9ff',emissiveIntensity:1.1}),'#9fe9ff')
+};
+const objs={};
+const loader=new api.STLLoader();
+function geom(buf){let g=loader.parse(buf);g.deleteAttribute('normal');g=api.BGU.mergeVertices(g,1e-3);g=api.BGU.toCreasedNormals(g,Math.PI/7);return g;}
+
+async function fetchAll(list){
+  let got=0;const total=list.length;const bufs={};
+  await Promise.all(list.map(async([id,url])=>{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+    const rd=r.body.getReader();const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;got+=value.length;
+      $('#loadtxt').textContent=(got/1048576).toFixed(1)+' MB';}
+    const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}bufs[id]=b.buffer;
+    $('#bar').style.width=Math.round(100*Object.keys(bufs).length/total)+'%';}));
+  return bufs;
+}
+const list=[...PARTS.map(p=>[p.id,`stl/assembly/${p.id}.stl`]),...GHOSTS.map(g=>['g_'+g.id,`stl/ghosts/${g.id}.stl`])];
+let bufs;
+try{bufs=await fetchAll(list)}catch(e){$('#load').textContent='Could not load the STL files: '+e.message;throw e}
+for(const p of PARTS){const g=geom(bufs[p.id]);const mk=()=>{const m=new THREE.Mesh(g,mats[p.kind]());m.userData.part=p;return m};
+  let o;if(p.multi){o=new THREE.Group();for(const a of p.multi){const m=mk();m.rotation.z=a*Math.PI/180;o.add(m)}}else o=mk();
+  o.userData.part=p;root.add(o);objs[p.id]=o;
+  if(p.kind==='black'||p.kind==='cap'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55,clippingPlanes:[clip]}));o.add(e)}}
+for(const gh of GHOSTS){const g=geom(bufs['g_'+gh.id]);const m=new THREE.Mesh(g,cutMat(new THREE.MeshStandardMaterial({color:gh.c,roughness:0.6,transparent:true,opacity:gh.strip?0.95:0.8,emissive:gh.strip?gh.c:'#000',emissiveIntensity:gh.strip?0.25:0}),gh.c));
+  m.userData.part={name:gh.name,ghost:1,...gh};root.add(m);objs['g_'+gh.id]=m;}
+$('#load').remove();
+
+// ---------------- state -> scene -----------------
+const col=k=>ZCOL[k]==='off'?null:new THREE.Color(ZCOL[k]);
+function applyColors(){
+  const f=state.flash;
+  for(const [id,zone] of [['halo','top'],['band','side']]){const m=objs[id].material;const c=col(zone==='top'?state.top:state.side);
+    if(f>0){m.emissive.set(ZCOL.green);m.emissiveIntensity=1.1+2.2*f}
+    else if(c){m.emissive.copy(c);m.emissiveIntensity=1.1}else{m.emissive.set('#000');m.emissiveIntensity=0}
+    if(f>0)m.color.set(ZCOL.green).multiplyScalar(0.45);else if(c)m.color.copy(c).multiplyScalar(0.45);else m.color.set('#4a555e');}
+  const s=col(state.side)||col(state.top);glow.material.color.copy(f>0?new THREE.Color(ZCOL.green):s||new THREE.Color('#0a1520'));glow.material.opacity=s||f>0?0.16:0.05;
+}
+function visible(id,p){
+  if(p.cap&&p.cap!==state.cap)return false;
+  if(p.ghost&&!state.ghost&&!p.strip)return false;
+  if(p.ghost&&p.strip&&!state.ghost&&state.view!=='section')return false;
+  return true;
+}
+function applyVis(){
+  for(const [id,o] of Object.entries(objs)){const p=o.userData.part;o.visible=visible(id,p);
+    const iso=state.iso&&state.iso!==id&&!(state.iso==='cap_'+state.cap&&id==='v_inlay');
+    o.traverse(n=>{if(!n.material)return;const base=n.isMesh?(p.kind==='glow'?0.92:p.ghost?(p.strip?0.95:0.8):1):0.55;const op=iso?(n.isMesh?0.08:0):base;
+      const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;n.material.depthWrite=!iso;});}
+  clip.constant=state.view==='section'?0:1e4;
+}
+function layout(){
+  const ex=state.explode;
+  for(const [id,o] of Object.entries(objs)){const p=o.userData.part;let z=(p.ex||0)*ex;
+    if(id==='cap_push'||id==='cap_prox'||id==='v_inlay'||id==='g_prox')z-=2.5*state.press;o.position.z=z;}
+}
+function setView(v){state.view=v;$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  tweenTo(v==='exploded'?1:0);
+  if(v==='section')camTo([158,42,34],[0,14,0]);else if(v==='exploded')camTo([190,170,250],[0,30,0]);else camTo([-30,210,190],[0,12,0]);
+  applyVis();}
+let tw=null;function tweenTo(t){tw={from:state.explode,to:t,t0:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:700}}
+let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+// ---------------- controls -----------------
+$$('.sws').forEach(box=>box.addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;state[box.dataset.zone]=b.dataset.c;sync();}));
+$$('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$$('[data-cap]').forEach(b=>b.addEventListener('click',()=>{state.cap=b.dataset.cap;if(state.iso&&state.iso.startsWith('cap_'))state.iso='cap_'+state.cap;sync();}));
+$('#ghost').addEventListener('change',e=>{state.ghost=e.target.checked;applyVis()});
+let hitT=-1;$('#hit').addEventListener('click',()=>{hitT=performance.now()});
+function sync(){
+  $$('.sws').forEach(box=>$$('.sw',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===state[box.dataset.zone])));
+  $$('[data-cap]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cap===state.cap));
+  $('#plist').innerHTML=PARTS.filter(p=>!p.cap||p.cap===state.cap).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${KC[p.kind]}"></i><span>${esc(p.name)}</span><small>${esc(p.mat)}</small></button>`).join('');
+  applyColors();applyVis();
+}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.iso=state.iso===b.dataset.id?null:b.dataset.id;sync();});
+
+// hover / tap labels
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let downAt=null;
+function pick(ev){const r=R.domElement.getBoundingClientRect();ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,cam);
+  const hits=ray.intersectObjects(Object.values(objs).filter(o=>o.visible),true).filter(h=>h.object.isMesh&&(state.view!=='section'||h.point.x<=0.01)&&h.object.material.opacity>0.2);
+  return hits[0]?(hits[0].object.userData.part||hits[0].object.parent.userData.part):null}
+R.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'||ev.buttons)return tip.style.display='none';const p=pick(ev);
+  if(!p){tip.style.display='none';return}const r=view.getBoundingClientRect();tip.textContent=p.name+(p.size?'  ·  '+p.size:'');tip.style.display='block';
+  tip.style.left=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-r.top+14)+'px';});
+R.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+R.domElement.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]});
+R.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])>5)return;const p=pick(ev);
+  if(p&&!p.ghost&&p.id){state.iso=state.iso===p.id?null:p.id;sync()}else if(!p&&state.iso){state.iso=null;sync()}});
+
+// ---------------- loop -----------------
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);bloom.setSize(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+function frame(t){
+  if(tw){const k=Math.min(1,(t-tw.t0)/tw.d);state.explode=tw.from+(tw.to-tw.from)*ease(k);if(k>=1)tw=null}
+  if(ct){const k=Math.min(1,(t-ct.s)/ct.d),e=ease(k);cam.position.lerpVectors(ct.p0,ct.p1,e);ctl.target.lerpVectors(ct.t0v,ct.t1,e);if(k>=1)ct=null}
+  if(hitT>=0){const d=t-hitT;state.press=d<70?d/70:d<230?1-(d-70)/160:0;state.flash=d<70?0:d<900?1-(d-70)/830:0;if(d>900){hitT=-1;state.press=0;state.flash=0}applyColors()}
+  layout();ctl.update();comp.render();requestAnimationFrame(frame);
+}
+sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
