@@ -5,10 +5,9 @@ cd "$(dirname "$0")"
 mkdir -p stl
 build() { echo "-> stl/$1.stl"; openscad -q -o "stl/$1.stl" "${@:3}" "$2"; }
 # One-gate finish kit
-build sensor_pod_body  sensor_pod.scad    -D 'part="body"'
-build sensor_pod_base  sensor_pod.scad    -D 'part="base"'
-build display_box      display_box.scad   -D 'part="box"'
-build display_box_lid  display_box.scad   -D 'part="lid"'
+build display_box        display_box.scad   -D 'part="box"'
+build display_box_mirror display_box.scad   -D 'part="box_mirror"'
+build display_box_lid    display_box.scad   -D 'part="lid"'
 build bar_clamp        display_frame.scad -D 'part="bar_clamp"'
 build box_clamp        display_frame.scad -D 'part="box_clamp"'
 build tripod_adapter   tripod_adapter.scad

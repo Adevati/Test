@@ -20,7 +20,7 @@ of sight.
 | 5 mm LED + 220 Ω resistor | Status light. |
 | 3.5 mm panel-mount stereo jack + 1 kΩ, 10 kΩ resistors + 100 nF capacitor | Optional: start button, touch pad or pressure mat. |
 | USB power bank (≥ 5,000 mAh) + USB cable for the ESP32 | The gate draws about 0.2 A, so a 5,000 mAh bank lasts about 15 h. |
-| ¾" PVC pole + rebar stake | As for the finish post. |
+| ¾" PVC pole + rebar stake | The spare half of the 10 ft pipe works. |
 
 Print `gate_head_body.stl`, `gate_head_lid.stl` and `pole_socket.stl` (PETG,
 no supports). For the optional touch pad, print `button_puck.stl` and

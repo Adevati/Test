@@ -19,6 +19,6 @@
 #define PIN_P10_OE       22   // HUB12 pin 1   "OE"           (via 74HCT245)
 #define PIN_P10_A        32   // HUB12 pin 2   "A"            (via 74HCT245)
 #define PIN_P10_B        33   // HUB12 pin 4   "B"            (via 74HCT245)
-#define PIN_BUZZER        4   // 1k -> NPN base; beeper (SFM-27) between 5V and collector
+#define PIN_BUZZER        4   // optional beeper: buzzer-module I/O pin, or 1k -> NPN base (SFM-27)
 #define PIN_BTN_START    27   // START/STOP button to GND
 #define PIN_BTN_MODE     14   // MODE button to GND

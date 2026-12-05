@@ -13,8 +13,8 @@
 #endif
 
 // ---- 1b. Which kit did you build? (scoreboard only) ------------------------
-//   1 = ONE-GATE FINISH KIT: scoreboard + one TF-Luna wired to it as the finish
-//       line. No start sensor: runs start from the scoreboard's countdown.
+//   1 = ONE-GATE FINISH KIT: scoreboard with one TF-Luna (inside its box) as the
+//       finish line. No start sensor: runs start from the scoreboard's countdown.
 //       MODE cycles COUNT -> SOLO -> LAP, and the aux input (GPIO25) acts as a
 //       second START/STOP button, e.g. for a wireless key-fob remote.
 //   0 = FULL KIT with wireless gate heads: MODE cycles GATE, LAP, PAD, COUNT, SOLO.
@@ -57,7 +57,7 @@
 #define GO_HOLD_MIN_MS      500   // after "1" the board shows SET and waits a random
 #define GO_HOLD_MAX_MS      1500  // time in this range before GO, so nobody can time
                                   // the start. Set both to 0 for a steady 3-2-1-GO.
-#define BEEP_DISTANCE_FT    0     // Leave 0 if athletes start on the board's "GO"
+#define BEEP_DISTANCE_FT    0     // Only matters with the optional beeper. Leave 0 if athletes start on the board's "GO"
                                   // (light is instant). If they start on the BEEP,
                                   // enter their distance from the scoreboard in feet:
                                   // the clock then starts when the sound reaches them
@@ -75,5 +75,5 @@
 #define POWER_BUDGET_MA         2200     // panel current cap; keep under your power bank's 5 V rating
 #define DEFAULT_BRIGHTNESS      100      // percent (MODE long-press cycles 100/60/35/15)
 
-// ---- 7. Buzzer -------------------------------------------------------------
+// ---- 7. Buzzer (optional add-on on GPIO4; nothing breaks if none is fitted) --
 #define BUZZER_ACTIVE_LOW       0        // 1 for "low level trigger" buzzer modules
