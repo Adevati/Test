@@ -238,6 +238,85 @@ static void testRaceCountdown() {
   CHECK(r.state() == RaceState::FalseStart);
   r.update(u + 4600 * MS);
   CHECK(r.state() == RaceState::Ready);
+  // random SET hold: after "1" the board shows SET (0) and GO comes hold ms later
+  const int64_t v = u + 10000 * MS;
+  r.setGoHoldMs(1234);
+  CHECK(r.onButton(v) == SND_TICK);
+  CHECK(r.update(v + 2000 * MS) == SND_TICK && r.countdownValue(v + 2000 * MS) == 1);
+  CHECK(r.update(v + 3000 * MS) == SND_NONE && r.countdownValue(v + 3000 * MS) == 0);
+  CHECK(r.state() == RaceState::Countdown);
+  // a start-gate break during SET is still a false start (checked on a copy)
+  RaceTimer f = r;
+  CHECK(f.onTrigger({v + 3500 * MS, ROLE_START, EV_BEAM}, v + 3500 * MS) == SND_FAULT);
+  CHECK(r.update(v + 4233 * MS) == SND_NONE);
+  CHECK(r.update(v + 4240 * MS) == SND_GO && r.state() == RaceState::Running);
+  CHECK(r.elapsedMs(v + 4240 * MS) == 6);  // clock started exactly at GO (v + 4234 ms)
+  // beep-distance offset: 120 ft -> the clock starts ~107 ms after GO
+  RaceTimer b(cfg());
+  b.setMode(Mode::Countdown);
+  b.setGoOffsetUs(120LL * 1000000 / 1125);
+  CHECK(b.onButton(0) == SND_TICK);
+  CHECK(b.update(3000 * MS) == SND_GO && b.state() == RaceState::Running);
+  CHECK(b.elapsedMs(3050 * MS) == 0);     // sound still on its way
+  CHECK(b.elapsedMs(3200 * MS) == 93);    // 200 - 106.7 ms
+}
+
+static void testRaceSolo() {
+  RaceTimer r(cfg());
+  r.setSoloSeconds(20);
+  r.setMode(Mode::Solo);
+  CHECK(r.soloSeconds() == 20);
+  const int64_t t = 5'000 * MS;
+  CHECK(r.onButton(t) == SND_CLICK);  // press acknowledged, walk-back starts
+  CHECK(r.state() == RaceState::Countdown && r.countdownValue(t) == 20);
+  // walking back through the finish beam during the countdown is ignored
+  CHECK(r.onTrigger({t + 2000 * MS, ROLE_FINISH, EV_BEAM}, t + 2000 * MS) == SND_NONE);
+  CHECK(r.state() == RaceState::Countdown);
+  // sounds: chirp at 15 / 10 / 5 left, ticks at 3 / 2 / 1, nothing in between
+  int chirps = 0, ticks = 0, other = 0;
+  Sound last = SND_NONE;
+  for (int64_t u = t; u < t + 20000 * MS; u += 10 * MS) {
+    const Sound sd = r.update(u);
+    if (sd == SND_CHIRP) ++chirps;
+    else if (sd == SND_TICK) ++ticks;
+    else if (sd != SND_NONE) { ++other; last = sd; }
+  }
+  CHECK(chirps == 3 && ticks == 3 && other == 0 && last == SND_NONE);
+  CHECK(r.countdownValue(t + 17500 * MS) == 3);
+  CHECK(r.countdownValue(t + 19990 * MS) == 1);
+  CHECK(r.update(t + 20002 * MS) == SND_GO && r.state() == RaceState::Running);
+  CHECK(r.elapsedMs(t + 20002 * MS) == 2);  // clock started exactly at GO
+  CHECK(r.onTrigger({t + 26500 * MS, ROLE_FINISH, EV_BEAM}, t + 26500 * MS) == SND_FINISH);
+  CHECK(r.resultMs() == 6500);
+  // a press during the walk-back cancels it
+  const int64_t u = t + 40000 * MS;
+  CHECK(r.onButton(u) == SND_CLICK);
+  CHECK(r.onButton(u + 3000 * MS) == SND_CANCEL && r.state() == RaceState::Ready);
+  // limits
+  r.setSoloSeconds(1);   CHECK(r.soloSeconds() == 5);
+  r.setSoloSeconds(500); CHECK(r.soloSeconds() == 99);
+  // COUNT still counts 3 steps after SOLO was used
+  r.setMode(Mode::Countdown);
+  CHECK(r.onButton(u + 9000 * MS) == SND_TICK && r.countdownValue(u + 9000 * MS) == 3);
+}
+
+static void testModeOrder() {
+  // one-gate kit: COUNT -> SOLO -> LAP -> COUNT; modes needing a start sensor are skipped
+  CHECK(RaceTimer::firstMode(true) == Mode::Countdown);
+  CHECK(RaceTimer::nextMode(Mode::Countdown, true) == Mode::Solo);
+  CHECK(RaceTimer::nextMode(Mode::Solo, true) == Mode::Lap);
+  CHECK(RaceTimer::nextMode(Mode::Lap, true) == Mode::Countdown);
+  CHECK(RaceTimer::nextMode(Mode::Gate, true) == Mode::Countdown);  // saved from a full kit
+  CHECK(!RaceTimer::modeAllowed(Mode::Gate, true) && !RaceTimer::modeAllowed(Mode::Pad, true));
+  // full kit: all five, starting with GATE
+  CHECK(RaceTimer::firstMode(false) == Mode::Gate);
+  Mode m = Mode::Gate;
+  for (int i = 0; i < 5; ++i) {
+    CHECK(RaceTimer::modeAllowed(m, false));
+    m = RaceTimer::nextMode(m, false);
+  }
+  CHECK(m == Mode::Gate);
+  CHECK(!strcmp(RaceTimer::modeName(Mode::Solo), "SOLO"));
 }
 
 // ------------------------------------------------------ display / gfx ----
@@ -271,14 +350,19 @@ static void testGfx() {
   // everything we ever draw must fit on 64 columns
   const char* bigs[] = {"99.99", "9:59.9", "99:59", "99.9 ", "0.00"};
   for (const char* s : bigs) CHECK(gfx::bigTextWidth(s) <= FrameBuffer::kWidth - 1);
-  const char* words[] = {"GATE", "LAP", "PAD", "COUNT", "FALSE", "SET", "GO"};
+  const char* words[] = {"GATE", "LAP", "PAD", "COUNT", "SOLO", "FALSE", "SET", "GO"};
   for (const char* s : words) CHECK(gfx::smallTextWidth(s, 2) <= FrameBuffer::kWidth);
   CHECK(gfx::smallTextWidth("S*185 OK", 1) <= FrameBuffer::kWidth - 1);
   CHECK(gfx::smallTextWidth("STEP OUT", 1) <= FrameBuffer::kWidth);
+  CHECK(gfx::smallTextWidth("SOLO 60S", 1) <= FrameBuffer::kWidth - 1);
+  CHECK(gfx::smallTextWidth("60 SEC", 1) <= FrameBuffer::kWidth);
+  CHECK(gfx::smallTextWidth("393 IN", 1) <= FrameBuffer::kWidth);
+  CHECK(gfx::bigTextWidth("60") <= FrameBuffer::kWidth);
   // READY screen: mode tag must not touch the big "0.00"
   CHECK(gfx::smallTextWidth("GATE", 1) < FrameBuffer::kWidth - 1 - gfx::bigTextWidth("0.00"));
   CHECK(gfx::smallTextWidth(RaceTimer::modeTag(Mode::Countdown), 1) <=
         gfx::smallTextWidth("GATE", 1));
+  CHECK(gfx::smallTextWidth(RaceTimer::modeTag(Mode::Solo), 1) <= gfx::smallTextWidth("GATE", 1));
 
   // decimal point stays put between running ("12.3 ") and final ("12.34")
   FrameBuffer a, c;
@@ -299,9 +383,8 @@ static void testGfx() {
   }
   {
     FrameBuffer f;
-    gfx::drawSmallText(f, 0, 0, "GATE", 1);
-    gfx::drawSmallText(f, 0, 9, "S", 1);
-    gfx::drawSmallText(f, 12, 9, "F", 1);
+    gfx::drawSmallText(f, 0, 0, "CNT", 1);
+    gfx::drawSmallText(f, 0, 9, "F", 1);
     gfx::drawBigTextRight(f, 63, "0.00");
     preview("ready screen", f);
   }
@@ -312,13 +395,23 @@ static void testGfx() {
   }
   {
     FrameBuffer f;
+    gfx::drawBigTextCentered(f, "20");
+    preview("SOLO walk-back 20", f);
+  }
+  {
+    FrameBuffer f;
     gfx::drawBigTextCentered(f, "3");
     preview("countdown 3", f);
   }
   {
     FrameBuffer f;
-    gfx::drawSmallText(f, 1, 0, "S 185 OK", 1);
-    gfx::drawSmallText(f, 1, 9, "F*210 BK", 1);
+    gfx::drawSmallTextCentered(f, 1, "GO", 2);
+    preview("GO", f);
+  }
+  {
+    FrameBuffer f;
+    gfx::drawSmallText(f, 1, 0, "F* 72 OK", 1);
+    gfx::drawSmallText(f, 1, 9, "SOLO 20S", 1);
     preview("setup screen", f);
   }
 
@@ -387,6 +480,8 @@ int main(int argc, char** argv) {
   testRaceLap();
   testRacePad();
   testRaceCountdown();
+  testRaceSolo();
+  testModeOrder();
   testGfx();
   testScanOrder();
   if (previewOut) fclose(previewOut);

@@ -1,14 +1,18 @@
 // DISPLAY / BASE UNIT firmware: drives the P10 LED panels, runs the timer,
-// listens to the gate heads, and has its own optional local sensor port
-// (TF-Luna on UART2) and 3.5 mm aux jack.
+// reads its own wired TF-Luna (UART2), its aux input (GPIO25), and listens to
+// any wireless gate heads.
 //
-// START/STOP button : short = manual start / stop (COUNT mode: begin 3-2-1)
+// START/STOP button : short = manual start / stop (COUNT / SOLO: begin the countdown)
 //                     hold 1.5 s = reset / cancel the run
-// MODE button       : short = next mode (GATE, LAP, PAD, COUNT)
+// MODE button       : short = next mode (one-gate kit: COUNT, SOLO, LAP;
+//                     full kit: GATE, LAP, PAD, COUNT, SOLO)
 //                     hold 1.5 s = next brightness (100/60/35/15 %)
-// Both, hold 3 s    : setup screen (live gate distances). In setup:
-//                     MODE short = local sensor role START/FINISH,
-//                     START hold 1.5 s = teach local sensor, START short = exit.
+// Both, hold 3 s    : setup screen (live sensor distance). In setup:
+//                     START hold 1.5 s = teach the wired sensor, START short = exit,
+//                     one-gate kit: MODE short = SOLO countdown length;
+//                     full kit: MODE short = wired sensor START/FINISH,
+//                               MODE hold = SOLO countdown length.
+// One-gate kit: the aux input is a second START/STOP button (e.g. a remote).
 #include "config.h"
 #if BUILD_DISPLAY_UNIT
 
@@ -42,6 +46,7 @@ constexpr int64_t kTeachWaitUs = 3000000;
 constexpr int64_t kTeachMeasureUs = 1000000;
 constexpr int64_t kMaxEventAgeUs = 3000000;
 constexpr uint8_t kBright[] = {100, 60, 35, 15};
+constexpr uint8_t kSoloS[] = {10, 15, 20, 30, 45, 60};
 constexpr size_t kMaxNodes = 6;
 constexpr size_t kTeachMax = 300;
 
@@ -92,6 +97,9 @@ uint16_t teachSamples[kTeachMax];
 size_t teachN = 0;
 
 int64_t nowUs() { return esp_timer_get_time(); }
+
+// distances are measured in cm; the setup screen can show inches
+unsigned toUnits(unsigned cm) { return DISPLAY_INCHES ? (cm * 100 + 127) / 254 : cm; }
 
 // ---------------------------------------------------------------- sound ----
 void playSound(Sound s, int64_t t) {
@@ -220,7 +228,7 @@ void finishTeach(int64_t t) {
   prefs.putUShort("range", range);
   teach = Teach::Idle;
   char buf[12];
-  snprintf(buf, sizeof(buf), "%uCM", range);
+  snprintf(buf, sizeof(buf), DISPLAY_INCHES ? "%u IN" : "%uCM", toUnits(range));
   showOverlay(ok ? "RANGE" : "DEFAULT", buf, false, t);
   overlay.untilUs = t + 3000000;
   playSound(ok ? SND_FINISH : SND_FAULT, t);
@@ -261,20 +269,31 @@ void drawStatusLetter(int x, int y, uint8_t role, char letter, int64_t t) {
   gfx::drawSmallText(fb, x, y, s, 1);
 }
 
+// One setup-screen line: letter, '*' if it is the wired sensor, distance, state
+void drawSensorLine(int y, uint8_t role, char letter, int64_t t) {
+  uint16_t dist;
+  bool local;
+  const int st = roleStatus(role, t, &dist, &local);
+  static const char* kState[] = {"--", "OK", "BK", "ER"};
+  char d[6];
+  const unsigned v = toUnits(dist);
+  if (st == 0 || st == 3 || dist == 0) snprintf(d, sizeof(d), "---");
+  else snprintf(d, sizeof(d), "%3u", v > 999 ? 999 : v);
+  char line[16];
+  snprintf(line, sizeof(line), "%c%c%s %s", letter, local ? '*' : ' ', d, kState[st]);
+  gfx::drawSmallText(fb, 1, y, line, 1);
+}
+
 void renderSetup(int64_t t) {
-  for (int i = 0; i < 2; ++i) {
-    const uint8_t role = i == 0 ? ROLE_START : ROLE_FINISH;
-    uint16_t dist;
-    bool local;
-    const int st = roleStatus(role, t, &dist, &local);
-    static const char* kState[] = {"--", "OK", "BK", "ER"};
-    char d[6];
-    if (st == 0 || st == 3 || dist == 0) snprintf(d, sizeof(d), "---");
-    else snprintf(d, sizeof(d), "%3u", dist > 999 ? 999 : dist);
-    char line[16];
-    snprintf(line, sizeof(line), "%c%c%s %s", i == 0 ? 'S' : 'F', local ? '*' : ' ', d, kState[st]);
-    gfx::drawSmallText(fb, 1, i == 0 ? 0 : 9, line, 1);
-  }
+#if ONE_GATE_KIT
+  drawSensorLine(0, ROLE_FINISH, 'F', t);
+  char line[16];
+  snprintf(line, sizeof(line), "SOLO %dS", race.soloSeconds());
+  gfx::drawSmallText(fb, 1, 9, line, 1);
+#else
+  drawSensorLine(0, ROLE_START, 'S', t);
+  drawSensorLine(9, ROLE_FINISH, 'F', t);
+#endif
 }
 
 void render(int64_t t) {
@@ -303,21 +322,31 @@ void render(int64_t t) {
       case RaceState::Ready:
         // top-left: mode tag; bottom-left: start/finish gate status letters
         gfx::drawSmallText(fb, 0, 0, RaceTimer::modeTag(race.mode()), 1);
+#if ONE_GATE_KIT
+        drawStatusLetter(0, 9, ROLE_FINISH, 'F', t);
+#else
         drawStatusLetter(0, 9, ROLE_START, 'S', t);
         drawStatusLetter(12, 9, ROLE_FINISH, 'F', t);
+#endif
         gfx::formatFinal(buf, sizeof(buf), 0);
         gfx::drawBigTextRight(fb, FrameBuffer::kWidth - 1, buf);
         break;
       case RaceState::Set:
         gfx::drawSmallTextCentered(fb, 1, "SET", 2);
         break;
-      case RaceState::Countdown:
-        snprintf(buf, sizeof(buf), "%d", race.countdownValue(t));
-        gfx::drawBigTextCentered(fb, buf);
+      case RaceState::Countdown: {
+        const int v = race.countdownValue(t);
+        if (v == 0) {
+          gfx::drawSmallTextCentered(fb, 1, "SET", 2);
+        } else {
+          snprintf(buf, sizeof(buf), "%d", v);
+          gfx::drawBigTextCentered(fb, buf);
+        }
         break;
+      }
       case RaceState::Running: {
         const uint32_t ms = race.elapsedMs(t);
-        if (race.mode() == Mode::Countdown && ms < 600) {
+        if ((race.mode() == Mode::Countdown || race.mode() == Mode::Solo) && ms < 600) {
           gfx::drawSmallTextCentered(fb, 1, "GO", 2);
         } else {
           gfx::formatRunning(buf, sizeof(buf), ms);
@@ -343,12 +372,44 @@ void render(int64_t t) {
 }
 
 // -------------------------------------------------------------- buttons ----
+void showModeOverlay(Mode m, int64_t t) {
+  if (m == Mode::Solo) {
+    char buf[12];
+    snprintf(buf, sizeof(buf), "%d SEC", race.soloSeconds());
+    showOverlay("SOLO", buf, false, t);
+  } else {
+    showOverlay(RaceTimer::modeName(m), nullptr, true, t);
+  }
+}
+
 void nextMode(int64_t t) {
-  const Mode m = (Mode)(((uint8_t)race.mode() + 1) % (uint8_t)Mode::Count);
+  const Mode m = RaceTimer::nextMode(race.mode(), ONE_GATE_KIT);
   race.setMode(m);
   prefs.putUChar("mode", (uint8_t)m);
-  showOverlay(RaceTimer::modeName(m), nullptr, true, t);
+  showModeOverlay(m, t);
   playSound(SND_CLICK, t);
+}
+
+void nextSoloTime(int64_t t) {
+  int next = kSoloS[0];
+  for (uint8_t s : kSoloS)
+    if (s > race.soloSeconds()) { next = s; break; }
+  race.setSoloSeconds(next);
+  prefs.putUChar("solo", (uint8_t)next);
+#if !ONE_GATE_KIT
+  showModeOverlay(Mode::Solo, t);  // the one-gate setup screen shows it already
+#endif
+  playSound(SND_CLICK, t);
+}
+
+// START/STOP short press (also the one-gate kit's aux input / remote)
+void startStopPressed(int64_t t) {
+  // a fresh random SET hold for the countdown this press may begin
+  race.setGoHoldMs(GO_HOLD_MAX_MS > GO_HOLD_MIN_MS
+                       ? (uint32_t)random(GO_HOLD_MIN_MS, GO_HOLD_MAX_MS + 1)
+                       : (uint32_t)GO_HOLD_MIN_MS);
+  playSound(race.onButton(t), t);
+  logResultIfNew();
 }
 
 void nextBrightness(int64_t t) {
@@ -394,17 +455,22 @@ void handleButtons(int64_t t) {
       teachUs = t;
       playSound(SND_CLICK, t);
     }
+#if ONE_GATE_KIT
+    if (em == Button::SHORT) nextSoloTime(t);
+#else
     if (em == Button::SHORT) {
       localRole = localRole == ROLE_START ? ROLE_FINISH : ROLE_START;
       prefs.putUChar("role", localRole);
       playSound(SND_CLICK, t);
+    } else if (em == Button::LONG) {
+      nextSoloTime(t);
     }
+#endif
     return;
   }
 
   if (es == Button::SHORT) {
-    playSound(race.onButton(t), t);
-    logResultIfNew();
+    startStopPressed(t);
   } else if (es == Button::LONG) {
     race.reset();
     playSound(SND_CANCEL, t);
@@ -429,10 +495,18 @@ void appSetup() {
   pinMode(PIN_AUX, INPUT_PULLUP);
 
   prefs.begin("display", false);
-  const uint8_t savedMode = prefs.getUChar("mode", 0);
-  race.setMode(savedMode < (uint8_t)Mode::Count ? (Mode)savedMode : Mode::Gate);
+  const Mode first = RaceTimer::firstMode(ONE_GATE_KIT);
+  const uint8_t savedMode = prefs.getUChar("mode", (uint8_t)first);
+  const bool savedOk = savedMode < (uint8_t)Mode::Count && RaceTimer::modeAllowed((Mode)savedMode, ONE_GATE_KIT);
+  race.setMode(savedOk ? (Mode)savedMode : first);
+  race.setSoloSeconds(prefs.getUChar("solo", SOLO_DEFAULT_S));
+  race.setGoOffsetUs((int64_t)BEEP_DISTANCE_FT * 1000000 / 1125);  // speed of sound ~1125 ft/s
   brightIdx = prefs.getUChar("bright", 0) % sizeof(kBright);
+#if ONE_GATE_KIT
+  localRole = ROLE_FINISH;  // the wired sensor is the finish line
+#else
   localRole = prefs.getUChar("role", ROLE_FINISH) == ROLE_START ? ROLE_START : ROLE_FINISH;
+#endif
   localDet.configure(prefs.getUShort("range", LIDAR_DEFAULT_RANGE_CM), LIDAR_MIN_AMP,
                      LIDAR_BLOCK_FRAMES, LIDAR_CLEAR_FRAMES, LIDAR_LATENCY_US);
 
@@ -455,12 +529,13 @@ void appSetup() {
   Serial2.write(cmd, tfCmdSetFrameRate(cmd, LIDAR_FRAME_RATE_HZ));
 
   if (!radio::begin()) Serial.println("ESP-NOW init FAILED");
-  Serial.printf("\nDisplay unit %08lX  mode=%s  local sensor role=%s\n",
-                (unsigned long)radio::nodeId(), RaceTimer::modeName(race.mode()),
+  Serial.printf("\nDisplay unit %08lX  kit=%s  mode=%s  solo=%ds  wired sensor=%s\n",
+                (unsigned long)radio::nodeId(), ONE_GATE_KIT ? "one-gate" : "full",
+                RaceTimer::modeName(race.mode()), race.soloSeconds(),
                 localRole == ROLE_START ? "START" : "FINISH");
   delay(1100);
   const int64_t t = nowUs();
-  showOverlay(RaceTimer::modeName(race.mode()), nullptr, true, t);
+  showModeOverlay(race.mode(), t);
   playSound(SND_CLICK, t);
 }
 
@@ -475,7 +550,11 @@ void appLoop() {
   int64_t edgeUs;
   const bool auxLow = digitalRead(PIN_AUX) == LOW;
   const int a = aux.update(t, AUX_ACTIVE_LOW ? auxLow : !auxLow, &edgeUs);
+#if ONE_GATE_KIT
+  if (a > 0 && !setupScreen) startStopPressed(t);  // remote / second START/STOP button
+#else
   if (a != 0) handleTrigger(Trigger{edgeUs, localRole, (uint8_t)(a > 0 ? EV_AUX_PRESS : EV_AUX_RELEASE)}, t);
+#endif
 
   handleButtons(t);
 
@@ -487,8 +566,11 @@ void appLoop() {
     finishTeach(t);
   }
 
-  playSound(race.update(t), t);
+  const Sound rs = race.update(t);
+  playSound(rs, t);
   logResultIfNew();
+  // show countdown steps and GO the moment they happen, not at the next 40 ms frame
+  if (rs == SND_GO || rs == SND_TICK) lastRenderUs = t - kRenderUs;
   digitalWrite(PIN_BUZZER, (buzzer.update(t) != (bool)BUZZER_ACTIVE_LOW) ? HIGH : LOW);
 
   if (t - lastBeaconUs >= kBeaconUs) {

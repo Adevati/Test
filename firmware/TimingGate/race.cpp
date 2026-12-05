@@ -6,9 +6,43 @@ const char* RaceTimer::modeName(Mode m) {
     case Mode::Lap: return "LAP";
     case Mode::Pad: return "PAD";
     case Mode::Countdown: return "COUNT";
+    case Mode::Solo: return "SOLO";
     default: return "?";
   }
 }
+
+namespace {
+const Mode kOneGateModes[] = {Mode::Countdown, Mode::Solo, Mode::Lap};
+const Mode kAllModes[] = {Mode::Gate, Mode::Lap, Mode::Pad, Mode::Countdown, Mode::Solo};
+
+const Mode* modeList(bool oneGate, int* n) {
+  *n = oneGate ? 3 : 5;
+  return oneGate ? kOneGateModes : kAllModes;
+}
+}  // namespace
+
+Mode RaceTimer::firstMode(bool oneGate) {
+  int n;
+  return modeList(oneGate, &n)[0];
+}
+
+bool RaceTimer::modeAllowed(Mode m, bool oneGate) {
+  int n;
+  const Mode* l = modeList(oneGate, &n);
+  for (int i = 0; i < n; ++i)
+    if (l[i] == m) return true;
+  return false;
+}
+
+Mode RaceTimer::nextMode(Mode m, bool oneGate) {
+  int n;
+  const Mode* l = modeList(oneGate, &n);
+  for (int i = 0; i < n; ++i)
+    if (l[i] == m) return l[(i + 1) % n];
+  return l[0];
+}
+
+void RaceTimer::setSoloSeconds(int s) { soloS_ = s < 5 ? 5 : (s > 99 ? 99 : s); }
 
 const char* RaceTimer::modeTag(Mode m) { return m == Mode::Countdown ? "CNT" : modeName(m); }
 
@@ -61,8 +95,10 @@ Sound RaceTimer::finish(int64_t tUs, int64_t nowUs) {
 Sound RaceTimer::beginCountdown(int64_t nowUs) {
   state_ = RaceState::Countdown;
   cdStartUs_ = nowUs;
+  cdSteps_ = mode_ == Mode::Solo ? soloS_ : 3;
+  cdHoldMs_ = holdMs_;
   cdLastStep_ = 0;
-  return SND_TICK;  // "3"
+  return cdSteps_ <= 3 ? SND_TICK : SND_CLICK;  // COUNT: "3"; SOLO: press acknowledged
 }
 
 Sound RaceTimer::onTrigger(const Trigger& t, int64_t nowUs) {
@@ -106,6 +142,7 @@ Sound RaceTimer::onTrigger(const Trigger& t, int64_t nowUs) {
       break;
 
     case Mode::Countdown:
+    case Mode::Solo:
       if (state_ == RaceState::Running) {
         if (hit && t.role == ROLE_FINISH && finishOk(t, cfg_.minRunMs)) return finish(t.tUs, nowUs);
         return SND_NONE;
@@ -136,7 +173,7 @@ Sound RaceTimer::onButton(int64_t nowUs) {
       return SND_NONE;
     case RaceState::Ready:
     case RaceState::Done:
-      if (mode_ == Mode::Countdown) return beginCountdown(nowUs);
+      if (mode_ == Mode::Countdown || mode_ == Mode::Solo) return beginCountdown(nowUs);
       return start(nowUs);
     case RaceState::Set:
     case RaceState::Countdown:
@@ -154,13 +191,17 @@ Sound RaceTimer::update(int64_t nowUs) {
     case RaceState::Countdown: {
       const int64_t stepUs = (int64_t)cfg_.countdownStepMs * 1000;
       const int step = (int)((nowUs - cdStartUs_) / stepUs);
-      if (step >= 3) {
-        start(cdStartUs_ + 3 * stepUs);
+      if (step >= cdSteps_) {
+        const int64_t goUs = cdStartUs_ + cdSteps_ * stepUs + (int64_t)cdHoldMs_ * 1000;
+        if (nowUs < goUs) break;  // "SET": random hold before GO
+        start(goUs + goOffsetUs_);
         return SND_GO;
       }
       if (step != cdLastStep_) {
         cdLastStep_ = step;
-        return SND_TICK;
+        const int left = cdSteps_ - step;
+        if (left <= 3) return SND_TICK;            // 3, 2, 1
+        if (left % 5 == 0) return SND_CHIRP;       // SOLO walk-back: a chirp every 5 s
       }
       break;
     }
@@ -187,8 +228,8 @@ uint32_t RaceTimer::elapsedMs(int64_t nowUs) const {
 
 int RaceTimer::countdownValue(int64_t nowUs) const {
   const int64_t stepUs = (int64_t)cfg_.countdownStepMs * 1000;
-  int v = 3 - (int)((nowUs - cdStartUs_) / stepUs);
-  if (v < 1) v = 1;
-  if (v > 3) v = 3;
+  int v = cdSteps_ - (int)((nowUs - cdStartUs_) / stepUs);
+  if (v < 1) return 0;  // SET hold
+  if (v > cdSteps_) v = cdSteps_;
   return v;
 }

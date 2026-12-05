@@ -1,10 +1,13 @@
-// Display electronics box. Screws to the BACK of the display board (floor
-// against the board). Holds the ESP32 + 74HCT245 protoboard, the buzzer, the
-// START/STOP and MODE arcade buttons (30 mm), the aux jack and cable entries.
+// Display electronics box. Hangs on the pole just under the LED panels, long
+// side vertical, floor against the pole and the lid (with the START/STOP and
+// MODE arcade buttons) facing you. Two box_clamps (display_frame.scad) bolt to
+// its four corner tabs with M3 x 16 mm screws + nuts.
+// Holds the ESP32 + 74HCT245 protoboard (top end) and the two 30 mm buttons.
 //   part = "box" : print floor down, no supports.
 //   part = "lid" : print flat, no supports.
-// Cables to the panels pass through the floor slot and a matching 1-1/4"
-// (32 mm) hole drilled through the display board.
+// Cables: the panels' ribbon and power leads drop into the notch in the TOP
+// end wall (the lid closes over them). Power-bank lead, sensor cable and
+// beeper / remote wires come in through the three holes in the BOTTOM end wall.
 include <common.scad>
 
 part = "box";
@@ -43,7 +46,7 @@ module box() {
       for (x = [pb_x0 + pb_hole_inset, pb_x0 + pb_x - pb_hole_inset],
            y = [pb_y0 + pb_hole_inset, pb_y0 + pb_y - pb_hole_inset])
         translate([x, y, 0]) cylinder(d = 6, h = floor_t + standoff_h);
-      // mounting tabs on the long sides
+      // mounting tabs on the long sides (box_clamps bolt on here)
       for (x = [8, out_x - 8 - tab], y = [-tab, out_y])
         translate([x, y, 0]) cube([tab, tab, 4]);
     }
@@ -52,14 +55,13 @@ module box() {
          y = [pb_y0 + pb_hole_inset, pb_y0 + pb_y - pb_hole_inset])
       translate([x, y, 1.5]) cylinder(d = 2.2, h = floor_t + standoff_h);
     for (x = [8 + tab / 2, out_x - 8 - tab / 2], y = [-tab / 2, out_y + tab / 2])
-      translate([x, y, -1]) cylinder(d = wood_screw, h = 6);
-    // floor slot for the ribbon + panel power cables (between board and buttons)
-    translate([pb_x0 + pb_x + 3, yc - 16, -1]) cube([14, 32, floor_t + 2]);
-    // side wall (y = 0): aux jack and the USB power cable
-    translate([btn_x[1], -1, 22]) rotate([-90, 0, 0]) cylinder(d = 6.3, h = wall + 2);
-    translate([btn_x[0], -1, 14]) rotate([-90, 0, 0]) cylinder(d = 6.5, h = wall + 2);
-    // end wall (x = 0): local LiDAR cable
-    translate([-1, yc, 30]) rotate([0, 90, 0]) cylinder(d = 6.5, h = wall + 2);
+      translate([x, y, -1]) cylinder(d = m3_clear, h = 6);
+    // TOP end wall (x = 0, next to the board): notch for the ribbon + panel
+    // power leads, open at the rim so the plugged-in cables just drop in
+    translate([-1, yc - 18, out_z - 26]) cube([wall + 2, 36, 27]);
+    // BOTTOM end wall: power-bank lead, sensor cable, beeper / remote wires
+    for (dy = [-18, 0, 18])
+      translate([out_x - wall - 1, yc + dy, 20]) rotate([0, 90, 0]) cylinder(d = 7, h = wall + 2);
   }
 }
 
@@ -68,8 +70,6 @@ module lid() {
     cube([out_x, out_y, lid_t]);
     for (p = boss_pos) translate([p[0] + boss / 2, p[1] + boss / 2, -1]) cylinder(d = m3_clear, h = lid_t + 2);
     for (x = btn_x) translate([x, yc, -1]) cylinder(d = button_d, h = lid_t + 2);
-    // buzzer grille over the board
-    for (i = [-2:2], j = [-2:2]) translate([pb_x0 + 52 + i * 4, yc + j * 4, -1]) cylinder(d = 2, h = lid_t + 2);
     // label grooves: one ring = START/STOP, two rings = MODE
     for (k = [0, 1]) translate([btn_x[1], yc, lid_t - 0.6]) difference() {
       cylinder(d = button_d + 8 + k * 6, h = 1);

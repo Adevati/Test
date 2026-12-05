@@ -5,7 +5,7 @@
 // ---- used by both units ----
 #define PIN_LIDAR_RX     16   // ESP32 RX2  <- TF-Luna pin 3 (TXD)
 #define PIN_LIDAR_TX     17   // ESP32 TX2  -> TF-Luna pin 2 (RXD)
-#define PIN_AUX          25   // 3.5 mm jack TIP (through 1k). SLEEVE = GND
+#define PIN_AUX          25   // aux input to GND: remote relay, button, pad (gate head: 3.5 mm jack TIP via 1k)
 #define PIN_ONBOARD_LED   2   // blue LED found on most DevKits
 #define PIN_BOOT_BTN      0   // BOOT button on the DevKit
 
@@ -19,6 +19,6 @@
 #define PIN_P10_OE       22   // HUB12 pin 1   "OE"           (via 74HCT245)
 #define PIN_P10_A        32   // HUB12 pin 2   "A"            (via 74HCT245)
 #define PIN_P10_B        33   // HUB12 pin 4   "B"            (via 74HCT245)
-#define PIN_BUZZER        4   // 1k -> NPN base; buzzer between 5V and collector
+#define PIN_BUZZER        4   // 1k -> NPN base; beeper (SFM-27) between 5V and collector
 #define PIN_BTN_START    27   // START/STOP button to GND
 #define PIN_BTN_MODE     14   // MODE button to GND

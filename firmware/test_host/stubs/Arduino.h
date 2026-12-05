@@ -20,6 +20,7 @@ void digitalWrite(uint8_t pin, uint8_t val);
 int digitalRead(uint8_t pin);
 void delay(uint32_t ms);
 bool setCpuFrequencyMhz(uint32_t mhz);
+long random(long howsmall, long howbig);
 
 class HardwareSerial {
  public:
