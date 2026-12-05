@@ -66,6 +66,8 @@ figure img{width:100%;height:auto;display:block;border:1px solid var(--line);bor
 figcaption{color:var(--mute);font-size:13px;margin-top:6px}
 ol{padding-left:1.3em;margin:0}ol li{margin:0 0 8px;max-width:70ch}
 .note{color:var(--mute);font-size:13.5px}
+.buy a{color:var(--blue);text-underline-offset:3px}.buy td.n{white-space:nowrap}.total{margin-top:12px;font-size:15px}.total b{color:var(--ink)}
+.wire li{margin-bottom:6px}.wire code{color:var(--blue)}
 .scroll{overflow-x:auto}
 code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line);max-height:none}.cols{grid-template-columns:minmax(0,1fr)}.view{height:62vh}}
@@ -77,7 +79,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <body>
 <header class="band wrap">
   <h1>Reaction pod: two light zones, one V, nine printed parts</h1>
-  <p class="lede">Ø127 × 34 mm. A glowing top ring and a separate side band, each lit by its own LED strip in a sealed light box. The strike cap can be pushable (three keyboard switches) or fixed (proximity sensor in the V). This is the actual CAD you print. Drag to orbit, then press <b>Hit</b>.</p>
+  <p class="lede">Ø127 × 34 mm. A glowing top ring and a separate side band, each lit by its own LED strip in a sealed light box. This build uses the fixed cap with a distance sensor in the V, so nothing moves; a pushable cap on three keyboard switches is the alternative. All bought parts are on Amazon. This is the actual CAD you print. Drag to orbit, then press <b>Hit</b>.</p>
 </header>
 
 <section class="stage" aria-label="3D prototype">
@@ -98,8 +100,8 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <div><div class="lbl">Side band</div><div class="sws" data-zone="side"></div></div>
     <div><div class="lbl">Strike cap</div>
       <div class="seg" role="group" aria-label="Cap type">
-        <button type="button" data-cap="push" aria-pressed="true">Push (switches)</button>
-        <button type="button" data-cap="prox" aria-pressed="false">Proximity</button>
+        <button type="button" data-cap="prox" aria-pressed="true">Proximity</button>
+        <button type="button" data-cap="push" aria-pressed="false">Push (switches)</button>
       </div></div>
     <label class="chk"><input type="checkbox" id="ghost" checked> Show electronics and LED strips</label>
     <div><div class="lbl">Parts (tap to isolate)</div><div class="plist" id="plist"></div></div>
@@ -124,17 +126,21 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 
 <section class="band wrap">
   <h2>Cross-sections</h2>
-  <p class="lede">A true cut through the 90° switch tower. The side band and the top ring each have their own light box. The shared wall between them carries a strip on each face, so the two zones never bleed into each other.</p>
+  <p class="lede">A true cut through the pod (drawn with the push cap, which shows more parts). The side band and the top ring each have their own light box. The shared wall between them carries a strip on each face, so the two zones never bleed into each other.</p>
   <div class="cols" style="margin-top:14px">
-    <figure><img src="images/section_full.png" alt="Full cross-section of the assembled pod" loading="lazy"><figcaption>Whole pod. Hatched blocks are space reserved for bought parts: battery, switches, IMU and LED strips.</figcaption></figure>
+    <figure><img src="images/section_full.png" alt="Full cross-section of the assembled pod" loading="lazy"><figcaption>Whole pod. Hatched blocks are space reserved for bought parts: battery, XIAO, switches and LED strips.</figcaption></figure>
     <figure><img src="images/section_edge.png" alt="Enlarged rim cross-section" loading="lazy"><figcaption>Rim detail: 4.0 mm LED-to-diffuser gap, the 2.5 mm cap travel to its hard stop, and the TPU bumper and foot.</figcaption></figure>
   </div>
 </section>
 
 <section class="band wrap cols">
   <div>
-    <h2>Bought parts and reserved space</h2>
-    <div class="scroll"><table class="stack" id="btable"><thead><tr><th>Item</th><th>Space reserved</th><th>Where</th></tr></thead><tbody></tbody></table></div>
+    <h2>Amazon shopping list, 4 pods</h2>
+    <div class="scroll"><table class="stack buy" id="btable"><thead><tr><th>Item</th><th>Buy</th><th>≈ Price</th><th>Where it goes</th></tr></thead><tbody></tbody></table></div>
+    <p class="total">About <b>$150 for four, about $37 a pod</b>, plus about $3–4 of filament each. The packs leave spares: one or two XIAOs, a sensor and plenty of switches. Prices are December 2026 snapshots and move often.</p>
+    <p class="note">Tools assumed: soldering iron, solder and flux, a few metres of thin (26–30 AWG) wire, double-sided foam tape, a USB-C cable.</p>
+    <h2 style="margin-top:28px">Wiring</h2>
+    <ul class="wire" id="wire"></ul>
   </div>
   <div>
     <h2>Assembly order</h2>
@@ -145,7 +151,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <section class="band wrap">
   <h2>Check before you print four</h2>
   <ol id="checks"></ol>
-  <p class="note" style="margin-top:14px">Bought-part sizes are reserved envelopes taken from the parts list (Adafruit 2011 LiPo, XIAO ESP32-C3, Pololu-class 5 V boost, LIS3DH, VCNL4040). Measure your actual boards before printing all four pods. Every dimension is a named parameter in <code>cad/pod.scad</code>.</p>
+  <p class="note" style="margin-top:14px">Bought-part sizes are reserved envelopes for the parts in the shopping list (603450 LiPo 50 × 34 × 6, XIAO ESP32-C3, VL53L0X GY-530 13.3 × 10.5, SS12D00G3 switch). Listings vary by a millimetre: measure yours before printing four. The sensor pocket also takes boards up to 25.8 × 18.3. Every dimension is a named parameter in <code>cad/pod.scad</code>.</p>
 </section>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -156,80 +162,89 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ---------------- content -----------------
 const PARTS=[
- {id:'top_body',name:'Top body',kind:'black',ex:44,mat:'Black PETG',size:'Ø124.0 × 30.0',print:'Upside-down, bezel on bed. 4 walls, 20 % gyroid. Press in 3 M3 heat-set inserts.'},
+ {id:'top_body',name:'Top body',kind:'black',ex:44,mat:'Black PETG',size:'Ø124.0 × 30.0',print:'Upside-down, bezel on bed. 4 walls, 20 % gyroid. The M3 screws thread straight into its 3 bosses.'},
  {id:'halo',name:'Halo (top ring)',kind:'glow',zone:'top',ex:64,mat:'Translucent PETG',size:'Ø100.6 / Ø88.4 × 3.0',print:'Flat, 100 % infill. Press-fits on 8 crush ribs.'},
  {id:'cap_push',name:'Strike cap (push)',kind:'cap',ex:80,cap:'push',mat:'Black PETG',size:'Ø83.4 × 5.0 (face Ø81.6)',print:'Face-down. Optional filament swap at 1.0 mm colours the V.'},
- {id:'cap_prox',name:'Strike cap (proximity)',kind:'cap',ex:80,cap:'prox',mat:'Black PETG',size:'Ø83.4 × 6.5',print:'Face-down. Ø7 sensor window inside the V.'},
+ {id:'cap_prox',name:'Strike cap (proximity)',kind:'cap',ex:80,cap:'prox',mat:'Black PETG',size:'Ø83.4 × 6.5',print:'Face-down. Ø7 open sensor window inside the V. Filament swap at 1.0 mm colours the V.'},
  {id:'v_inlay',name:'V colour layer',kind:'v',ex:80,mat:'Second colour, or paint',size:'in the 1.0 mm deboss',print:'Not a separate part. It is the colour you swap to at 1.0 mm.',noTable:1},
- {id:'deck',name:'Sensor deck',kind:'dark',ex:20,mat:'Black PETG',size:'Ø87.2 × 14.5',print:'Upright. 3 switch towers that double as hard stops.'},
+ {id:'deck',name:'Sensor deck',kind:'dark',ex:20,mat:'Black PETG',size:'Ø87.2 × 14.5',print:'Upright. Its 3 towers carry the cap (on spacers, or on switches).'},
  {id:'band',name:'Side band',kind:'glow',zone:'side',ex:12,mat:'Translucent PETG',size:'Ø121.0 / Ø117.0 × 12.7',print:'Upright, solid 2 mm wall (5 perimeters).'},
- {id:'base',name:'Base',kind:'black',ex:-8,mat:'Black PETG',size:'Ø123.4 × 13.3',print:'Upright. Battery bay, XIAO cradle, USB-C and switch openings.'},
+ {id:'base',name:'Base',kind:'black',ex:-8,mat:'Black PETG',size:'Ø123.4 × 13.3',print:'Upright. Battery bay, XIAO cradle, switch seat, USB-C opening.'},
  {id:'bumper',name:'Side bumper',kind:'tpu',ex:-16,mat:'TPU 95A',size:'Ø127.0 / Ø123.2 × 10.5',print:'Upright, 20–25 mm/s. Snaps into the base channel.'},
  {id:'foot',name:'Foot ring',kind:'tpu',ex:-26,mat:'TPU 95A',size:'Ø118.1 / Ø107.9 × 3.5',print:'Flat. Presses into the dovetail groove.'},
  {id:'lock_spacer',name:'Lock spacers ×3',kind:'dark',ex:20,cap:'prox',multi:[90,210,330],mat:'PETG',size:'20 × 20 × 2.5',print:'Proximity cap only. They lock the cap rigid.'}
 ];
 const GHOSTS=[
- {id:'battery',ex:-8,c:'#c7ced6',name:'LiPo 2000 mAh'},{id:'foam',ex:-8,c:'#333a42',name:'Foam pad'},
- {id:'xiao',ex:-8,c:'#2fd16b',name:'XIAO ESP32-C3'},{id:'boost',ex:-8,c:'#3d7bff',name:'5 V boost'},
- {id:'shifter',ex:-8,c:'#9b5cff',name:'Level shifter'},{id:'slide',ex:-8,c:'#9aa3ad',name:'Power switch'},
- {id:'imu',ex:20,c:'#e7b33c',name:'LIS3DH IMU'},{id:'antenna',ex:20,c:'#ffd84d',name:'Wi-Fi antenna'},
- {id:'mx',ex:20,c:'#ff4d4d',name:'MX-style switches',cap:'push'},{id:'prox',ex:80,c:'#2dd1c4',name:'VCNL4040 sensor',cap:'prox'},
+ {id:'battery',ex:-8,c:'#c7ced6',name:'LiPo 1200 mAh (603450)'},{id:'foam',ex:-8,c:'#333a42',name:'Foam pad'},
+ {id:'xiao',ex:-8,c:'#2fd16b',name:'XIAO ESP32-C3'},{id:'slide',ex:-8,c:'#9aa3ad',name:'Power switch (SS12D00G3)'},
+ {id:'imu',ex:20,c:'#e7b33c',name:'MPU-6050 (optional)'},{id:'antenna',ex:20,c:'#ffd84d',name:'Wi-Fi antenna'},
+ {id:'mx',ex:20,c:'#ff4d4d',name:'MX-style switches',cap:'push'},{id:'prox',ex:80,c:'#2dd1c4',name:'VL53L0X distance sensor',cap:'prox'},
  {id:'strip_side',ex:44,c:'#fff3c4',name:'Side LED strip',strip:'side'},{id:'strip_top',ex:44,c:'#fff3c4',name:'Top LED strip',strip:'top'}
 ];
-const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['2.5','mm cap travel to a hard stop (push)'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
+const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['≈ $37','in Amazon parts per pod'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
 const DIMS=[
  ['Overall diameter / height','Ø127.0 / 34.0'],['Strike face','Ø81.6, 4.0 thick'],['Top ring (halo), visible','Ø88.4 → Ø100.6'],
  ['Side band, visible','Ø121.0, z 12.0 → 21.0'],['Side strip land (shared wall OD)','Ø105.0, z 10.5 → 22.5'],
  ['Top strip land (tower OD)','Ø88.0, z 17.8 → 29.8'],['LED to diffuser gap, side','4.0'],['LED to reflector gap, top','4.5'],
  ['Strip width accepted','10 or 12 mm'],['Lower electronics bay','Ø101 × 9.0 high'],['Upper bay (deck to cap)','Ø84 × 14.5 high'],
- ['Battery pocket','62.4 × 37.4 × 8'],['Main walls / floor','2.0 / 2.5'],['Sliding clearance','0.2 per side'],
- ['USB-C plug opening (underside)','8.5 × 13.0'],['Screws','3 × M3 × 10 countersunk into heat-set inserts']
+ ['Battery pocket (603450 LiPo)','52.5 × 35.6 × 9'],['Main walls / floor','2.0 / 2.5'],['Sliding clearance','0.2 per side'],
+ ['USB-C plug opening (underside)','8.5 × 13.0'],['Screws','3 × M3 × 10 countersunk, threaded into 2.7 mm pilots'],['Sensor window','Ø7, open, inside the V']
 ];
-const BOUGHT=[
- ['WS2812B strip, 144/m (10–12 mm)','Side ≈ 330 mm (47 LEDs), top ≈ 277 mm (39 LEDs)','Side: shared wall OD. Top: tower OD.'],
- ['LiPo 2000 mAh (Adafruit 2011)','60 × 36 × 7 + 1 mm foam','Base floor, under the deck'],
- ['XIAO ESP32-C3','4.5 × 17.5 × 21.2, standing','Base cradle; USB-C faces down'],
- ['5 V boost (Pololu U3V16F5 class)','25 × 13.8 × 8.1','Base floor'],
- ['Level shifter (74AHCT125 board)','20 × 10 × 6','Base floor'],
- ['Mini slide switch','15 × 8 × 8 envelope','Base floor; lever through underside slot'],
- ['LIS3DH accelerometer','25.4 × 17.8 × 5','Deck centre pad (both cap types)'],
- ['3 × MX-style switch + 3 × M3×6 grub screw','14 × 14 plate cut-out, 1.5 plate','Deck towers (push cap)'],
- ['VCNL4040 breakout + Ø10 × 1 clear disc','25.3 × 17.8 × 4.6','Cradle under the prox cap'],
- ['White vinyl tape, 12 mm','~320 mm','Top light-box reflector wall'],
- ['3 × M3 heat-set insert, 3 × M3×10 countersunk','Ø4.2 × 6.5 holes','Top body bosses / base underside']
+const BOUGHT=[ // name, url, buy, price, where
+ ['Seeed XIAO ESP32-C3','https://www.amazon.com/dp/B0DGX3LSC7','3-pack + 1 single (or two 3-packs)','$25','Base cradle, USB-C down. Includes the Wi-Fi antenna.'],
+ ['BTF-LIGHTING WS2812B, 144 LEDs/m, black PCB, IP30, 1 m','https://www.amazon.com/dp/B01CDTEJR0','3 reels','$51','Side 330 mm (47 LEDs), top 277 mm (39 LEDs) per pod'],
+ ['603450 LiPo, 3.7 V 1200 mAh, protected, JST 2.0','https://www.amazon.com/dp/B09FLG39NX','4 (a multi-pack is cheaper)','$40','Base pocket, under the deck'],
+ ['VL53L0X distance sensor, GY-530 board','https://www.amazon.com/dp/B0B4WCFB8L','5-pack','$16','Pocket under the cap, looking up through the V'],
+ ['SS12D00G3 mini slide switch (3 mm lever)','https://www.amazon.com/dp/B0F83SHDK9','20-pack','$5','Base seat, lever down into the finger recess'],
+ ['M3 × 10 countersunk screws','https://www.amazon.com/s?k=m3+x+10mm+countersunk+screws','100-pack','$7','3 per pod, from underneath'],
+ ['White vinyl electrical tape','https://www.amazon.com/s?k=white+electrical+tape','1 roll (or any white tape)','$4','Reflector inside the top light box'],
+ ['Optional: MPU-6050 (GY-521) accelerometer','https://www.amazon.com/s?k=GY-521+MPU-6050','5-pack','$10','Deck pad. Adds kick and slap detection at the cap edge.']
 ];
+
 const STEPS=[
- 'Heat-set the 3 M3 inserts into the top body bosses.',
- 'Line the inside of the top light box (the outer wall, Ø101) with white vinyl tape.',
- 'Wrap the top strip around the tower (Ø88) inside the light box, LEDs facing out. Feed its leads down through the floor hole at 128°.',
- 'Wrap the side strip around the shared wall (Ø105), LEDs facing out. Feed its leads through the wall slot at 128°. Add JST connectors so the top can come off.',
+ 'Line the inside of the top light box (the outer wall, Ø101) with white tape.',
+ 'Wrap the top strip around the tower (Ø88) inside the light box, LEDs facing out. Feed its 3 leads down through the floor hole at 128°.',
+ 'Wrap the side strip around the shared wall (Ø105), LEDs facing out. Feed its leads through the wall slot at 128°. Leave about 10 cm of slack so the top can sit beside the base while you work.',
  'Press the halo into its slot from the top until it sits on the two ledges.',
- 'Base: place the battery on foam, the XIAO in its cradle (USB-C down), the slide switch, boost and level shifter.',
- 'Deck: clip the 3 switches in (or nothing, for proximity), stick the LIS3DH on the centre pad, and pass the XIAO through its slot. Drop the deck onto the 3 column pins.',
- 'Set the cap on the switch towers with its key tab at 90°. Set the band on the base step. Lower the top body over everything; the tower lip captures the cap.',
- 'Drive 3 M3×10 countersunk screws up from underneath. Roll the bumper onto the base and press the foot ring into its groove.',
- 'Push cap only: turn each grub screw until its switch clicks after about 1.5 mm of cap press.'
+ 'Base: press the slide switch into its seat lever-down, stick the battery into its pocket with foam tape, and stand the XIAO in its cradle (USB-C down).',
+ 'Solder the wiring (list beside this). Test now: flash the firmware, switch on, and check both rings and the sensor before closing up.',
+ 'Deck: stick the optional MPU-6050 on the centre pad, pass the XIAO through its slot, and drop the deck onto the 3 column pins.',
+ 'Cap: stick the VL53L0X face-up in the pocket under the cap. Look through the window from above and centre the sensor\'s two tiny openings in the hole before pressing it down. Set the 3 lock spacers on the towers.',
+ 'Set the cap on the spacers with its key tab at 90°. Set the band on the base step. Lower the top body over everything; the tower lip captures the cap.',
+ 'Drive 3 M3×10 countersunk screws up from underneath (snug, not tight: they cut their own thread). Roll the bumper onto the base and press the foot ring into its groove.'
 ];
+
 const CHECKS=[
- '<b>Diffuser test.</b> Print a 30 mm slice of the band and hold it 4 mm from a lit strip. If you see dots, use the 144/m strip, a whiter filament, or 2.4 mm walls.',
+ '<b>Diffuser test.</b> Print a 30 mm slice of the band and hold it 4 mm from a lit strip. If you see dots, use a whiter filament or 2.4 mm walls.',
  '<b>Halo fit.</b> The crush ribs are 0.35 mm proud. Too tight: sand them. Loose: add three drops of clear CA under the halo.',
- '<b>Switch height.</b> MX stem height varies by brand, so the 3 grub screws set the preload. Kailh Choc also fits the 14 mm cut-out but needs M3×10 grubs.',
- '<b>Power.</b> 86 LEDs at full white is over 5 A. Cap firmware to about 1.5 A (FastLED setMaxPowerInVoltsAndMilliamps) and use a boost rated for it.',
- '<b>Prox window.</b> Leave it open or fit a 1 mm clear acrylic disc. Printed clear PETG scatters IR and causes false triggers.'
+ '<b>Power.</b> The LEDs run straight off the battery (3.5–4.2 V), so there is no boost or level shifter. Cap the firmware at about 500 mA of LED current (FastLED setMaxPowerInVoltsAndMilliamps(4, 500)). That stays inside the slide switch\'s 0.5 A rating and gives roughly 2 hours of continuous light, longer in drills. Turn the LEDs off below 3.5 V.',
+ '<b>Charging.</b> The switch sits between the battery and everything else, so switch the pod on to charge it through the XIAO\'s USB-C.',
+ '<b>Sensor.</b> The VL53L0X measures distance, so it reacts the same to a dark shoe and a pale hand. Trigger at about 50 mm. It reads less reliably right at contact, so it should fire as the hand comes in. Leave the window open: a cover adds reflections. Test one pod in direct sun before printing four.',
+ '<b>Battery size.</b> Buy 603450 (6 mm thick). 803450 and 103450 cells are too thick for the pocket.'
 ];
+const WIRE=[
+ '<b>Battery +</b> → slide switch middle pin. Switch outer pin → XIAO <code>BAT+</code> pad (underside) and the <code>5V</code> pad of both strips.',
+ '<b>Battery −</b> → XIAO <code>BAT−</code> pad, both strips <code>GND</code>, sensor <code>GND</code>.',
+ 'XIAO <code>3V3</code> → sensor <code>VIN</code>. XIAO <code>D4</code> → sensor <code>SDA</code>, <code>D5</code> → <code>SCL</code>.',
+ 'XIAO <code>D2</code> → top ring <code>DIN</code>. <code>D3</code> → side band <code>DIN</code>. A 330 Ω resistor in each data line is cheap insurance if you have them.',
+ 'Optional battery gauge: two 220 kΩ resistors from switched + to GND, with the middle to <code>D1</code>.',
+ 'Optional MPU-6050: same 4 wires as the sensor (<code>3V3</code>, <code>GND</code>, <code>D4</code>, <code>D5</code>).'
+];
+
 const ZCOL={blue:'#2fd9ff',orange:'#ff8a1f',green:'#46f28c',red:'#ff3355',white:'#e8f4ff',off:'off'};
 
 $('#facts').innerHTML=FACTS.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 const KC={black:'#2a2f36',glow:'#5fe3ff',cap:'#3a4049',dark:'#3a4049',tpu:'#111',v:'#c9d6e2'};
 $('#ptable tbody').innerHTML=PARTS.filter(p=>!p.noTable).map(p=>`<tr><td><span class="dot" style="--c:${KC[p.kind]}"></span>${esc(p.name)}</td><td>${esc(p.mat)}</td><td class="n">${esc(p.size)}</td><td>${esc(p.print)}</td></tr>`).join('');
 $('#dtable tbody').innerHTML=DIMS.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join('');
-$('#btable tbody').innerHTML=BOUGHT.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+$('#btable tbody').innerHTML=BOUGHT.map(([n,u,q,p,w])=>`<tr><td><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></td><td>${esc(q)}</td><td class="n">${esc(p)}</td><td>${esc(w)}</td></tr>`).join('');
+$('#wire').innerHTML=WIRE.map(s=>`<li>${s}</li>`).join('');
 $('#steps').innerHTML=STEPS.map(s=>`<li>${esc(s)}</li>`).join('');
 $('#checks').innerHTML=CHECKS.map(s=>`<li>${s}</li>`).join('');
 for(const box of $$('.sws')){const z=box.dataset.zone;box.innerHTML=Object.entries(ZCOL).map(([k,c])=>`<button type="button" class="sw" data-c="${k}" style="--c:${c==='off'?'#000':c}" aria-label="${z} ${k}" aria-pressed="false"></button>`).join('');}
 
 // ---------------- 3D -----------------
-const state={top:'blue',side:'blue',cap:'push',view:'assembled',ghost:true,iso:null,explode:0,press:0,flash:0};
+const state={top:'blue',side:'blue',cap:'prox',view:'assembled',ghost:true,iso:null,explode:0,press:0,flash:0};
 const view=$('#view');
 let THREE,api;
 try{
@@ -329,7 +344,7 @@ function applyVis(){
 function layout(){
   const ex=state.explode;
   for(const [id,o] of Object.entries(objs)){const p=o.userData.part;let z=(p.ex||0)*ex;
-    if(id==='cap_push'||id==='cap_prox'||id==='v_inlay'||id==='g_prox')z-=2.5*state.press;o.position.z=z;}
+    if(state.cap==='push'&&(id==='cap_push'||id==='v_inlay'))z-=2.5*state.press;o.position.z=z;}
 }
 function setView(v){state.view=v;$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   tweenTo(v==='exploded'?1:0);

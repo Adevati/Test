@@ -21,7 +21,7 @@ PARTS = [  # name, face colour, edge colour
     ("top_body", "#2b2f36", "#9aa3ad"), ("deck", "#3a4049", "#9aa3ad"),
     (f"cap_{mode}", "#3a4049", "#c9d1da"), ("halo", "#5fe3ff", "#e8fbff"), ("band", "#5fe3ff", "#e8fbff"),
 ]
-GHOSTS = ["battery", "foam", "xiao", "boost", "shifter", "slide", "imu", "antenna",
+GHOSTS = ["battery", "foam", "xiao", "slide", "imu", "antenna",
           "strip_side", "strip_top", "mx" if mode == "push" else "prox"]
 GHOST_COL = {"strip_side": "#fff4c2", "strip_top": "#fff4c2", "mx": "#ff5b5b", "battery": "#c0c6cc",
              "xiao": "#3bd16f", "prox": "#2dd1c4", "imu": "#e0b040", "slide": "#888"}

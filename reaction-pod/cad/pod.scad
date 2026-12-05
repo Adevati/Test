@@ -16,6 +16,11 @@
 //    bumper     TPU 95A       side impact ring (snaps into base channel)
 //    foot       TPU 95A       bottom ring (dovetail groove)
 //    lock_spacer x3 (PETG)    only for the fixed / proximity cap
+//
+//  Bought parts are the Amazon-available set in README.md: XIAO ESP32-C3,
+//  WS2812B 144/m IP30 strip, 603450 1200 mAh LiPo, VL53L0X (GY-530) ToF
+//  sensor, SS12D00G3 slide switch. LEDs run straight off the LiPo (no boost,
+//  no level shifter).
 // =====================================================================
 
 /* [View] */
@@ -31,6 +36,11 @@ gname = "";  // ghost item when part == "ghost"
 // Or name an installed font, e.g. "Russo One" or "Tektur:style=Bold" (both SIL OFL).
 v_font = "";
 v_depth = 1.0;   // deboss depth on the cap face
+
+/* [Hardware] */
+// false: M3 x 10 countersunk screws thread straight into 2.7 mm holes in the bosses.
+// true:  M3 heat-set inserts (4.2 mm holes) for many open/close cycles.
+use_inserts = false;
 
 /* [Resolution] */
 $fa = 2;
@@ -78,7 +88,8 @@ R_BEZEL    = 54.0;   // flat top bezel outer edge
 
 // ---------------------------------------------------------------- features
 BOSS_R     = 48;  BOSS_ANG = [30, 150, 270];  BOSS_D = 8;
-INSERT_D   = 4.2; INSERT_DEPTH = 6.5;        // M3 x 5 heat-set insert
+INSERT_D     = use_inserts ? 4.2 : 2.7;     // heat-set insert / self-tap pilot
+INSERT_DEPTH = use_inserts ? 6.5 : 9.0;
 KEY_ANG    = 90;  KEY_W = 3.0;  KEY_SLOT_W = 3.6;
 WIRE_ANG   = 128;                            // strip lead exits
 SW_R       = 28;  SW_ANG = [90, 210, 330];   // switch towers (push) / spacer seats (prox)
@@ -86,8 +97,10 @@ TOWER_W    = 20;  TOWER_IN = 16.2;
 MX_CUT     = 14.0; MX_PLATE = 1.5; Z_PLATE_TOP = 17.5;
 COL_POS    = [[0, 40], [37.5, -10], [-37.5, -10]]; // deck support columns
 XIAO_C     = [-26, 15];                          // XIAO ESP32-C3, standing, USB-C down
-BAT_C      = [0, -19.5]; BAT_POCKET = [62.4, 37.4];
+BAT_C      = [0, -19.5]; BAT_POCKET = [52.5, 35.6];  // 603450 LiPo 50 x 34 x 6 (+ PCM / tolerance)
+BAT_SIZE   = [50, 34, 6];
 SLIDE_C    = [19.5, 26];
+SLIDE_BODY = [8.6, 3.6, 3.5]; SLIDE_LEVER = 3.0; SLIDE_SEAT = 1.0;  // SS12D00G3
 PROX_C     = [0, 6];                             // proximity window, inside the V
 DECK_HOLES = [[15, 30], [-12, -31], [-33, 4]];   // wire pass-throughs
 NUB_D      = 7;   NUB_LEN = 1.0;                 // + M3 grub screw for fine adjust
@@ -159,7 +172,7 @@ module top_body() {
             for (a = BOSS_ANG) rotate(a) translate([BOSS_R, 0, Z_FLOOR])
                 cylinder(d = BOSS_D, h = Z_TB_BOT - Z_FLOOR + E);
         }
-        // M3 heat-set inserts (screws come up through the base)
+        // M3 screw holes: self-tap pilots or heat-set inserts (screws come up through the base)
         for (a = BOSS_ANG) rotate(a) translate([BOSS_R, 0, Z_FLOOR - E])
             cylinder(d = INSERT_D, h = INSERT_DEPTH);
         // anti-rotation key slot for the cap
@@ -205,7 +218,7 @@ module cap(mode = "push") {
                 cube([1.4, KEY_W, (Z_TOP - 1) - 31.4]);                  // key tab
             for (a = SW_ANG) rotate(a) translate([SW_R, 0, Z_CAP_BOT - NUB_LEN])
                 cylinder(d = NUB_D, h = NUB_LEN + E);                     // switch nubs
-            if (mode == "prox") at_xy(PROX_C, Z_STOP) difference() {      // sensor cradle
+            if (mode == "prox") at_xy(PROX_C, Z_STOP) difference() {      // sensor cradle: fits GY-530 (13.3 x 10.5) up to 25.8 x 18.3 boards
                 ccube([25.8 + 2.4, 18.3 + 2.4, Z_CAP_BOT - Z_STOP + E], 0);
                 ccube([25.8, 18.3, 10], -1);
             }
@@ -263,6 +276,8 @@ module base() {
             }
             // XIAO cradle
             at_xy(XIAO_C, Z_FLOOR - E) ccube([9, 22, 4], 0);
+            // slide switch seat: holds the body lever-down, 1 mm above the floor
+            at_xy(SLIDE_C, Z_FLOOR - E) ccube([SLIDE_BODY[0] + 3.6, SLIDE_BODY[1] + 3.6, SLIDE_SEAT + 2.0], 0);
             // battery retention ribs
             at_xy(BAT_C, Z_FLOOR - E) {
                 for (s = [-1, 1]) translate([0, s*(BAT_POCKET[1]/2 + 0.5), 0]) ccube([36, 1, 3], 0);
@@ -284,8 +299,9 @@ module base() {
         // XIAO slot + USB-C plug opening (charge with the pod upside down)
         at_xy(XIAO_C, Z_FLOOR) ccube([4.9, 17.9, 10], 0);
         at_xy(XIAO_C, 0) ccube([8.5, 13, 10], Z_BASE_BOT - 1);
-        // slide switch lever slot + finger recess
-        at_xy(SLIDE_C, 0) ccube([7, 3.5, 10], 0);
+        // slide switch: body pocket, lever slot + finger recess underneath
+        at_xy(SLIDE_C, Z_FLOOR + SLIDE_SEAT) ccube([SLIDE_BODY[0] + 0.3, SLIDE_BODY[1] + 0.3, 10], 0);
+        at_xy(SLIDE_C, 0) ccube([6.5, 2.4, Z_FLOOR + SLIDE_SEAT + E], 0);
         at_xy(SLIDE_C, 0) ccube([12, 8, 1.0 + Z_BASE_BOT], 0);
     }
 }
@@ -312,18 +328,20 @@ module lock_spacer(a = 90) rotate(a) translate([SW_R, 0, 0]) difference() {
 
 // =================================================================== GHOSTS
 // Reserved envelopes of bought parts (for fit checking, not printed).
-GHOSTS_PUSH = ["battery", "foam", "xiao", "boost", "shifter", "slide", "imu", "antenna",
+GHOSTS_PUSH = ["battery", "foam", "xiao", "slide", "imu", "antenna",
                "strip_side", "strip_top", "mx"];
-GHOSTS_PROX = ["battery", "foam", "xiao", "boost", "shifter", "slide", "imu", "antenna",
+GHOSTS_PROX = ["battery", "foam", "xiao", "slide", "imu", "antenna",
                "strip_side", "strip_top", "prox"];
 module ghost(g) {
-    if (g == "battery") color("silver") at_xy(BAT_C, Z_FLOOR) ccube([60, 36, 7], 0);   // 2000 mAh LiPo 60x36x7
-    if (g == "foam")    color("#3a3a3a") at_xy(BAT_C, Z_FLOOR + 7) ccube([56, 32, 1], 0);
+    if (g == "battery") color("silver") at_xy(BAT_C, Z_FLOOR) ccube(BAT_SIZE, 0);      // 603450 1200 mAh LiPo
+    if (g == "foam")    color("#3a3a3a") at_xy(BAT_C, Z_FLOOR + BAT_SIZE[2]) ccube([46, 30, 1.5], 0);
     if (g == "xiao")    color("#1e7a3c") at_xy(XIAO_C, Z_FLOOR) ccube([4.5, 17.5, 21.2], 0); // XIAO ESP32-C3 standing
-    if (g == "boost")   color("#2d6bd1") translate([6, 4, Z_FLOOR + 0.5]) cube([25, 13.8, 8.1]);
-    if (g == "shifter") color("#7a3cd1") translate([-21, 2, Z_FLOOR]) cube([20, 10, 6]);
-    if (g == "slide")   color("#999") at_xy(SLIDE_C, Z_FLOOR) ccube([15, 8, 8], 0);
-    if (g == "imu")     color("#d1a02d") ccube([25.4, 17.8, 5], Z_DECK_TOP);
+    if (g == "slide")   color("#999") at_xy(SLIDE_C, 0) {                              // SS12D00G3, lever down
+        ccube(SLIDE_BODY, Z_FLOOR + SLIDE_SEAT);
+        ccube([1.5, 1.5, SLIDE_LEVER], Z_FLOOR + SLIDE_SEAT - SLIDE_LEVER);              // lever (centre)
+        ccube([6.0, 1.0, 3.5], Z_FLOOR + SLIDE_SEAT + SLIDE_BODY[2]);                    // 3 pins + solder
+    }
+    if (g == "imu")     color("#d1a02d") ccube([21.2, 16.4, 3.3], Z_DECK_TOP);           // optional MPU-6050 (GY-521)
     if (g == "antenna") color("#ffcc00") rotate(30) translate([30, 0, Z_DECK_TOP]) rotate(90) ccube([30, 15, 1], 0);
     if (g == "strip_side") color("white") ring(R_SW_OUT + 0.02, R_SW_OUT + 2, 10.5, 22.5, $fa = 1);
     if (g == "strip_top")  color("white") ring(R_TW_OUT + 0.02, R_TW_OUT + 2, 17.8, 29.8, $fa = 1);
@@ -332,7 +350,7 @@ module ghost(g) {
         ccube([15.6, 15.6, 6.6], Z_PLATE_TOP);        // housing above plate
         ccube([6, 4, 3.6], Z_PLATE_TOP + 6.6);        // stem, top ~ plate + 10.2
     }
-    if (g == "prox") color("#2dd1c4") at_xy(PROX_C, Z_CAP_BOT - 4.6) ccube([25.3, 17.8, 4.6], 0); // VCNL4040
+    if (g == "prox") color("#2dd1c4") at_xy(PROX_C, Z_CAP_BOT - 3.2) ccube([13.3, 10.5, 3.2], 0); // VL53L0X GY-530
 }
 module ghosts(mode = "push") for (g = (mode == "push" ? GHOSTS_PUSH : GHOSTS_PROX)) ghost(g);
 
