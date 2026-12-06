@@ -103,8 +103,8 @@ SW_R       = 28;  SW_ANG = [90, 210, 330];   // switch towers (push) / spacer se
 TOWER_W    = 20;  TOWER_IN = 16.2;
 MX_CUT     = 14.0; MX_PLATE = 1.5; Z_PLATE_TOP = 17.5;
 COL_POS    = [[0, 40], [37.5, -10], [-37.5, -10]]; // deck support columns
-XIAO_C     = [-26, 15];                          // XIAO ESP32-C3 or -C6, standing, USB-C down
-XIAO_W     = 17.8;                               // board width: C3 17.5, C6 17.8
+XIAO_C     = [-26, 15];                          // XIAO ESP32-C3, standing, USB-C down
+XIAO_W     = 17.5;                               // board width (a XIAO ESP32-C6 would need 17.8)
 BAT_C      = [0, -19.5]; BAT_POCKET = [52.5, 35.6];  // 603450 LiPo 50 x 34 x 6 (+ PCM / tolerance)
 BAT_SIZE   = [50, 34, 6];
 SLIDE_C    = [19.5, 26];
@@ -269,7 +269,7 @@ module deck() {
         }
         for (a = SW_ANG) tower_cut(a);
         for (p = COL_POS) at_xy(p, Z_DECK_BOT - 1) cylinder(d = 3.4, h = 5, $fn = 24);
-        at_xy(XIAO_C, Z_DECK_BOT - 1) ccube([5.2, XIAO_W + 0.8, 5], 0);
+        at_xy(XIAO_C, Z_DECK_BOT - 1) ccube([5.2, XIAO_W + 0.7, 5], 0);
         for (p = DECK_HOLES) at_xy(p, Z_DECK_BOT - 1) cylinder(d = 7, h = 5);
         ccube([26, 18.5, 1], Z_DECK_TOP - 0.5);                                // IMU pad
     }
@@ -315,7 +315,7 @@ module base() {
         if (use_magnets) for (p = MAG_POS) at_xy(p, Z_BASE_BOT + MAG_SKIN)
             cylinder(d = MAG_POCKET, h = 10, $fn = 48);
         // XIAO slot + USB-C plug opening (charge with the pod upside down)
-        at_xy(XIAO_C, Z_FLOOR) ccube([4.9, XIAO_W + 0.5, 10], 0);
+        at_xy(XIAO_C, Z_FLOOR) ccube([4.9, XIAO_W + 0.4, 10], 0);
         at_xy(XIAO_C, 0) ccube([8.5, 13, 10], Z_BASE_BOT - 1);
         // slide switch: body pocket, lever slot + finger recess underneath
         at_xy(SLIDE_C, Z_FLOOR + SLIDE_SEAT) ccube([SLIDE_BODY[0] + 0.3, SLIDE_BODY[1] + 0.3, 10], 0);
@@ -353,7 +353,7 @@ GHOSTS_PROX = ["battery", "foam", "xiao", "slide", "imu", "antenna",
 module ghost(g) {
     if (g == "battery") color("silver") at_xy(BAT_C, Z_FLOOR) ccube(BAT_SIZE, 0);      // 603450 1200 mAh LiPo
     if (g == "foam")    color("#3a3a3a") at_xy(BAT_C, Z_FLOOR + BAT_SIZE[2]) ccube([46, 30, 1.5], 0);
-    if (g == "xiao")    color("#1e7a3c") at_xy(XIAO_C, Z_FLOOR) ccube([4.5, XIAO_W, 21.2], 0); // XIAO ESP32-C3 / -C6 standing
+    if (g == "xiao")    color("#1e7a3c") at_xy(XIAO_C, Z_FLOOR) ccube([4.5, XIAO_W, 21.2], 0); // XIAO ESP32-C3 standing
     if (g == "slide")   color("#999") at_xy(SLIDE_C, 0) {                              // SS12D00G3, lever down
         ccube(SLIDE_BODY, Z_FLOOR + SLIDE_SEAT);
         ccube([1.5, 1.5, SLIDE_LEVER], Z_FLOOR + SLIDE_SEAT - SLIDE_LEVER);              // lever (centre)

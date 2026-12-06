@@ -137,7 +137,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>Amazon shopping list, 4 pods</h2>
     <div class="scroll"><table class="stack buy" id="btable"><thead><tr><th>Item</th><th>Buy</th><th>≈ Price</th><th>Where it goes</th></tr></thead><tbody></tbody></table></div>
-    <p class="total">About <b>$128 for four, about $32 a pod</b>, when you share the timing gate's M3 screws and tools. Pods alone: about <b>$134, about $33.50 a pod</b>. Add about $3–4 of filament each. Prices are December 2026 snapshots and move often.</p>
+    <p class="total">About <b>$139 for four, about $35 a pod</b>, when you share the timing gate's M3 screws and tools. Pods alone: about <b>$145, about $36 a pod</b>. Add about $3–4 of filament each. Prices are December 2026 snapshots and move often.</p>
     <p class="note">Leftovers: about 0.6 m of strip, a sensor, 16 switches and about 26 magnets. Tools and supplies are shared with the timing gate: iron, solder, 22 AWG wire (or the leads that come on each strip reel), foam tape, heat-shrink, a USB-C cable.</p>
     <h2 style="margin-top:28px">Wiring</h2>
     <ul class="wire" id="wire"></ul>
@@ -162,7 +162,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <section class="band wrap">
   <h2>Check before you print four</h2>
   <ol id="checks"></ol>
-  <p class="note" style="margin-top:14px">Bought-part sizes are reserved envelopes for the parts in the shopping list (603450 LiPo 50 × 34 × 6, XIAO ESP32-C3 or -C6, VL53L0X GY-530 13.3 × 10.5, SS12D00G3 switch). Listings vary by a millimetre: measure yours before printing four. The sensor pocket also takes boards up to 25.8 × 18.3. Every dimension is a named parameter in <code>cad/pod.scad</code>.</p>
+  <p class="note" style="margin-top:14px">Bought-part sizes are reserved envelopes for the parts in the shopping list (603450 LiPo 50 × 34 × 6, XIAO ESP32-C3, VL53L0X GY-530 13.3 × 10.5, SS12D00G3 switch). Listings vary by a millimetre: measure yours before printing four. The sensor pocket also takes boards up to 25.8 × 18.3. Every dimension is a named parameter in <code>cad/pod.scad</code>.</p>
 </section>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -187,13 +187,13 @@ const PARTS=[
 ];
 const GHOSTS=[
  {id:'battery',ex:-8,c:'#c7ced6',name:'LiPo 1200 mAh (603450)'},{id:'foam',ex:-8,c:'#333a42',name:'Foam pad'},
- {id:'xiao',ex:-8,c:'#2fd16b',name:'XIAO ESP32-C3 / C6'},{id:'slide',ex:-8,c:'#9aa3ad',name:'Power switch (SS12D00G3)'},
+ {id:'xiao',ex:-8,c:'#2fd16b',name:'XIAO ESP32-C3'},{id:'slide',ex:-8,c:'#9aa3ad',name:'Power switch (SS12D00G3)'},
  {id:'magnets',ex:-8,c:'#9aa0a8',name:'Magnets, 6 × 10 × 3 mm'},{id:'screws',ex:-8,c:'#d0d4da',name:'M3 × 10 pan-head screws'},
- {id:'imu',ex:20,c:'#e7b33c',name:'MPU-6050 (optional)'},{id:'antenna',ex:20,c:'#ffd84d',name:'Wi-Fi antenna (C3 only)'},
+ {id:'imu',ex:20,c:'#e7b33c',name:'MPU-6050 (optional)'},{id:'antenna',ex:20,c:'#ffd84d',name:'Wi-Fi antenna'},
  {id:'mx',ex:20,c:'#ff4d4d',name:'MX-style switches',cap:'push'},{id:'prox',ex:80,c:'#2dd1c4',name:'VL53L0X distance sensor',cap:'prox'},
  {id:'strip_side',ex:44,c:'#fff3c4',name:'Side LED strip',strip:'side'},{id:'strip_top',ex:44,c:'#fff3c4',name:'Top LED strip',strip:'top'}
 ];
-const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['≈ $32–34','in Amazon parts per pod'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
+const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['≈ $35–36','in Amazon parts per pod'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
 const DIMS=[
  ['Overall diameter / height','Ø127.0 / 34.0'],['Strike face','Ø81.6, 4.0 thick'],['Top ring (halo), visible','Ø88.4 → Ø100.6'],
  ['Side band, visible','Ø121.0, z 12.0 → 21.0'],['Side strip land (shared wall OD)','Ø105.0, z 10.5 → 22.5'],
@@ -203,7 +203,7 @@ const DIMS=[
  ['USB-C plug opening (underside)','8.5 × 13.0'],['Screws','3 × M3 × 10 pan or button head, Ø6.6 counterbore, 2.7 mm pilots'],['Magnets','6 × Ø10 × 3, pockets open inside, 0.6 floor skin'],['Sensor window','Ø7, open, inside the V']
 ];
 const BOUGHT=[ // name, url, buy, price, where
- ['Seeed XIAO ESP32-C3 (3-pack) + 1 XIAO ESP32-C6','https://www.amazon.com/dp/B0DGX3LSC7','1 × C3 3-pack + 1 single C6','$24–27','Base cradle, USB-C down. The slot fits either board. The C3 comes with a stick-on antenna; the C6 has one built in.'],
+ ['Seeed XIAO ESP32-C3','https://www.amazon.com/dp/B0DGX3LSC7','2 × 3-pack','$35','Base cradle, USB-C down. Includes the Wi-Fi antenna. 4 pods + 2 spares.'],
  ['BTF-LIGHTING WS2812B, 144 LEDs/m, black PCB, IP30, 1 m','https://www.amazon.com/dp/B01CDTEJR0','3 reels','$51','Side 330 mm (47 LEDs), top 277 mm (39 LEDs) per pod'],
  ['603450 LiPo, 3.7 V 1200 mAh, protected (e.g. JLJLUP LP603450 4-pack)','https://www.amazon.com/s?k=JLJLUP+LP603450+1200mAh+4Pcs','1 × 4-pack','$23','Base pocket, under the deck. You cut the plug off.'],
  ['VL53L0X distance sensor, GY-530 board','https://www.amazon.com/dp/B0B4WCFB8L','5-pack','$15','Pocket under the cap, looking up through the V'],
@@ -243,8 +243,7 @@ const WIRE=[
  'XIAO <code>3V3</code> → sensor <code>VIN</code>. XIAO <code>D4</code> → sensor <code>SDA</code>, <code>D5</code> → <code>SCL</code>.',
  'XIAO <code>D2</code> → top ring <code>DIN</code>. <code>D3</code> → side band <code>DIN</code>. A 330 Ω resistor in each data line is cheap insurance if you have them.',
  'Optional battery gauge: two 220 kΩ resistors from switched + to GND, with the middle to <code>D1</code>.',
- 'Optional MPU-6050: same 4 wires as the sensor (<code>3V3</code>, <code>GND</code>, <code>D4</code>, <code>D5</code>).',
- '<b>The <a href="https://www.amazon.com/s?k=Seeed+Studio+XIAO+ESP32-C6" target="_blank" rel="noopener">C6</a> pod</b> wires exactly the same: <code>BAT</code> pads underneath, same <code>D1</code>–<code>D5</code> names. Skip the stick-on antenna (it\'s built in). Use the <code>D</code> pin names in firmware and pick the XIAO_ESP32C6 board when flashing that pod. It charges at about 100 mA, so give it a night.'
+ 'Optional MPU-6050: same 4 wires as the sensor (<code>3V3</code>, <code>GND</code>, <code>D4</code>, <code>D5</code>).'
 ];
 
 const ZCOL={blue:'#2fd9ff',orange:'#ff8a1f',green:'#46f28c',red:'#ff3355',white:'#e8f4ff',off:'off'};
