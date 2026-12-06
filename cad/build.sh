@@ -11,6 +11,7 @@ build display_box_lid    display_box.scad   -D 'part="lid"'
 build bar_clamp        display_frame.scad -D 'part="bar_clamp"'
 build box_clamp        display_frame.scad -D 'part="box_clamp"'
 build tripod_adapter   tripod_adapter.scad
+build tripod_adapter_5_8 tripod_adapter.scad -D 'thread="5/8"'
 # Expansion: wireless gate heads, start button / touch pad
 build gate_head_body   gate_head.scad     -D 'part="body"'
 build gate_head_lid    gate_head.scad     -D 'part="lid"'

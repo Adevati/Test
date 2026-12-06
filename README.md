@@ -236,7 +236,7 @@ parametric OpenSCAD file in [`cad/`](cad), and `cad/build.sh` rebuilds them all.
 | `display_box_lid.stl` | 1 | Flat | 1.3 h | 6.9 × 2.6 × 0.1 in (175 × 67 × 3 mm) |
 | `bar_clamp.stl` | 2 | Standing, as exported | 1.2 h each | 1.9 × 1.4 × 1.4 in (48 × 36 × 35 mm) |
 | `box_clamp.stl` | 2 | Standing, as exported | 45 min each | 1.6 × 3.7 × 0.6 in (40 × 95 × 16 mm) |
-| `tripod_adapter.stl` | optional | Base down | 40 min | Only for hard surfaces ([§8](#8-setting-up-the-post)) |
+| `tripod_adapter.stl` (¼"-20) **or** `tripod_adapter_5_8.stl` (5/8"-11) | optional | Base down | 40–60 min | Only for standing it on a tripod ([§8](#8-setting-up-the-post)) |
 
 **Which box?** The sensor window must face the lane.
 * `display_box.stl`: the post stands on the runners' **left** as they run toward it (the lane is to the post's right, seen from the start line).
@@ -479,9 +479,21 @@ Strap it to the pole below the box with Velcro, and plug in the USB cable.
 * Put another on the far lane edge, no more than 7 ft (2.1 m) from the post.
 * Make sure nothing (fence, bench, people waiting) is within 8 ft (2.5 m) of the window across the lane, or teach the lane width ([§10](#10-first-power-up-and-setup)).
 
-**On hard surfaces:** stand the pole in a patio-umbrella base or a bucket of sand, or print `tripod_adapter.stl`:
-* press a ¼"-20 nut into it and screw it onto a sturdy camera tripod or light stand;
-* join it to the pole with a ¾" PVC slip coupling, and hang a sandbag on the stand.
+**On a tripod** (driveways, tracks, gyms, or anywhere you can't drive a stake): a sturdy laser-level tripod or light stand works. On grass, the stake is steadier.
+* **Check the tripod's screw.**
+  * A thin camera screw is **¼"-20**. Print `tripod_adapter.stl` and use a ¼"-20 hex nut.
+  * A thick screw, about the width of a finger, on a flat head is **5/8"-11** (most construction and laser-level tripods). Print `tripod_adapter_5_8.stl` and use a 5/8"-11 hex nut.
+  * Press the nut into the pocket underneath with a drop of superglue, then screw the adapter onto the tripod.
+* **Join the pole** with a ¾" PVC slip coupling (about $1): the adapter's plug goes in the bottom, the pole in the top. A wrap of tape on the plug takes up any slack.
+* **Use a shorter pole.** The tripod replaces the bottom of the pole. Cut the pole to **62 in minus the tripod's head height**, for example 32 in (0.81 m) for a head at 30 in (0.76 m). The spare half of the pipe is long enough.
+  * The display's bottom edge can then go anywhere from **10 in above the tripod head** up to 57 in (1.45 m).
+  * Some construction tripods don't go lower than about 38 in (0.97 m). Then the beam can't go below about 43 in (1.09 m), which still suits most runners.
+* **Keep it from tipping.** The post weighs about 7 lb (3 kg), and the board catches wind about 4 ft up.
+  * Spread the legs fully and keep the centre column down.
+  * Hang a sandbag or a gallon jug of water (8 lb) from the centre of the tripod.
+  * Turn the tripod so no leg points into the lane: one leg straight away from the lane, the other two out to the sides.
+  * In gusty wind, add a guy line from the top bar clamp to a weight, or use the stake instead.
+* Strap the power bank to the tripod's centre column.
 
 **Sun:**
 * Don't point the sensor window straight at a low sun (early morning or evening). Run the lane the other way, or put the post on the other side and print the mirrored box.
