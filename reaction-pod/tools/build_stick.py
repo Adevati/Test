@@ -19,7 +19,7 @@ SCAD = os.path.join(ROOT, "stick", "stick.scad")
 STL = os.path.join(ROOT, "stick", "stl", "print")
 MESH = os.path.join(ROOT, "stick", "mesh")
 
-PRINT = ["base", "plate", "tube", "joint", "crown", "spacer", "band", "foot", "pad"]
+PRINT = ["base", "plate", "tube", "joint", "crown", "spacer", "band", "foot", "pad", "pad_thin", "tube_test"]
 VIEW = ["base", "plate", "tube_lo", "tube_hi", "joint", "crown_skin", "crown_body", "v_inlay", "spacer", "band",
         "foot", "pvc", "strips", "battery", "bolt", "screws", "xiao", "imu", "rocker", "magnets",
         "pad", "pad_washer", "staples", "rig_bar", "rig_carabiner", "rig_cord"]

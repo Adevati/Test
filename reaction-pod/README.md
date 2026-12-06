@@ -19,7 +19,7 @@ Each ring has its own LED strip and its own sealed light box, so the top and sid
 - **Magnetic base:** six 10 × 3 mm magnets in the floor let the pod stick to steel: posts, racks, fences with flat rails, a garage door or the timing gate's steel bars. Nothing inside the pod is affected by them (see [Magnets](#magnets)).
 
 **Also here:**
-- [`stick/`](stick/README.md), the build-ready **Light Stick**, a 30 cm slap-to-tip light stick for the ninja rig, the ground and grass (built for two)
+- [`stick/`](stick/README.md), the build-ready **Light Stick**, a 30 cm slap-to-tip light stick for the ninja rig, the ground and grass (built for two), with its firmware, phone page and [shopping list](stick/SHOPPING.md)
 - [`concepts/`](concepts/README.md), the touch-target mock-ups
 
 Open `index.html` through a local web server (`python3 -m http.server` in this folder, then visit `localhost:8000`) to orbit the real CAD. The viewer has exploded and section views, both cap types, and colour swatches for each ring.

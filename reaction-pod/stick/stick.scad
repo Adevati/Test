@@ -15,16 +15,21 @@
 //    plate     black PETG     bottom plate: cord bar, IMU shelf, XIAO cradle, rocker
 //    tube x2   natural PETG   glowing diffuser, 2 identical halves
 //    joint     black PETG     ring between the two tubes, centres them on the PVC
-//    crown     natural PETG   cap + strip spine + plug (filament swap to black at 1 mm)
+//    crown     black, then natural PETG: cap + strip spine + plug. Print it cap
+//                             down in black and swap to natural at 1.0 mm, so the V
+//                             cut through the black face shows natural, lit from below
 //    spacer    any PETG       keeps the battery down when the stick hangs
 //    band      natural TPU    crown bumper, glows
 //    foot      TPU            foot ring (dovetail groove)
+//    tube_test natural PETG   20 mm ring of tube, to check the glow first
 //    pad       black PETG     grass pad: staked flat, a steel washer sealed inside
-//                             holds the 3 magnets in the plate
+//                             holds the 3 magnets in the plate. pad_thin is the
+//                             same pad with a shallower pocket, for thin washers
 //
 //  Bought parts: 3/4 in Sch 40 PVC (242 mm), 18650 protected cell with
 //  leads, XIAO ESP32-C3, GY-521 (MPU-6050), 10 x 15 mm rocker, WS2812B
-//  144/m IP30 strip (3 x 35 LEDs), M3 x 35 bolt + nut, 3 x M3 x 10 screws,
+//  144/m IP30 strip (3 x 35 LEDs), M3 x 35 Phillips pan-head screw + nut,
+//  3 x M3 x 10 pan-head screws,
 //  3 x 10 x 3 mm disc magnets. Grass pad: 2 in fender washer, 3 landscape staples.
 // =====================================================================
 
@@ -87,6 +92,10 @@ PAD_T   = 5;
 PAD_SKIN = 0.6;                      // plastic over the washer
 PAD_BOSS = [23.5, 0.8];              // centring disc: the foot ring drops over it (clears the screw heads)
 WASH    = [50.8, 13.5, 2.0];         // 2 in x 1/2 in fender washer, ZINC STEEL (not stainless): OD, ID, thickness
+// Washer pocket depth. Fender washers sold as "1/2 x 2" run 1.2-2.3 mm thick,
+// so there are two pads: pad.stl for washers 1.5-2.3 mm (as thick as a US
+// penny or more) and pad_thin.stl for 1.0-1.5 mm. The pocket's top stays
+// PAD_SKIN under the surface, so the pause layer is the same for both.
 STAPLE_A = [90, 210, 330];           // staples near three corners
 STAPLE_R = 70;  STAPLE_W = 25.4;     // 6 in landscape staple: 1 in across, 11 ga (3 mm) wire
 
@@ -236,9 +245,10 @@ module magnets() for (a = MAG_A) at_xy(polar(MAG_R, a), MAG_Z[0]) cylinder(d = M
 // The stick stands on it; the pad is what touches the grass. Three landscape
 // staples hold it flat. The washer sealed inside holds the plate's magnets.
 // Printed flat side down, with a pause to drop the washer in (see README).
-WASH_Z = [-PAD_SKIN - WASH[2] - 0.2, -PAD_SKIN];          // washer pocket
+POCKET = [2.4, 1.6];                                      // pad, pad_thin
+WASH_Z = [-PAD_SKIN - POCKET[0], -PAD_SKIN];              // washer pocket (pad.stl)
 module staple_c() for (a = STAPLE_A) rotate(a) translate([STAPLE_R, 0, 0]) children();
-module pad() difference() {
+module pad(depth = POCKET[0]) difference() {
     union() {
         hull() {
             translate([0, 0, -PAD_T]) linear_extrude(PAD_T - 1) hex2d(PAD_RI, PAD_RC);
@@ -246,7 +256,7 @@ module pad() difference() {
         }
         translate([0, 0, -E]) cylinder(r1 = PAD_BOSS[0] + PAD_BOSS[1], r2 = PAD_BOSS[0], h = PAD_BOSS[1] + E);
     }
-    translate([0, 0, WASH_Z[0]]) cylinder(d = WASH[0] + 0.8, h = WASH_Z[1] - WASH_Z[0]);   // sealed washer pocket
+    translate([0, 0, -PAD_SKIN - depth]) cylinder(d = WASH[0] + 0.8, h = depth);          // sealed washer pocket
     ring(31, 32.2, -0.6, 1);                                                                 // target ring
     staple_c() {
         ccube([3.6, STAPLE_W + 3.6, 3.2 + 1], -3.2);                                         // crown sits flush
@@ -292,12 +302,14 @@ module printable(p) {
     if (p == "base")   { if (print_orient) flip(B_TOP) base_part(); else base_part(); }
     if (p == "plate")  { if (print_orient) drop(PL_Z[0]) plate(); else plate(); }
     if (p == "tube")   { if (print_orient) drop(TUBE_Z[0]) tube(TUBE_Z[0]); else tubes(); }
+    if (p == "tube_test") ring(TUBE_R[0], TUBE_R[1], 0, 20);    // 20 mm diffuser test ring
     if (p == "joint")  { if (print_orient) drop(JOINT_Z[0]) joint(); else joint(); }
     if (p == "crown")  { if (print_orient) flip(CROWN_TOP) crown(); else crown(); }
     if (p == "spacer") { if (print_orient) drop(SPACER_Z[0]) spacer(); else spacer(); }
     if (p == "band")   { if (print_orient) flip(CROWN_TOP) band(); else band(); }
     if (p == "foot")   foot();
     if (p == "pad")    { if (print_orient) drop(-PAD_T) pad(); else pad(); }
+    if (p == "pad_thin") { if (print_orient) drop(-PAD_T) pad(POCKET[1]); else pad(POCKET[1]); }
 }
 
 // ===================================================================== select

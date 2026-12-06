@@ -72,6 +72,7 @@ p{margin:0 0 12px;max-width:70ch}
 ul,ol{padding-left:1.3em;margin:0}li{margin:0 0 9px;max-width:72ch}
 ol.layers>li::marker{color:var(--blue);font-weight:600}
 .price{white-space:nowrap;font-weight:600}
+.card a{color:var(--blue);text-underline-offset:3px}.card a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .note{color:var(--mute);font-size:14px}
 .tot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
 .tot b{font-size:26px;font-weight:300;margin-right:8px;white-space:nowrap}
@@ -122,7 +123,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <div><b>390 g</b><span>with an 18650 cell low in the PVC spine</span></div>
     <div><b>11.7°</b><span>it tips past this: a light tap knocks it over</span></div>
     <div><b>44 km/h</b><span>of wind to blow it off the grass pad (31 on its own)</span></div>
-    <div><b>≈ $140</b><span>to buy for two, about $40 of parts in each</span></div>
+    <div><b>≈ $185</b><span>of parts for two, bought in packs with plenty spare</span></div>
   </div>
 </section>
 
@@ -134,17 +135,17 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Hang it from the frame, not from an obstacle.</b> A top beam or a fixed bar that nothing swings on does the most good, for free.</li>
       <li><b>The cord filters the shaking.</b> It can't push, so vertical bounces don't rock the stick at all. A slow pendulum also barely follows fast rattles: a 3–10 Hz shake moves it 10–100 times less than the bar.</li>
       <li><b>Use the gyro, not the accelerometer.</b> Jolts move the stick sideways without turning it. The accelerometer sees every jolt, but the gyro hardly does.</li>
-      <li><b>Look for a sudden change.</b> A slap changes the spin rate within about 40 ms. A moving bar builds a swing slowly, over several swings, so a stick that's already swinging can still be hit.</li>
-      <li><b>It only lights up when it's still.</b> If the rig keeps shaking, it raises its threshold to a few times the background level.</li>
+      <li><b>Look for a sudden change.</b> It compares the swing rate now with 20 and 40 ms ago, so a smooth swing cancels out, however big. A stick that's already swinging can still be hit. A moving bar builds a swing slowly, over several swings.</li>
+      <li><b>It only lights up when it's settled:</b> under 15°/s for 0.5 s. If the rig keeps shaking for 2.5 s, it lights anyway, with its threshold raised to 3 × the background.</li>
       <li><b>The other sticks veto the bar.</b> The sticks talk over ESP-NOW. If another stick on the same bar jumps within ±80 ms, it was the bar. A slap moves only one stick, so hang both sticks on the same bar.</li>
-      <li><b>Check for a real swing.</b> A slap leaves it swinging more than about 8° within 0.3 s, and a jolt doesn't. The time still comes from the first spike.</li>
-      <li><b>The usual guards:</b> only the lit stick counts, there's a 1 s lockout, and there are age profiles. Start at about 45°/s for ages 6–8, 70°/s for 9–14 and 100°/s for adults. Then tune it on your rig: log 10 slaps and a minute of kids using the rig, and set the threshold halfway between.</li>
+      <li><b>Check that it keeps turning.</b> For 30–80 ms after the jump, the swing must stay well off its old path. A knock on the tube or a jolt rings and dies away. A slap leaves it swinging. It decides about 130 ms after the slap, but the time still comes from the first spike.</li>
+      <li><b>The usual guards:</b> only the lit stick counts, there's a 1 s lockout, and the age setting picks the threshold: 45°/s for ages 6–8, 70°/s for 9–14 and 100°/s for adults. Then tune it on your rig from the phone: record a minute of kids using the rig, then a few real slaps, and it suggests a threshold halfway between.</li>
     </ol>
   </div>
   <div>
     <h2>On the ground</h2>
     <ul>
-      <li><b>Hit:</b> it tilts past 30°. It can't recover from there, because it tips at 11.7°.</li>
+      <li><b>Hit:</b> it tilts past 30°. It can't recover from there, because it tips at 11.7°. The time is taken from when it <b>starts</b> to tip, so a slow fall adds nothing.</li>
       <li><b>Easy to knock over:</b> about 0.07 N·s at two-thirds height, so a hand moving 0.3 m/s. A moderate slap from a 6-year-old is 3–7 times that.</li>
       <li><b>Ready again</b> once someone stands it up and it stays still for 1 s. The drill only picks sticks that are standing.</li>
       <li><b>Where:</b> any firm, flat surface: floors, decks, patios, packed dirt and firm EVA mats. It needs no stake.</li>
@@ -158,7 +159,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>It clicks into place:</b> the foot ring drops over a low centring disc. A steel washer sealed inside the pad pulls on 3 magnets in the base.</li>
       <li><b>Wind:</b> it now takes about 44 km/h (27 mph) to blow it off, or about 48 with N52 magnets. That's still 41 on a 3° slope.</li>
       <li><b>Still easy to hit:</b> about 0.09 N·s knocks it off, still a light tap. The magnets let go after a few millimetres, so it falls just as it does on the ground.</li>
-      <li><b>Tune it:</b> if your youngest can't knock it off, leave out the magnet that sits alone, opposite the other two. With 2 it takes 37 km/h.</li>
+      <li><b>Test it, no scale needed:</b> push the crown sideways with one finger. It should resist, click free and fall. Then have your youngest slap it 5 times. If it ever stays put, leave out the magnet that sits alone, opposite the other two (2 magnets still hold to 37 km/h). Glue the magnets once you're happy.</li>
       <li><b>Level check:</b> when it lights up, it checks it's within 4° of level. If it isn't, it blinks amber so someone presses the pad flat.</li>
       <li><b>Outdoors:</b> dry grass only, and shade or dusk is best, because bright sun washes out the glow.</li>
     </ul>
@@ -176,38 +177,44 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <section class="band wrap cols">
   <div class="card">
     <h2>Parts to buy for two</h2>
+    <p class="note">Amazon picks, chosen to ship from Amazon. Check each delivery date in the cart before you pay: I couldn't see them.</p>
     <ul>
-      <li><span class="price">$34</span> WS2812B 144/m, black PCB, IP30, 2 × 1 m reels. Each reel gives 4 strips of 35, so 8 strips: 6 used, 2 spare.</li>
-      <li><span class="price">$17.50</span> XIAO ESP32-C3 3-pack (1 spare)</li>
-      <li><span class="price">$15–20</span> 18650 cells, 2600 mAh, <b>protected, with leads</b>, × 2. They must be Ø19 or less and 72 mm or less including the board.</li>
-      <li><span class="price">$10</span> GY-521 (MPU-6050), 5-pack, so 2 more sticks need none</li>
-      <li><span class="price">$7</span> 10 × 15 mm rocker switches (KCD11 type). They snap into a 13.5 × 9 mm hole.</li>
-      <li><span class="price">$4</span> ¾ in Schedule 40 PVC, a 2 ft length. Two spines take 484 mm.</li>
-      <li><span class="price">$10</span> M3 × 35 socket-head bolts with nuts (2), and M3 × 10 pan-head screws (6)</li>
-      <li><span class="price">$8</span> 10 × 3 mm neodymium disc magnets, N52, 50-pack. 3 a stick, and the pods use the same ones.</li>
-      <li><span class="price">$6</span> 2 in × ½ in fender washers, <b>zinc-plated steel, not stainless</b>, about 2 mm thick. 1 per pad.</li>
-      <li><span class="price">$9</span> 6 in landscape (sod) staples, 11 gauge. 3 per pad.</li>
-      <li><span class="price">$16</span> 550 paracord and a 10-pack of small carabiners, for the rig</li>
-      <li>330 Ω resistors (3 a stick), 26 and 22 AWG silicone wire, foam tape, epoxy and CA</li>
-      <li>Filament for two: about 240 g black PETG (with the pads), 280 g natural PETG and 40 g natural TPU. Natural TPU is about $22 a spool if you don't have it.</li>
+      <li><span class="price">$34</span> <a href="https://www.amazon.com/dp/B01CDTEJR0">BTF-LIGHTING WS2812B</a> 144/m, IP30, <b>black PCB</b>, 1 m × 2. Each reel gives 4 strips of 35: 6 used, 2 spare.</li>
+      <li><span class="price">$18</span> <a href="https://www.amazon.com/dp/B0DGX3LSC7">Seeed XIAO ESP32-C3 3-pack</a> (1 spare)</li>
+      <li><span class="price">$15–20</span> <a href="https://www.amazon.com/dp/B0CZY4BDN6">XINLANTECH 18650 2600 mAh 2-pack</a>, <b>protected, with leads</b>. It must slide into the PVC and be 72 mm or less, board included.</li>
+      <li><span class="price">$6</span> <a href="https://www.amazon.com/dp/B078SS8NQV">HiLetgo GY-521 3-pack</a> (MPU-6050)</li>
+      <li><span class="price">$7</span> <a href="https://www.amazon.com/dp/B0FG2KGFJF">KCD11 rocker switches, 10-pack</a>, 10 × 15 mm</li>
+      <li><span class="price">$9</span> <a href="https://www.amazon.com/dp/B0GF7RLFXR">10 × 3 mm N52 magnets, 60-pack</a>. 3 a stick.</li>
+      <li><span class="price">$6</span> <a href="https://www.amazon.com/dp/B07P41MZ8W">M3 × 35 Phillips pan-head screws</a>. The nuts and the M3 × 10 screws come from the timing gate's <a href="https://www.amazon.com/dp/B0CLXYFMC4">M3 Phillips kit</a>.</li>
+      <li><span class="price">$8</span> <a href="https://www.amazon.com/dp/B00KM4M94E">2 in × ½ in zinc fender washers</a>, <b>not stainless</b>. 1 per pad.</li>
+      <li><span class="price">$6.50</span> <a href="https://www.amazon.com/dp/B09SYY7992">6 in landscape staples, 16-pack</a>. 3 per pad.</li>
+      <li><span class="price">$8</span> <a href="https://www.amazon.com/dp/B0CN6N5DC4">resistor kit</a> (330 Ω and 220 kΩ)</li>
+      <li><span class="price">$43</span> <a href="https://www.amazon.com/dp/B07G2LRX68">26 AWG</a> and <a href="https://www.amazon.com/dp/B07G2JWYDW">22 AWG</a> silicone wire, <a href="https://www.amazon.com/dp/B0H82FXY2P">heat-shrink</a>, <a href="https://www.amazon.com/dp/B001Z3C3AG">5-minute epoxy</a>, thin CA, <a href="https://www.amazon.com/dp/B000V4P6F4">3M foam tape</a></li>
+      <li><span class="price">$5</span> ¾ in Schedule 40 PVC from a hardware store. Two spines take 484 mm.</li>
+      <li>Paracord only if you have no strong cord: 40 cm a stick. You already have the carabiners and straps.</li>
     </ul>
-    <p class="tot"><b>≈ $140</b>for two, plus any filament you don't have. That's about $40 of parts in each stick. The packs leave spares.</p>
-    <p class="note"><b>Two more sticks later:</b> about $55–60 (1 reel, a XIAO 3-pack, 2 cells, 2 ft of PVC). Everything else is left over. <b>Going to the pod or bell instead:</b> the spare XIAO, the magnets, the screws, the wire and the resistors all carry over.</p>
+    <h2 style="margin-top:24px">Filament, nozzle and tools</h2>
+    <ul>
+      <li><span class="price">$16</span> <a href="https://www.amazon.com/dp/B07PGYHYV8">Overture black PETG</a>, about 240 g used</li>
+      <li><span class="price">$20</span> <a href="https://www.amazon.com/dp/B07Y9SHSZH">FLASHFORGE natural PETG</a>, about 280 g used</li>
+      <li><span class="price">$25</span> <a href="https://www.amazon.com/dp/B07LFK16T2">eSUN TPU 95A, clear</a>, about 40 g used</li>
+      <li><span class="price">$10</span> <a href="https://www.amazon.com/dp/B0D4YJM7FS">spare 0.4 mm Adventurer 5M nozzle</a>. The stock nozzle prints all of it. This is insurance.</li>
+      <li><a href="https://www.amazon.com/dp/B0F8HBFQ7S">FNIRSI HS-02A</a> soldering iron, a 65 W+ USB-C PD charger (skip if you have a laptop one), a <a href="https://www.amazon.com/dp/B09X9MVFPL">stand with brass wool</a>, <a href="https://www.amazon.com/dp/B076QF1Y85">63/37 0.8 mm solder</a> and a <a href="https://www.amazon.com/dp/B01ISAMUA6">multimeter</a></li>
+    </ul>
+    <p class="tot"><b>≈ $185</b>for the stick parts, in packs that leave plenty for more sticks. Filament is about $70 more, and the tools are a one-off. The full list, with backups and the timing gate parts, is in <code>stick/SHOPPING.md</code>.</p>
   </div>
   <div class="card">
-    <h2>What to print (per stick, so 2 of each)</h2>
+    <h2>What to print on the Adventurer 5M</h2>
+    <p class="note">The stock 0.4 mm nozzle does it all. No supports. No PLA: it sags in a hot car. Wash the plate with dish soap, and wipe on glue stick before each PETG or TPU print so PETG can't tear the PEI.</p>
     <ul>
-      <li><b>Hex base:</b> black PETG. Print it top down, with 4 walls and 25 %.</li>
-      <li><b>Bottom plate:</b> black PETG. Print it flat at <b>100 %</b>, because it carries the cord bar. It has 3 magnet pockets.</li>
-      <li><b>Tube × 2:</b> natural PETG. Print it upright at <b>100 %</b>, so no infill shows.</li>
-      <li><b>Joint ring:</b> black PETG. Print it groove down at 100 %.</li>
-      <li><b>Crown:</b> print it cap down at 100 %. Start in <b>black</b> and <b>swap to natural at 1.0 mm</b>, so the V shows natural and the strips light it from below.</li>
-      <li><b>Battery spacer:</b> any PETG. Print it upright, with 3 walls and no infill.</li>
-      <li><b>Crown band:</b> natural TPU 95A. Print it wide end down at 20 mm/s.</li>
-      <li><b>Foot ring:</b> TPU. Print it flat.</li>
-      <li><b>Grass pad:</b> black PETG, 156 × 177 × 5.8. Print it flat side down, with 3 walls and 20 %. Add a <b>pause</b> before the first layer over the washer pocket (it starts 4.4 mm up), drop the washer in, and resume. The printer seals it in.</li>
+      <li><b>First, a test ring:</b> <code>tube_test.stl</code> in natural PETG (20 min). Hold it over a lit strip to check the glow.</li>
+      <li><b>Black PETG bed</b> (2 of each): hex base (top down, 4 walls, 25 %), bottom plate (flat, <b>100 %</b>: it carries the cord bar), joint ring (100 %) and battery spacer (3 walls, no infill).</li>
+      <li><b>Tubes × 4:</b> natural PETG, upright, with <b>6 walls</b> so no infill shows. All 4 fit: run it overnight.</li>
+      <li><b>Crowns × 2:</b> cap down, 100 %. Start in <b>black</b>, and pause at the first layer above 1.0 mm (labelled 1.2 in Orca) to load <b>natural</b>. The V is cut through the black face, so it shows natural, lit from below.</li>
+      <li><b>TPU bed:</b> 2 crown bands (wide end down) and 2 foot rings, at 20–25 mm/s with retraction off.</li>
+      <li><b>Grass pads,</b> one at a time: black PETG, 3 walls, 20 %. <b>Penny test:</b> a washer thinner than a penny takes <code>pad_thin.stl</code>, otherwise <code>pad.stl</code>. Pause before the layer starting at 4.4 mm (labelled 4.6), drop the washer in flat, and resume. The printer seals it in.</li>
     </ul>
-    <p class="note">No supports. That's about 215 g and 9 hours of printing per stick, most of it the tubes, plus about 60 g and 2–3 hours for each pad. Two sticks need 4 tubes. Print a 20 mm slice of tube first and hold it over a lit strip to check the glow.</p>
+    <p class="note">PETG: 240 °C, bed 70 °C, 0.2 mm layers. TPU: 220–230 °C, bed 50 °C. Slicer: Orca-Flashforge (it has a pause tool: right-click the <b>+</b> on the layer slider). Two sticks take about 20–24 hours of printing in all.</p>
   </div>
 </section>
 
@@ -218,12 +225,13 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Battery +</b> → rocker → XIAO <code>BAT+</code> and all 3 strips' <code>5V</code>.</li>
       <li><b>Battery −</b> → XIAO <code>BAT−</code>, all 3 strips' <code>GND</code> and GY-521 <code>GND</code>.</li>
       <li><b>Strip data:</b> <code>D2</code>, <code>D3</code> and <code>D10</code> → strips 1, 2 and 3 <code>DIN</code>, each through 330 Ω.</li>
-      <li><b>GY-521:</b> <code>3V3</code> → VCC, <code>D4</code> → SDA, <code>D5</code> → SCL and <code>D7</code> → INT.</li>
-      <li><b>Optional battery gauge:</b> 2 × 220 kΩ, with the middle to <code>D1</code>.</li>
-      <li><b>Optional USB sense:</b> 2 × 100 kΩ from <code>5V</code>, with the middle to <code>D6</code>, so it sleeps while charging.</li>
-      <li><b>Leave free:</b> <code>D0</code>, <code>D8</code> and <code>D9</code>, because they affect start-up.</li>
+      <li><b>GY-521:</b> <code>3V3</code> → VCC, <code>D4</code> → SDA and <code>D5</code> → SCL. Stick it chips-up on its shelf.</li>
+      <li><b>Battery divider (needed):</b> 2 × 220 kΩ from the switched rocker pin to GND, with the middle to <code>D1</code>. It drives the battery % and the low-battery cut-off.</li>
+      <li><b>Leave free:</b> <code>D0</code>, <code>D6</code>–<code>D9</code>. Some of them affect start-up.</li>
       <li><b>Current cap:</b> about 1.2 A. That gives about 2 hours lit flat out, or 3–5 hours of drills with two sticks.</li>
-      <li><b>Charging:</b> switch it <b>on</b> to charge through the USB-C in the bottom plate. A flat cell charges overnight.</li>
+      <li><b>Charging:</b> switch it <b>on</b> and plug into the USB-C in the bottom plate. A flat cell takes 10–12 hours, so charge overnight. <b>Switch it off after use</b>: even dark, the LEDs slowly drain it.</li>
+      <li><b>Firmware:</b> Arduino IDE, "esp32 by Espressif" 3.x, the Adafruit NeoPixel library, board XIAO_ESP32C3. Every stick gets the same sketch.</li>
+      <li><b>Phone:</b> join the <b>LightSticks</b> Wi-Fi (password ninja1234) and open <b>192.168.4.1</b>. Start drills, see times, find a stick, calibrate the level and tune the rig there.</li>
     </ul>
   </div>
   <div>
@@ -233,13 +241,13 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Fit the crown.</b> Epoxy the crown's plug into the other end of the pipe.</li>
       <li><b>Fit the strips.</b> Cut 3 strips of 35, and solder 15 cm of wire to each input end. Stick each one on a pencil line, 17 mm from the bolt end, running up onto the crown spine.</li>
       <li><b>Slide on the light parts.</b> From the bolt end: the crown band, a tube, the joint ring (ribs between the strips), then the other tube.</li>
-      <li><b>Load the battery.</b> Slide in the spacer, then the foam-wrapped 18650, leads last. Keep the crown on the bench from here on.</li>
-      <li><b>Fit the base.</b> Feed the wires through the base and press it on. Fit the M3 × 35 bolt, with its nut in the trap.</li>
-      <li><b>Fill the plate.</b> Press the 3 magnets into their pockets (either way up) with a drop of CA. The rocker snaps in, the XIAO stands USB-C down, and the GY-521 goes on the shelf.</li>
-      <li><b>Wire and test.</b> Wire it and test all 3 strips and the tilt readings.</li>
-      <li><b>Close it up.</b> Fit 3 × M3 × 10, press in the foot ring, and tie the cord loop round the cord bar.</li>
+      <li><b>Load the battery.</b> Slide in the spacer, then the 18650, leads last. If it rattles, wrap it in one turn of electrical tape. Keep the crown on the bench from here on.</li>
+      <li><b>Fit the base.</b> Feed the wires through the base and press it on. Fit the M3 × 35 Phillips screw, with its nut in the trap.</li>
+      <li><b>Fill the plate.</b> Press the 3 magnets into their pockets (either way up), but don't glue them until the magnet test. The rocker snaps in. Click the antenna onto the XIAO, which stands USB-C down. The GY-521 goes chips-up on the shelf.</li>
+      <li><b>Wire and test.</b> Check for no short with the multimeter, then switch on. It breathes cyan, and blinks amber when tipped over.</li>
+      <li><b>Close it up.</b> Fit 3 × M3 × 10 Phillips screws and press in the foot ring. Tie a 40 cm cord loop round the cord bar. On the rig, clip your carabiner to it and to a strap wrapped tight round the bar, so it hangs 10–15 cm below.</li>
     </ol>
-    <p class="note">The full guide is in <code>stick/README.md</code>. The STLs are in <code>stick/stl/print</code>, and the CAD is in <code>stick/stick.scad</code>.</p>
+    <p class="note">The full guide is in <code>stick/README.md</code>, with the phone setup, what each light means, the magnet test and troubleshooting. The STLs are in <code>stick/stl/print</code>, the firmware in <code>stick/firmware</code>, and the CAD in <code>stick/stick.scad</code>.</p>
   </div>
 </section>
 

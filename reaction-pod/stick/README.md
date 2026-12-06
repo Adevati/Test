@@ -1,86 +1,431 @@
 # Light Stick: slap it over
 
-A 30 cm Tron light stick for kids aged about 6–14. There's no touch sensor. A slap knocks it over on the ground, or sets it swinging on the rig. A motion sensor in the base sees that, and the stick counts the hit. Adults can use it too. It just takes a lighter slap than they expect.
+A 30 cm Tron light stick for kids aged about 6–14. There's no touch sensor:
+- **On the ground,** a slap knocks it over.
+- **On the rig,** a slap sets it swinging.
+
+A motion sensor in the base sees that, and the stick counts the hit. Adults can use it too. It just takes a lighter slap than they expect.
 
 ![Light Stick, standing and lit](images/stick_ground.png)
 
-- **Size:** 30 cm tall. A Ø44 glowing tube on a hex base 60 mm across the flats, with a Ø50 glowing TPU crown.
-- **Light:** 105 LEDs in 3 strips of 35 (144/m), spaced 120° apart on a ¾ in PVC spine. The strips run up into the crown, and their top ends light the V from underneath.
+- **Size:** 30 cm tall. A Ø44 glowing tube stands on a hex base 60 mm across the flats, with a Ø50 glowing TPU crown.
+- **Light:** 105 LEDs in 3 strips of 35 (144/m), spaced 120° apart round a ¾ in PVC spine. The strips run up into the crown, and their top ends light the V from underneath.
 - **Weight:** about 390 g. The 18650 cell sits low in the spine, so the stick stands steady but falls when hit.
 - **Trigger:** an MPU-6050 (GY-521) in the base reads tilt and spin. Nothing on the stick moves, and there's no window to keep clean.
-- **On the ground:** it stands on its own foot ring and needs no stake. A slap knocks it over. It lies on a hex flat and the TPU crown, so the tube never touches the floor.
-- **On grass:** it stands on a printed pad, pinned flat with 3 landscape staples. A steel washer sealed in the pad pulls on 3 magnets in the base, so wind has to be much stronger to blow it over, but a slap still knocks it off (see [Ground and grass](#ground-and-grass)).
-- **On the rig:** it hangs upside down from a paracord loop and a carabiner, base up. A slap sets it swinging. It tells which way up it is by itself.
-- **Power:** a protected 18650 (2600 mAh) and a 10 × 15 mm rocker switch. It charges from the XIAO's USB-C port in the bottom plate.
-- **Cost:** about $37 a stick in parts, plus about $3 for its grass pad. Buying everything for two costs about $140, and the packs leave spares (see [Parts to buy](#parts-to-buy-for-2)).
+- **On the ground:** it stands on its own foot ring and needs no stake.
+- **On grass:** it stands on a printed pad, pinned flat with 3 landscape staples. A steel washer sealed in the pad pulls on 3 magnets in the base. That holds it against the wind, but a slap still knocks it off.
+- **On the rig:** a cord loop comes out of the base. Clip your carabiner to it and to a strap round the bar. The stick hangs upside down, crown at the bottom, and knows which way up it is.
+- **Phone:** the sticks make their own Wi-Fi. A page on your phone starts drills and shows the reaction times. No app and no internet are needed.
+- **Power:** a protected 18650 (2600 mAh) and a rocker switch. It charges from USB-C in the bottom plate.
 
-Open `index.html` through a local web server (`python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick/`). It shows the real CAD on the ground or hung from a bar, with a slap animation, the countdown, an X-ray view and a laid-out kit view.
+**What to buy:** see [SHOPPING.md](SHOPPING.md). It has Amazon links for everything for two sticks, the filament, the soldering tools and the timing gate.
 
-## What changed from the mock-up
+**3D viewer:** open `index.html` through a local web server. Run `python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick/`. It shows:
+- the real CAD, on the ground or hung from a bar
+- a slap animation and the countdown
+- an X-ray view and a laid-out kit view
 
-- **Smaller:** 43 cm → 30 cm tall, and the tube is Ø60 → Ø44.
-- **No proximity sensor:** you have to touch it, and it falls or swings every time. The VL53L0X and its window are gone.
-- **More light:** 2 × 21 LEDs at 60/m becomes 3 × 35 at 144/m, so it lights all the way round.
-- **Magnets:** 3 magnets in the bottom plate grip the grass pad's sealed washer.
-- **Bigger battery:** the flat 1200 mAh LiPo becomes an 18650 cell inside the spine, with a 3 A rocker instead of the 0.5 A slide switch. The bigger cell lets the stick run brighter.
-- **No stake:** the rebar stake is replaced by a hex base it stands on. It's meant to fall.
-- **Hangs by the base, not the head:** the cord ties to a bar inside the bottom plate. The glowing crown hangs at the bottom.
+## Contents
 
-## How it detects a hit
+1. [The build at a glance](#1-the-build-at-a-glance)
+2. [How it detects a hit](#2-how-it-detects-a-hit)
+3. [Check the parts when they arrive](#3-check-the-parts-when-they-arrive)
+4. [Printing on the Adventurer 5M](#4-printing-on-the-adventurer-5m)
+5. [Wiring](#5-wiring)
+6. [Flashing the firmware](#6-flashing-the-firmware)
+7. [Assembly](#7-assembly)
+8. [First power-up and setup](#8-first-power-up-and-setup)
+9. [Using it](#9-using-it)
+10. [Grass and the rig](#10-grass-and-the-rig)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Reference: dimensions and sturdiness](#12-reference-dimensions-and-sturdiness)
+13. [Changing the design](#13-changing-the-design)
 
-The stick works out which way up it is from gravity: upright means ground mode, upside down means rig mode. It checks again whenever it has been still for 2 s.
+---
+
+## 1. The build at a glance
+
+1. **Order the parts.** See [SHOPPING.md](SHOPPING.md). Check each delivery date in the cart.
+2. **While you wait:**
+   - Install the free slicer and the Arduino IDE ([4](#4-printing-on-the-adventurer-5m), [6](#6-flashing-the-firmware)).
+   - Cut the PVC spines ([7](#7-assembly), step 1).
+3. **Check the parts as they arrive** ([3](#3-check-the-parts-when-they-arrive)): the battery fit and the washer thickness take 2 minutes.
+4. **Print.** For two sticks it's about 20–24 hours of printer time, over several prints. The tubes take most of it, and they can run overnight.
+5. **Flash** both XIAO boards ([6](#6-flashing-the-firmware)). It takes about 10 minutes once the IDE is set up.
+6. **Solder and assemble** ([5](#5-wiring), [7](#7-assembly)). Expect an evening for the first stick and less for the second.
+7. **Set up** with your phone ([8](#8-first-power-up-and-setup)). Calibrate the level once, and tune the rig the first time you hang the sticks there.
+
+**Tools:**
+- **You have:** a saw for the PVC, a drill with a 9/64 in (3.5 mm) bit, wire strippers, the precision screwdriver set, and scissors for the LED strip.
+- **To buy:** a soldering iron, solder and a multimeter (in the [shopping list](SHOPPING.md#3-soldering-tools)).
+
+Every screw is a Phillips pan head, so the precision screwdriver set drives them all.
+
+---
+
+## 2. How it detects a hit
+
+The stick works out which way up it is from gravity: upright means ground mode, and upside down means rig mode.
 
 ### On the ground
 
 - **Hit:** it tilts past 30°. It can't come back from there, because it already tips past 11.7°.
-- **Ready again:** someone stands it up, and it stays upright and still for 1 s. The drill only picks sticks that are standing.
-- **Tipping:** about 0.07 N·s at two-thirds height knocks it over. That's a hand moving about 0.3 m/s, so a light tap for a 6-year-old. A moderate slap is 3–7 times that, so it always falls.
-- **Wind:** a steady 31 km/h (19 mph) wind blows it over. If it falls while it isn't lit, it blinks amber so someone stands it up, and it doesn't count. On gusty days, stand it on the grass pad (see below), or use the rig.
+- **The time** is taken from the moment it **starts** to tip (spinning faster than 25°/s), not from when it passes 30°. A slow fall doesn't add to the reaction time.
+- **Ready again:** someone stands it up, and it stays upright, level and still for 1 s. The drill only picks sticks that are standing.
+- **Easy to knock over:** about 0.07 N·s at two-thirds height. That's a hand moving about 0.3 m/s, so a light tap for a 6-year-old. A moderate slap is 3–7 times that, so it always falls.
+- **Wind:** a steady 31 km/h (19 mph) blows it over on bare ground. If it falls while it isn't lit, it blinks amber so someone stands it up, and it doesn't count. On gusty days, use the grass pad or the rig.
 - **Bumps:** a kid landing on a mat nearby makes it rock, but not past 11.7°, so that doesn't count.
-- **On grass:** the same rules, standing on the pad. It also checks it's level when it lights up (see [Ground and grass](#ground-and-grass)).
 
 ### On the rig, and stopping false hits
 
-![Light Stick hung from a 1.6 in bar on a paracord loop and carabiner](images/stick_rig.png)
+![Light Stick hung from a 1.6 in bar on a cord loop, carabiner and strap](images/stick_rig.png)
 
-A hanging stick swings at 0.93 Hz (a 1.1 s period).
-- **A 0.1 N·s tap** at the tube starts it turning at about 60°/s.
+A hanging stick swings at about 0.93 Hz (a 1.1 s period):
+- **A light tap** (0.1 N·s) on the tube starts it turning at about 60°/s.
 - **A moderate slap** (0.3 N·s) starts it at about 180°/s and swings it about 30°.
 
 The risk is the bar itself moving when kids use the obstacles. Each layer below removes a different kind of false hit:
 
 1. **Hang it from the frame, not from an obstacle.** Use a top beam or a fixed bar that nothing swings or lands on. This does the most, and it costs nothing.
-2. **The cord is a filter.** A cord can't push, so vertical bounces of the bar don't rock the stick at all. A 0.93 Hz pendulum also barely follows fast shaking. A frame that rattles at 3–10 Hz moves it 10–100 times less than it moves the bar. Keep about 10 cm of cord, and don't mount the stick rigidly.
-3. **Use the gyro, not the accelerometer.** Jolts and bounces move the stick sideways without turning it. The accelerometer sees every jolt, but the gyro hardly does. A 0.1 m/s jolt of the bar turns the stick about 20°/s, and a light tap turns it about 60°/s.
-4. **Look for a sudden change, not for motion.** A slap changes the swing rate by more than the threshold within about 40 ms. A moving bar pumps the swing up gradually, over several swings. The firmware compares the swing rate now with 40 ms ago, so a stick that's already swinging can still be hit.
-5. **It must have been still before it lit up.** A stick only lights up after 0.5 s below a small motion floor. If the rig keeps shaking, it raises its threshold to a few times the background level instead.
-6. **The other sticks veto the bar.** The sticks talk over ESP-NOW. If another stick on the same bar sees a similar jump within ±80 ms, it was the bar, not a hand. A real slap moves only one stick. With two sticks, hang them on the same bar so they can check each other.
-7. **Check that it actually swings.** A real slap leaves it swinging more than about 8° within 0.3 s, and a jolt doesn't. The reaction time is still taken from the first spike, so this check adds no delay to the time.
-8. **The usual guards:** only the lit stick counts, there's a 1 s lockout after a hit, and there are age profiles. Start at about 45°/s for ages 6–8, 70°/s for 9–14 and 100°/s for adults.
+2. **The cord filters the shaking.** A cord can't push, so vertical bounces of the bar don't rock the stick at all. A 0.93 Hz pendulum also barely follows fast shaking. A frame that rattles at 3–10 Hz moves it 10–100 times less than it moves the bar. Keep the hang short (10–15 cm), and don't mount the stick rigidly.
+3. **Use the gyro, not the accelerometer.** Jolts and bounces move the stick sideways without turning it. A 0.1 m/s jolt of the bar turns the stick only about 20°/s.
+4. **Look for a sudden change, not for motion.** The firmware compares the swing rate now with 20 ms and 40 ms ago.
+   - A smooth swing cancels out, however big it is, so a stick that's already swinging can still be hit.
+   - A slap is a sudden step.
+   - A moving bar pumps the swing up gradually, over several swings.
+5. **It only lights when it's settled.** It lights after 0.5 s with less than 15°/s of motion. If the rig keeps shaking for 2.5 s, it lights anyway, but raises its threshold to 3 × the background. The background is the typical loudest jump per second over the last 8 seconds.
+6. **The other sticks veto the bar.** The sticks talk over ESP-NOW. If another stick sees a jump at least half as big within ±80 ms, it was the bar, not a hand. A real slap moves only one stick. **Hang both sticks on the same bar,** so they can check each other.
+7. **Check that it keeps turning.** For 30–80 ms after the jump, the swing must stay well away from where it was heading. A knock on the tube, or a jolt, rings and dies away. A slap leaves it swinging.
+   - The stick decides about 130 ms after the slap.
+   - The reaction time is still taken from the first spike, so this check adds nothing to the time.
+8. **The usual guards:** only the lit stick counts, and there's a 1 s lockout after a hit. The age setting sets the threshold:
+   - ages 6–8: 45°/s
+   - ages 9–14: 70°/s
+   - adults: 100°/s
+9. **Tune it on your rig** with the phone page ([8](#8-first-power-up-and-setup)). It records a minute of kids using the rig and then a few real slaps, and suggests a threshold halfway between. The numbers above come from the CAD masses, not from a real rig.
 
-**Tune it on your rig.** A tuning mode logs the peak jump for 10 real slaps and for a minute of kids using the rig without touching the sticks. Put the threshold halfway between the two. These numbers come from the CAD masses, not from a real rig.
+---
 
-## Ground and grass
+## 3. Check the parts when they arrive
+
+Each check takes a minute. They catch the only parts that might not fit.
+
+- **The 18650 cell:**
+  - It must have a **protection board** (a small circuit board under shrink-wrap at one end) and **wire leads**.
+  - Slide it into an offcut of the ¾ in PVC. It should go in by hand without forcing.
+  - Measure it with a ruler, board included: **72 mm or less.**
+  - If it's tight, take off any paper ring or foam on the cell. If it's still too long or fat, return it and use the backup in the shopping list.
+- **The washers:**
+  - **Magnet test.** A magnet must snap on hard. If it barely holds, the washer is stainless, so swap it at a hardware store.
+  - **Penny test,** to choose the pad. Lay the washer flat on a table, with a US penny beside it (a penny is 1.5 mm thick). Run a fingertip from one to the other.
+    - **Washer thinner than the penny:** print `pad_thin.stl` (for 1.0–1.5 mm washers).
+    - **The same, or thicker** (up to a little more than a nickel, which is 1.95 mm): print `pad.stl` (for 1.5–2.3 mm washers).
+    - **Much thicker than a nickel:** it won't fit, so use a thinner washer.
+  - Both pads pause at the same height, so the printing steps are the same.
+- **The LED strip:** it should be 144 LEDs per metre (the LEDs almost touch), and have arrows printed on it showing the data direction.
+- **The rocker switch:** test-fit it in the printed plate. It should snap into the 13.5 × 9 mm hole. If it's tight, file the hole a little.
+- **The USB-C cable:** plug a XIAO into your computer. If no new port appears in the Arduino IDE, the cable is charge-only, so try another one.
+
+---
+
+## 4. Printing on the Adventurer 5M
+
+The stock 0.4 mm nozzle prints everything here. None of the parts need supports.
+
+**Don't use PLA for any of these parts.** It softens at about 55 °C (130 °F), so a stick left in a hot car or in summer sun would sag. Use PETG and TPU.
+
+### Set up the printer (once)
+
+1. **Slicer:** install **Orca-Flashforge**. It's FlashForge's free slicer, and it has the Adventurer 5M profiles and a simple pause tool. Pick the printer "Flashforge Adventurer 5M, 0.4 nozzle".
+2. **Build plate:**
+   - Wash it with dish soap and warm water, rinse and dry it. Don't touch the surface afterwards.
+   - Before each PETG or TPU print, rub on a thin, even layer of **glue stick**. PETG can bond so hard to bare PEI that it tears the coating off. The glue stops that, and also helps it stick.
+3. **Changing from PLA:** on the printer's screen, unload the PLA. Then load the PETG at 240 °C, and let it run until no PLA colour comes out.
+   - If the line comes out thin, curly or spitting, the old nozzle is partly blocked. Swap in the spare (FlashForge's quick-swap nozzle comes out by hand when cool).
+4. **Keep it out of drafts.** The 5M is open, and PETG warps if a fan or an open window blows on it.
+
+### Settings
+
+- **PETG** (black, natural and white): start from the slicer's **Generic PETG** profile.
+  - nozzle 240 °C
+  - bed 70 °C (80 °C if corners lift)
+  - 0.2 mm layers
+  - part fan 30–50 %
+- **TPU 95A:** start from **Generic TPU**.
+  - nozzle 220–230 °C, bed 50 °C
+  - **20–25 mm/s**
+  - retraction off, or 0.5 mm at most
+  - Put the spool where it turns freely. If the extruder clicks or skips, slow down further.
+- **Some parts need their own infill or walls.** In Orca, right-click the part in the object list and choose **Add settings**. The list below says which parts.
+
+### What to print (for 2 sticks)
+
+The files are in `stl/print/`, already in print orientation. Print in this order:
+
+1. **Test ring first:** `tube_test.stl`, natural PETG, about 20 minutes.
+   - It's a 20 mm slice of tube. Hold it over a lit LED strip to check the glow (see [Checks](#diffuser-check) below).
+2. **Black PETG plate:** 2 of each of these, on one bed. You need the base first, because it's the drilling jig.
+   - `base.stl`: 4 walls, 25 % gyroid infill. It prints top down. The socket floor and the bay ceiling bridge, with no supports.
+   - `plate.stl`: **100 % infill**, because the stick hangs from its cord bar. Flat side down.
+   - `joint.stl`: 100 % infill, groove down.
+   - `spacer.stl`: 3 walls, **0 % infill**. Any PETG colour works.
+3. **Tubes:** `tube.stl` × **4**, natural PETG.
+   - Set **6 walls** (wall loops) so the 2.5 mm wall prints solid and no infill pattern shows through.
+   - All four fit on the bed. That's a long print, so run it overnight, or do 2 at a time.
+4. **Crowns:** `crown.stl` × 2, 100 % infill, cap face down. Start in **black**, and swap to **natural at 1.0 mm**.
+   - The V is cut through the black face, so the natural plastic behind it shows through, and the strips light it from underneath.
+   - In Orca: slice, then in the preview drag the layer slider to the **first layer above 1.0 mm** (labelled 1.2 mm at 0.2 mm layers). Right-click the **+** and choose **Add pause**.
+   - **At the pause:**
+     1. Unload the black with the screen's filament controls, and load the natural.
+     2. Let it run until it comes out clear.
+     3. Pull the string off the nozzle with tweezers, not fingers: it's hot.
+     4. Resume.
+5. **TPU plate:** `band.stl` × 2 (wide end down) and `foot.stl` × 2 (flat).
+6. **Grass pads:** `pad.stl` or `pad_thin.stl` (from the [penny test](#3-check-the-parts-when-they-arrive)), one at a time. Black PETG, 3 walls, 20 % infill, flat side down.
+   - **The washer is sealed inside.** Add a **pause before the first layer that covers the washer pocket.** That layer starts at **4.4 mm**, so in Orca it's labelled **4.6 mm** at 0.2 mm layers.
+   - In the preview, check that the layer below still shows the round pocket open, and that the paused layer is the first one closing over it.
+   - **At the pause:** drop the washer into the pocket, flat, and press Resume. The printer prints the next layers over it.
+   - **Don't pause any lower:** the nozzle would run into the washer.
+
+**Totals for two:** about 240 g of black PETG (including the pads), 280 g of natural PETG and 40 g of TPU. The shopping list has 1 kg of each, so there's plenty for reprints.
+
+### Diffuser check
+
+Hold the test ring 4 mm from a lit strip (stick a short offcut of strip to the table, or wait until a stick is wired).
+- **Good:** the light spreads into a soft band about ±50° wide, with no sharp dots.
+- **If you see dots,** try one of these:
+  - print slower, for clearer layers
+  - try a different natural PETG
+  - roll a liner of drafting film or baking paper inside the tube
+
+---
+
+## 5. Wiring
+
+All of it goes in the bay under the base. Solder the strip leads first, while you can still reach them.
+
+```
+18650 +  → rocker → XIAO BAT+ (pad under the board)
+                  → 5V of strips 1, 2 and 3
+                  → 220k → D1 → 220k → GND
+18650 −  → XIAO BAT−, GND of strips 1–3,
+           GY-521 GND
+D2  → 330 Ω → strip 1 DIN
+D3  → 330 Ω → strip 2 DIN
+D10 → 330 Ω → strip 3 DIN
+3V3 → GY-521 VCC
+D4  → GY-521 SDA
+D5  → GY-521 SCL
+```
+
+- **Battery leads:** cut the plug off **one wire at a time**, and tape each bare end until it's soldered. Never let the two bare ends touch.
+- **Battery +** goes to one rocker pin. The **other rocker pin** goes to:
+  - the XIAO's `BAT+` pad (on the underside of the board)
+  - the `5V` of all 3 strips
+  - the top of the battery divider
+- **Battery −** goes to:
+  - the XIAO's `BAT−` pad
+  - the `GND` of all 3 strips
+  - GY-521 `GND`
+  - the bottom of the divider
+- **Strip data:** XIAO `D2`, `D3` and `D10` go to the `DIN` of strips 1, 2 and 3, each through its own 330 Ω resistor. Put the resistor at the XIAO end and cover it with heat-shrink. It doesn't matter which strip is which.
+- **GY-521:** XIAO `3V3` → `VCC`, `D4` → `SDA`, `D5` → `SCL`. The `INT` pin isn't used.
+- **Battery divider (needed):** two 220 kΩ resistors in series, from the rocker's switched pin to GND, with the middle to `D1`. The firmware uses it for:
+  - the battery % on the phone
+  - turning the LEDs off when the cell is low
+- **Leave free:** `D0`, `D6`, `D7`, `D8` and `D9`. Some of them affect start-up.
+- **Wire sizes:**
+  - 26 AWG silicone for the strip leads, because 3 wires have to fit each 3.6 mm channel
+  - 22 AWG silicone for the battery, the rocker and the 5V/GND joins
+- **The BAT pads** under the XIAO are small. Tin each pad and wire first, then join them with a quick touch of the iron.
+
+**Power:**
+- The strips run straight off the cell (3.5–4.2 V), with no boost and no level shifter.
+- The firmware caps the LEDs at about 1.2 A (`LED_MAX_MA` in `config.h`) and dims slightly if a look would draw more.
+- **Battery life:** about 2 hours lit flat out, or roughly 3–5 hours of drills with two sticks.
+
+---
+
+## 6. Flashing the firmware
+
+The firmware is in [`firmware/LightStick/`](firmware/LightStick). Every stick runs the **same** firmware. There are no per-stick settings: each stick takes its ID from its chip.
+
+**Set up the Arduino IDE (once):**
+1. Install the [Arduino IDE 2](https://www.arduino.cc/en/software).
+2. **Boards Manager:** install **"esp32 by Espressif Systems"**, version **3.x**.
+3. **Library Manager:** install **"Adafruit NeoPixel"**.
+
+**Flash each XIAO** (before it goes in the stick is easiest):
+1. Open `firmware/LightStick/LightStick.ino`. The other files in that folder open with it.
+2. Choose **Tools → Board → esp32 → XIAO_ESP32C3**, and the port that appears when you plug the board in.
+3. Click **Upload**. "Hard resetting via RTS pin" at the end means it worked.
+4. **If no port appears, or the upload fails:**
+   1. Hold the XIAO's tiny **B** (boot) button while you plug the cable in, then let go.
+   2. Upload again.
+   3. Press **R** (reset) when it's done.
+
+**Flashing a finished stick:** switch it **on**, lay it down and plug into the USB-C in the bottom plate.
+
+**Settings you might change** are in [`config.h`](firmware/LightStick/config.h):
+- `WIFI_SSID` and `WIFI_PASS`: the sticks' Wi-Fi name and password ("LightSticks" and "ninja1234"). The password needs 8 characters or more.
+- `LED_MAX_MA`: the current cap.
+- `DEFAULT_AGE` and `DEFAULT_HITS`: what the phone page starts with.
+- The pins, if you wire it differently.
+
+The detection and drill logic has its own tests that run on a computer. See [`firmware/test/README.md`](firmware/test/README.md).
+
+---
+
+## 7. Assembly
+
+![Every part laid out in build order: foot ring, plate with electronics, base, two tubes, joint ring, crown band, crown, spacer, PVC spine with strips, 18650](images/stick_kit.png)
+
+1. **Cut the spine.**
+   - Cut the ¾ in PVC to **242 mm**, with square ends. Mark it all round with tape, and saw slowly along the tape edge.
+   - Deburr the ends with sandpaper or a knife.
+2. **Drill and mark it.**
+   - Push the pipe into the base socket until it bottoms out.
+   - Drill **9/64 in (3.5 mm)** straight through the base's bolt hole and both pipe walls. The base is the jig.
+   - Pencil a line up the pipe from each of the 3 wire channels, then pull the pipe out.
+3. **Fit the crown.** Epoxy the crown's plug into the **other** end of the pipe, with the spine's shoulder tight against the pipe end. Let it cure for 15 minutes.
+4. **Fit the strips.**
+   - Cut 3 strips of 35 LEDs, across the middle of the copper pads.
+   - Solder 15 cm of 26 AWG wire (`5V`, `GND`, `DIN`) to each strip's **input** end. The arrows point away from it.
+   - Peel and stick each strip centred on a pencil line, with the input end **17 mm** from the bolt end of the pipe. It runs up onto the crown spine and stops 3 mm under the cap.
+   - Add a drop of CA at each end of each strip.
+5. **Slide on the light parts.** Work from the bolt end, and push each part up against the crown, in this order:
+   1. **crown band**, narrow spigot towards you
+   2. **tube**
+   3. **joint ring**, spigot first, with its 3 ribs **between** the strips
+   4. **tube**, into the joint's groove
+6. **Load the battery.**
+   - Slide the **spacer** into the pipe until it stops at the crown plug, then the **battery**, leads last.
+   - If the cell rattles, wrap it in one turn of electrical tape.
+   - From now on, keep the crown end down on the bench so the battery can't slide out.
+7. **Fit the base.**
+   - Feed each strip's 3 wires down its channel, and the battery leads through the centre hole.
+   - Press the base on, so the pipe goes into the socket and the lower tube into the top groove.
+   - Fit the **M3 × 35** screw through the counterbored side, with the nut in its hex trap on the other side. Make it snug, not tight.
+   - If the holes won't line up, the tube stack is too long, so sand a tube end.
+8. **Fill the plate.**
+   - Press the 3 magnets into their pockets. Either way up works, because they pull on plain steel.
+   - Don't glue them yet: do the [magnet test](#magnet-test-no-scale-needed) first.
+   - Snap the rocker in from below.
+   - **Click the antenna** that came with the XIAO onto its tiny gold connector. Without it, the sticks only reach each other at a metre or two.
+   - Slide the XIAO into its cradle, with USB-C down through the slot.
+   - Stick the GY-521 flat on the round shelf with foam tape, **chips facing up**, away from the plate's flat underside.
+   - The firmware expects it that way round: upside down, the stick thinks it's hanging.
+9. **Wire it** ([5](#5-wiring)), **then check before power:**
+   - With the multimeter on continuity, there should be **no beep** between the switched rocker pin and battery −.
+   - Stand it up and switch on. It breathes slowly in cyan.
+   - Tip it over: it should blink amber.
+   - If it blinks magenta, the motion sensor isn't answering: check `SDA`, `SCL`, `VCC` and `GND`.
+   - Stick the XIAO's flat antenna to the bay wall, away from the battery leads.
+10. **Close it up.**
+    - Fit the plate with 3 × **M3 × 10** pan-head screws, snug. They cut their own thread.
+    - Press the foot ring into its dovetail groove.
+11. **The hanging loop.**
+    - Cut 40 cm of paracord or other strong cord.
+    - Thread it through the plate's pocket, round the cord bar.
+    - Tie the ends together with a double overhand knot, then melt the cut ends.
+    - Tuck the loop into the pocket when the stick is on the ground.
+
+---
+
+## 8. First power-up and setup
+
+1. **Switch on one stick,** standing or lying still. It measures its gyro in the first half second.
+   - It glows dim cyan, and for about 2 s it looks for another stick.
+   - Finding none, it becomes the **hub** and starts the Wi-Fi.
+   - Then switch on the other stick, which joins the hub.
+   - Any stick can be the hub: the first one switched on is.
+2. **On your phone:**
+   1. Go to Settings → Wi-Fi and join **LightSticks** (password **ninja1234**).
+   2. The iPhone will say "No Internet Connection". That's expected, so stay joined.
+   3. In Safari, open **192.168.4.1**.
+   4. Tap Share → **Add to Home Screen**, for one-tap access next time.
+3. **Check the sticks.**
+   - Each stick has a card showing its state and its battery.
+   - Tap **Find** to flash that stick white, so you know which is "Stick 1" and which is "Stick 2". Put a sticker on each.
+4. **Calibrate the level (once):**
+   1. Stand both sticks on a hard, level floor. Check the floor with a spirit level or a phone level app.
+   2. When they're still, open **Setup** and tap **Calibrate level**.
+   3. Each stick blinks **green** when it's done, or **red** if it was moving: try again.
+   - This stores each stick's own "straight up". From then on it checks it stands within 4° of level before it lights.
+5. **Tune the rig** the first time you hang the sticks there ([10](#on-the-rig)).
+
+---
+
+## 9. Using it
+
+### A drill
+
+1. On the phone page, pick the **age** (6–8, 9–14 or adults) and the number of **hits** (5, 10 or 20). Tap **Start**.
+2. **Orange pulses** for 3 s: get ready.
+3. A random stick lights **bright cyan**.
+   - The tube drains from the top as the time runs out. The time allowed is 4 s for ages 6–8, 3 s for 9–14 and 2 s for adults.
+   - **Hit it:** it flashes green, and the time shows on the phone.
+   - **Too slow:** it blinks red, and that counts as a miss.
+4. After a random pause, the next stick lights.
+   - It never picks the same stick twice in a row while the other one is ready.
+   - On the ground, someone has to stand the hit stick back up, because only standing sticks get picked. If none is ready, the page says "Waiting: stand a stick up".
+5. **At the end,** the sticks pulse green. The page shows the last, average and best times, the misses, and every hit.
+
+Tap **Stop** at any time. You can start a new drill straight away.
+
+### What the lights mean
+
+- **Slow cyan breathing:** on and ready.
+- **Bright cyan, draining from the top:** hit me!
+- **Dim cyan crown only:** a drill is running, and it's waiting its turn.
+- **Green flash:** hit. **Red blink:** miss.
+- **Orange pulses:** the countdown.
+- **White flashes:** someone tapped Find.
+- **Fast amber blinking:** it's knocked over or lying down, so stand it up. If it fell while it wasn't lit, it doesn't count.
+- **Slow amber blinking:** it's standing but leaning more than 4°. Press the pad flat, or move it.
+- **One amber blip every 4 s:** it's been lying still for 30 s with no drill running, for example while it charges.
+- **Magenta blinking:** the motion sensor isn't answering. Check its 4 wires.
+- **One red LED flash every 4 s:** the battery is low. The stick drops out of drills, so charge it.
+
+### Battery and charging
+
+- **Switch it off after use.** Even dark, the 105 LEDs draw about 60 mA, which flattens the cell in a day or two.
+- **To charge:**
+  1. Lay the stick down and switch it **on**.
+  2. Plug any USB-C charger into the bottom plate.
+  3. It charges at about 0.37 A, and the stick uses some of that while it's on. A flat cell takes about **10–12 hours**, so charge it overnight.
+- The phone page shows each stick's battery %.
+- **Low battery:**
+  - Below 3.5 V, the LEDs go dark and the stick drops out of drills.
+  - Below 3.3 V, it goes to sleep. Switch it off, charge it, and switch it on again.
+- **The hub:** if you switch the hub off, the other stick takes over within about 8 s. Rejoin the LightSticks Wi-Fi if your phone has wandered back to your home network.
+
+---
+
+## 10. Grass and the rig
+
+### Firm ground
+
+Floors, decks, patios, packed dirt and firm EVA puzzle mats all work. The foot ring is all it needs.
+
+### On grass
 
 ![Light Stick on its grass pad, pinned with three landscape staples](images/stick_grass.png)
 
-**Firm, flat ground: yes, as it is.** Floors, decks, patios, packed dirt and firm EVA puzzle mats all work. The foot ring is all it needs.
-
-**Grass: yes, on the pad.** Straight on the grass it isn't reliable:
+Straight on grass it isn't reliable:
 - the 57 mm foot sinks unevenly into soft turf and leans
 - a 3° lean takes a quarter off its 11.7° tipping margin
 - outdoor gusts often beat the 31 km/h that blows it over
 
-**The pad** (`pad.stl`, one per stick) fixes all three:
-- **Flat and pinned.** A 156 mm black PETG hex, 5 mm thick. Three 6 in landscape staples go through slots at its corners and sit flush in grooves, so nothing sticks up to trip on.
-- **It clicks into place.** The foot ring drops over a 0.8 mm centring disc. A 2 in steel fender washer, sealed inside the pad during printing, pulls on 3 magnets in the bottom plate.
-- **Wind.** It now takes about 44 km/h (27 mph) to blow it off, or about 48 km/h (30 mph) with N52 magnets. On a 3° slope it still takes about 41.
-- **Still easy to hit.** Knocking it off takes about 0.09 N·s instead of 0.07, which is still a light tap. The magnets let go within a few millimetres of lift, and then it falls exactly as it does on the ground.
-- **Tune it.** If your youngest can't knock it off, leave out the magnet that sits alone, opposite the other two. With 2 magnets it takes about 37 km/h. Try this before you glue them.
+**The pad fixes all three:**
+- **Flat and pinned.** It's a 156 mm black PETG hex, 5 mm thick. Three 6 in landscape staples go through slots at its corners and sit flush in grooves, so nothing sticks up to trip on.
+- **It clicks into place.** The foot ring drops over a 0.8 mm centring disc, and the sealed washer pulls on the 3 magnets in the plate.
+- **Wind:** it now takes about 44 km/h (27 mph) to blow it off, or about 41 on a 3° slope.
+- **Still easy to hit:** knocking it off takes about 0.09 N·s instead of 0.07, which is still a light tap. The magnets let go within a few millimetres of lift, and then it falls exactly as it does on the ground.
 
-**Setting it out:**
+**Setting out:**
 1. Pick the flattest spot you can, and stamp the grass down.
-2. Lay the pad on it and push a staple through each corner slot until its top sits in the groove. On hard ground, tap them in with a rubber mallet.
+2. Lay the pad on it, and push a staple through each corner slot until its top sits in the groove. On hard ground, tap them in with a rubber mallet or a shoe.
 3. Stand the stick on the centring disc. It clicks down onto the magnets.
 4. To pack up, lever the staples out with a screwdriver under the top.
 
@@ -88,198 +433,104 @@ The risk is the bar itself moving when kids use the obstacles. Each layer below 
 - **Soft mats and sand:** lay the pad down loose, with no staples. It spreads the load, so the stick stands level.
 - **A windy patio or deck:** lay the pad down loose. The stick lets go of the magnets before the wider pad can lift.
 
-**Level check (firmware).** When a stick lights up on the pad, it checks it's within 4° of level. If it isn't, it blinks amber so someone presses the pad flat or moves it.
-
 **Outdoors:**
-- **Dry only.** The strips are IP30, and the USB port is open. Dew counts as wet.
-- **Light.** Bright sun washes out the glow, so shade, overcast days and dusk work best.
+- **Dry only.** The strips are IP30 and the USB port is open. Dew counts as wet.
+- **Light:** bright sun washes out the glow, so shade, overcast days and dusk work best.
 
-The wind and slap numbers come from `tools/check_stick.py`. They assume 1.5 N of pull per magnet across the 3 mm gap, which is an estimate. Check it with the magnet test in [Checks](#checks-before-printing-both).
+### Magnet test (no scale needed)
 
-## Sturdiness
+Do this before you glue the magnets in.
+1. Stand the stick on its pad. You should feel it click down.
+2. **Push test.** Push the crown sideways slowly with one finger. It should resist for a moment, then let go and fall. If it slides off with no click, check that the washer passed the magnet test.
+3. **Slap test.** Have your **youngest** slap it the way they would in a drill, 5 times. It should fall every time.
+   - If it doesn't, take the plate off and leave out the **lone magnet** (the one opposite the other two). With 2 magnets it still takes about 37 km/h of wind.
+4. **Glue them.** When you're happy, put a drop of thin CA on each magnet, and screw the plate back on.
 
-- **Falls:** it lands at about 2.5 m/s on the TPU crown, with about 0.4 J, like dropping it from 11 cm. The crown band (Ø50) and the hex base (60 mm across the flats) hold the Ø44 tube 3–8 mm off a flat floor. Knock it over 20 times on your real floor before you trust it.
-- **Stepped on:** the joint ring halfway up carries load straight to the PVC spine.
-  - A 40 kg child standing on a lying stick puts about 25 MPa in the PVC (it yields at about 45). The 2.5 mm PETG tube wall sees about 32 MPa (PETG yields at about 50) and bends 2.7 mm, which is less than the 4 mm gap to the LEDs.
-  - An adult may crack a tube. Tubes are cheap to reprint.
-- **Hanging:** the plate's cord bar and its 3 screws take a hard yank (about 300 N). If kids might grab the stick and hang on it, add a lanyard breakaway clip to the rig loop so it pops off first.
-- **Wet:** the IP30 strips and the open USB port make it for dry use only.
-- **Magnets:** they're glued into the plate, under the screwed-on base, where no one can reach them. Keep the loose ones away from small children: swallowing two or more can be fatal.
+### On the rig
 
-## Parts to buy (for 2)
+1. **Where:** use a fixed bar or the frame's top beam, not a bar that swings or that kids land on. Hang **both sticks on the same bar**, at least 60 cm apart, so they can veto the bar moving.
+2. **How:**
+   - Wrap your strap tight round the bar, so it can't slide.
+   - Clip your carabiner into the strap and into the stick's cord loop.
+   - Aim for the bottom plate to hang **10–15 cm below the bar**. Shorter is steadier. A much longer hang still works, but swings more slowly.
+3. **Tune it** with the phone page (Setup → Rig tuning) on the first day:
+   1. Tap **Record quiet (60 s)**. Let kids use the rig for a minute **without touching the sticks**.
+   2. Tap **Record slaps**. Give each stick 5 real slaps, the way your youngest would.
+   3. Tap **Use … deg/s**. It sets the threshold halfway between the shaking and the weakest slap, for both sticks.
+   - **"The slaps were no bigger than the shaking":** hang the sticks from a steadier part of the rig.
+   - **Use the age setting again** goes back to the age thresholds.
+4. **If kids might grab and hang on a stick,** add a breakaway lanyard clip to the loop, so it pops off first.
 
-Prices are approximate Amazon prices. Most parts come in packs, so two sticks leave spares.
+---
 
-- **WS2812B 144/m, black PCB, IP30, 1 m reel × 2 (about $34).** The same BTF-LIGHTING strip as the pods. Each reel gives 4 strips of 35 with 4 LEDs left over. Two sticks use 6 strips, which leaves 2 spare.
-- **Seeed XIAO ESP32-C3 3-pack (about $17.50).** 2 boards, plus 1 spare.
-- **18650 cell, 2600 mAh, with protection board and wire leads × 2 (about $15–20).** For example Tenergy 30011, or a pack of "18650 with PCB and JST". It must be **protected** and **have leads or tabs**: never solder to a bare cell. It must fit: Ø19 or less, and 72 mm or less including the board.
-- **GY-521 (MPU-6050) 5-pack (about $10).** A 6-axis accelerometer and gyro. The 5-pack covers 2 more sticks later.
-- **Mini rocker switch, 10 × 15 mm (KCD11 type), pack (about $7).** It snaps into a 13.5 × 9 mm hole. Check your switch against that before you print.
-- **¾ in Schedule 40 PVC, a 2 ft length (about $4).** 2 × 242 mm uses 484 mm.
-- **M3 hardware (about $10):** 2 × M3 × 35 socket-head bolts with nuts, and 6 × M3 × 10 pan-head screws.
-- **10 × 3 mm neodymium disc magnets, N52, 50-pack (about $8).** 3 per stick. They're the same magnets the pods use, so the rest carry over.
-- **2 in × ½ in fender washers (about $6).** One per pad. They must be **zinc-plated steel, not stainless**, because stainless barely attracts a magnet. About 2 mm thick: measure yours and see [Changing the design](#changing-the-design) if it isn't.
-- **6 in landscape (sod) staples, 11 gauge (about $9).** 3 per pad.
-- **Resistors:** 330 Ω (3 per stick). Optional: 220 kΩ (2) and 100 kΩ (2).
-- **550 paracord, 4 mm (about $8),** and **small aluminium carabiners, 10-pack (about $8).** You only need these for the rig. Keychain carabiners are fine.
-- **Filament for two:**
-  - black PETG: about 240 g, including about 60 g for each pad
-  - natural PETG: about 280 g
-  - natural TPU 95A: about 40 g
-  - If you don't already have natural TPU, a 1 kg spool is about $22.
-- **Supplies:** 26 AWG silicone wire, 22 AWG for the battery and switch, heat-shrink, double-sided foam tape, 5-minute epoxy and thin CA glue.
+## 11. Troubleshooting
 
-**Total: about $140 for two,** plus any filament you don't have.
+- **Nothing lights:**
+  - Check the rocker and the battery leads.
+  - Plug in USB: if it lights then, the cell is flat or its protection board has tripped. Charging resets it.
+- **One strip is dark:** check its `DIN` wire and its 330 Ω resistor, and that you soldered to the **input** end.
+- **Magenta blinking:** the GY-521 isn't answering. Check `SDA` to `D4`, `SCL` to `D5`, `VCC` to `3V3`, and `GND`.
+- **It says "Hanging" while it's standing, or calibration blinks red every time:** the GY-521 is upside down. Stick it chips-up on the shelf.
+- **It won't light on the ground ("Leaning"):** it's more than 4° off level. Press the pad flat, or recalibrate on a level floor.
+- **On grass it falls in a light breeze:** the washer isn't magnetic, or it's in the wrong pad (`pad_thin` for washers thinner than a penny). Redo the [penny test](#3-check-the-parts-when-they-arrive).
+- **On the rig, it counts hits nobody made:**
+  - Hang it from a steadier bar, and keep the hang short.
+  - Redo the rig tuning, with both sticks on the same bar.
+- **On the rig, light slaps don't count:** run the rig tuning, with the youngest doing the slaps.
+- **The phone page won't load:**
+  - Make sure the phone is on LightSticks, and use `192.168.4.1`, not a search.
+  - Switch the sticks off and on, the hub first.
+- **A stick shows "Off or out of range":**
+  - Check that its antenna is clicked onto the XIAO.
+  - Switch it off and on. The sticks reach about 30 m outdoors.
+- **The upload fails:** use the **B** button ([6](#6-flashing-the-firmware)), and a data cable.
 
-**Per stick:**
-- strip about $12.40
-- XIAO $5.85
-- 18650 about $8
-- GY-521 about $2
-- PVC, hardware, cord, switch and magnets about $4.50
-- filament about $4.50
-- **Total about $37**, plus about $3 for its grass pad (washer, 3 staples and 60 g of PETG)
+---
 
-**Adding more later:**
-- **Two more sticks:** about $55–60. You need 1 reel of strip, a XIAO 3-pack, 2 cells and another 2 ft of PVC. Everything else is left over from the first two.
-- **The pod or the bell instead:** the spare XIAO, the magnets, the M3 screws, the wire and the resistors all carry over. The pods use the same strip.
-
-## Printed parts
-
-![Every part laid out in build order: foot ring, plate with electronics, base, two tubes, joint ring, crown band, crown, spacer, PVC spine with strips, 18650](images/stick_kit.png)
-
-Files are in `stl/print/`, already in print orientation. None of them need supports. Per stick:
-
-- **Base:** `base.stl`, black PETG, 60 × 68 × 41. Print it top down. 4 walls and 25 % gyroid. The socket floor and the bay ceiling bridge.
-- **Plate:** `plate.stl`, black PETG, 60 × 68 × 16. Print it flat side down at **100 % infill**, because the stick hangs from its cord bar.
-- **Tube × 2:** `tube.stl`, natural PETG, Ø44 × 112.5. Print it upright at **100 % infill** (about 6 walls), so no infill pattern shows.
-- **Joint ring:** `joint.stl`, black PETG, Ø46 × 12. Print it groove down at 100 %.
-- **Crown:** `crown.stl`, Ø43.6 × 42.5. Print it cap face down at 100 %.
-  - Start in **black PETG** and **swap to natural PETG at 1.0 mm**.
-  - The black face then shows a natural V, and the strips light the V from underneath.
-- **Spacer:** `spacer.stl`, any PETG, Ø20.6 × 144. Print it upright, with 3 walls and no infill.
-- **Crown band:** `band.stl`, natural TPU 95A, Ø50 × 27. Print it wide end down, at 20 mm/s.
-- **Foot ring:** `foot.stl`, TPU, Ø57.8 × 3. Print it flat.
-- **Plate magnets:** the plate has 3 pockets that open upwards, with a 0.4 mm skin underneath. The magnets go in at assembly.
-- **Grass pad:** `pad.stl`, black PETG, 156 × 177 × 5.8. Print it flat side down, with 3 walls and 20 % infill.
-  - The 2 in washer is sealed inside. Add a **pause before the first layer that covers the washer pocket**. That layer starts at 4.4 mm (OrcaSlicer labels it 4.6 mm at 0.2 mm layers).
-  - At the pause, drop the washer into the pocket, flat, and resume. The printer lays the next layer onto it.
-  - Don't pause any lower: the nozzle would travel at the washer's height.
-
-For 2 sticks, print 2 of everything except the tube, which needs 4. That's about 215 g and roughly 9 hours of printing per stick, most of it the tubes, plus about 60 g and 2–3 hours for each pad. The 220 × 220 bed takes all 4 tubes at once.
-
-**Settings:**
-- **PETG:** 0.2 mm layers at 240 / 80 °C.
-- **TPU:** 2 walls, retraction short or off.
-- **Before you print 8 tubes:** print a 20 mm slice of tube and hold it over a lit strip (see Checks).
-
-## Key dimensions
+## 12. Reference: dimensions and sturdiness
 
 ![X-ray: PVC spine with the spacer and 18650 inside, the XIAO, motion sensor and rocker in the base](images/stick_xray.png)
 
-- **Overall:** 300 mm tall. Hex 60 across the flats, 68 across the corners.
+### Key dimensions
+
+- **Overall:** 300 mm tall. The hex is 60 across the flats and 68 across the corners.
 - **PVC spine:** ¾ in Sch 40 (Ø26.7 × 20.9), 242 long, from z 30 to 272. Its bottom sits on the socket floor.
-- **Cross bolt:** M3 × 35 at z 37, through the base and the pipe. The battery rests on it.
+- **Cross screw:** M3 × 35 at z 37, through the base and the pipe. The battery rests on it.
 - **Battery space:** z 39.5–111.5 inside the pipe (72 mm). The spacer runs from z 113 to 257.
 - **Strips:**
-  - z 47–290. The last 18 mm sit on the crown's spine.
-  - They are centred at 90°, 210° and 330°, measured from the bolt axis (0°).
+  - They run from z 47 to 290. The last 18 mm sit on the crown's spine.
+  - They are centred at 90°, 210° and 330°, measured from the screw axis (0°).
   - The 3.6 mm wire channels below them are at r 16.4.
-- **Tubes:** Ø44 / Ø39, 112.5 long. The lower tube runs from z 44.5 (in the base groove) to 157 (in the joint groove). The upper tube runs from z 163 to 275.5 (under the crown band).
+- **Tubes:** Ø44 / Ø39, 112.5 long.
+  - The lower tube runs from z 44.5 (in the base groove) to 157 (in the joint groove).
+  - The upper tube runs from z 163 to 275.5 (under the crown band).
 - **LED to diffuser:** a 4.1 mm gap, then a 2.5 mm wall.
 - **Bay:** Ø53 × 23.5 under the base:
   - the XIAO stands at y −18, USB-C down
   - the rocker is at y +17.5, recessed 4 mm
   - the GY-521 sits on the cord-pocket roof at z 18
 - **Foot ring:** Ø57 outside. It tips about its edge at r 28.5.
-- **Magnets:** 3 × Ø10 × 3 at r 18. They sit at 35°, 180° and 325° from the bolt axis, clear of the XIAO, rocker and screws. Their faces are 2.4 mm above the floor.
-- **Grass pad:** hex, 156 across the flats and 5 mm thick.
+- **Magnets:** 3 × Ø10 × 3 at r 18. They sit at 35°, 180° and 325° from the screw axis, clear of the XIAO, the rocker and the screws. Their faces are 2.4 mm above the floor.
+- **Grass pad:** a hex, 156 across the flats and 5 mm thick.
   - The centring disc is Ø47 and 0.8 mm high, which clears the plate's screw heads.
-  - The washer pocket is Ø51.6 × 2.2, 0.6 mm under the top, so there's a 3 mm gap from the magnets to the washer.
+  - The washer pocket is Ø51.6. Its top is 0.6 mm under the pad's surface, so the gap from the magnets to the washer is 3 mm.
+  - The pocket is 2.4 mm deep in `pad.stl` and 1.6 mm deep in `pad_thin.stl`.
   - The staple slots are at r 70, with holes 25.4 mm apart.
+- **Rig:** a 1.6 in (41 mm) bar. The plate hangs about 135 mm below it, and the stick swings at 0.93 Hz.
 
-## Wiring
+### Sturdiness
 
-All of it goes in the bay under the base. Solder the strip leads first, while you can still reach them.
+- **Falls:** it lands at about 2.5 m/s on the TPU crown, with about 0.4 J, like dropping it from 11 cm. The crown band (Ø50) and the hex base hold the Ø44 tube 3–8 mm off a flat floor.
+- **Stepped on:** the joint ring halfway up carries the load straight to the PVC spine.
+  - A 40 kg child standing on a lying stick puts about 25 MPa in the PVC, which yields at about 45.
+  - The 2.5 mm PETG tube wall sees about 32 MPa (PETG yields at about 50). It bends 2.7 mm, which is less than the 4 mm gap to the LEDs.
+  - An adult may crack a tube. Tubes are cheap to reprint.
+- **Hanging:** the plate's cord bar and its 3 screws take a hard yank (about 300 N).
+- **Magnets:** they're glued into the plate, under the screwed-on base, where no one can reach them. Keep the loose ones away from small children: **swallowing two or more can be fatal.**
 
-- **Battery leads:** cut the plug off **one wire at a time**, and tape each bare end until it's soldered.
-- **Battery +** → rocker. The other rocker pin → XIAO `BAT+` (pad underneath) and the `5V` of all 3 strips.
-- **Battery −** → XIAO `BAT−`, the `GND` of all 3 strips, and GY-521 `GND`.
-- **Strip data:** XIAO `D2`, `D3` and `D10` → strips 1, 2 and 3 `DIN`, each through a 330 Ω resistor. The firmware drives them one after the other. If your LED library won't drive three, wire all three `DIN` to `D2` and they show the same thing.
-- **GY-521:**
-  - XIAO `3V3` → `VCC`
-  - `D4` → `SDA`
-  - `D5` → `SCL`
-  - `D7` → `INT`, so it can wake on motion
-- *Optional battery gauge:* two 220 kΩ resistors from the rocker's switched side to GND, with the middle to `D1`. This is the same as the pods.
-- *Optional USB sense:* two 100 kΩ resistors from the XIAO `5V` pad to GND, with the middle to `D6`. The firmware then turns the LEDs off and sleeps while it charges.
-- **Leave free:** `D0`, `D8` and `D9` affect start-up.
-- **Wire sizes:**
-  - 26 AWG silicone for the strip leads, because 3 wires have to fit each 3.6 mm channel.
-  - 22 AWG for the battery and the rocker.
+---
 
-**Power.** The strips run straight off the cell (3.5–4.2 V), with no boost and no level shifter, the same as the pods.
-- **Current cap:** about 1.2 A (`FastLED.setMaxPowerInVoltsAndMilliamps(4, 1200)`).
-- **Low battery:** turn the LEDs off below 3.5 V.
-- **Battery life:** about 2 hours lit flat out, or roughly 3–5 hours of drills with two sticks, where each is lit about half the time.
-
-**Charging.** The rocker sits between the cell and everything else, so switch the stick **on** to charge it through the XIAO's USB-C port. It's in the bottom plate, so lay the stick down and plug in. A slim plug fits the recess best. A flat cell charges overnight.
-
-## Assembly
-
-Flash the firmware onto each XIAO before it goes in. You can still reach the USB port afterwards, but it's easier with the board on the bench.
-
-1. **Cut the spine.** Cut the PVC to **242 mm** with square ends, and deburr it.
-2. **Drill and mark it.**
-   - Push the pipe into the base socket until it bottoms out.
-   - Drill 3.4 mm (or ⁹⁄₆₄ in) straight through the base's bolt hole and both pipe walls. The base is the jig.
-   - Pencil a line up the pipe from each of the 3 wire channels, then pull the pipe out.
-3. **Fit the crown.** Epoxy the crown's plug into the **other** end of the pipe, so the spine's shoulder is tight against the pipe end. Let it cure.
-4. **Fit the strips.**
-   - Cut 3 strips of 35 LEDs on the copper pads.
-   - Solder 15 cm of 26 AWG wire (`5V`, `GND`, `DIN`) to each strip's **input** end. The arrows point away from it.
-   - Stick each strip centred on a pencil line, input end **17 mm** from the bolt end of the pipe. It runs up onto the crown spine and stops 3 mm under the cap.
-   - Add a drop of CA at each end of each strip.
-5. **Slide on the light parts.** Work from the bolt end and push each part up against the crown, in this order:
-   - **crown band**, narrow spigot towards you
-   - **tube**
-   - **joint ring**, spigot first, with its 3 ribs **between** the strips
-   - **tube**, into the joint's groove
-6. **Load the battery.** Wrap the 18650 in one turn of foam tape. Slide the **spacer** into the pipe until it stops at the crown plug, then the **battery**, leads last. From now on, keep the crown on the bench so the battery can't slide out.
-7. **Fit the base.**
-   - Feed each strip's 3 wires down its channel and the battery leads through the centre hole.
-   - Press the base on, so the pipe goes into the socket and the lower tube into the top groove.
-   - Fit the M3 × 35 bolt, head on the counterbored side, with the nut in its hex trap. Make it snug, not tight. If the holes won't line up, the tube stack is too long, so sand a tube end.
-8. **Fill the plate.**
-   - Press the 3 magnets into their pockets. Either way up works: they pull on plain steel. Add a drop of thin CA once you've tried the grip on a pad.
-   - Snap the rocker in from below.
-   - Slide the XIAO into its cradle, USB-C down through the slot.
-   - Stick the GY-521 on the round shelf with foam tape.
-9. **Wire it (see Wiring) and test it.** Switch on and check all 3 strips. Tilt the stick and watch the IMU readings. Stick the XIAO's antenna flat on the bay wall, away from the battery leads.
-10. **Close it up.**
-    - Fit the plate with 3 × M3 × 10, snug: they cut their own thread.
-    - Press the foot ring into its dovetail groove.
-    - Tie a paracord loop round the cord bar (through the pocket) and tuck it in. On the rig, clip the carabiner to it and to a loop girth-hitched round the bar.
-
-## Checks before printing both
-
-- **Diffuser test.** Print a 20 mm slice of tube and hold it 4 mm from a lit strip.
-  - The three strips light their thirds evenly. Each one throws about ±50° of tube, with a slight dip between them.
-  - If you see dots, try one of these: a whiter filament, slower printing for clearer layers, or a liner of drafting film (or baking paper) rolled inside the tube.
-- **Tip test.** A standing stick should rock back from about 10° and fall from 12°. A flick at the crown should knock it over.
-- **Magnet test.** Stand a finished stick on its pad and lift it straight up with a luggage scale. The numbers assume about 0.45 kg. More holds better in wind. Then let your youngest slap it: if it won't come off, take out the lone magnet.
-- **Washer.** Hold a magnet to it before printing it in. Some "steel" washers are stainless and barely attract.
-- **Parts as delivered.**
-  - Measure the 18650: Ø19 or less, and 72 mm or less including the board.
-  - Measure the rocker: its snap-in body must fit a 13.5 × 9 mm hole.
-  - Check the USB-C plug on your cable. Its overmould must fit the 12.5 × 7.5 recess, or use a slim cable.
-- **Stack fit.** With the bolt in, the crown should press the band down onto the tubes, with no rattle. If it's loose, put a paper shim under the band.
-- **Swing test.** Hang one stick on the real rig. Then:
-  - log 10 slaps
-  - log a minute of kids using the obstacles nearby
-  - set the threshold (see [How it detects a hit](#on-the-rig-and-stopping-false-hits))
-
-## Changing the design
+## 13. Changing the design
 
 Everything is parametric in `stick/stick.scad` (OpenSCAD 2021.01 or newer). All parts are modelled in their assembled, standing position. `print_orient=true` gives the print pose. The rig kit is in bar coordinates.
 
@@ -290,7 +541,7 @@ python3 tools/check_stick.py   # interference (standing and hung), mass, CG, tip
 
 The check passes when it reports "none unexpected". The M3 screws in the base bosses show as expected, because they cut their own thread.
 
-- **Make it taller:** raise `PVC_Z[1]`, `STRIP_Z[1]`, `TUBE_L`, the joint and the crown together. Each 7 mm adds one LED per strip. Taller tips more easily, because the centre of gravity rises.
-- **Make it steadier:** print the base at 100 % (+50 g low down). That lowers the centre of gravity about 13 mm and raises the wind limit to about 33 km/h.
-- **A different washer:** set `WASH` (outside diameter, hole, thickness) and rebuild. The pocket follows it, and the pause stays before the layer at 4.4 mm.
-- **Measured magnet pull:** put your luggage-scale reading, divided by 3, into `MAG_F` in `tools/check_stick.py` to get your own wind numbers.
+- **Make it taller:** raise `PVC_Z[1]`, `STRIP_Z[1]`, `TUBE_L`, the joint and the crown together. Each 7 mm adds one LED per strip, and `LEDS_PER_STRIP` in `config.h` must match. Taller tips more easily, because the centre of gravity rises.
+- **Make it steadier:** print the base at 100 % (+50 g low down). That lowers the centre of gravity about 13 mm, and raises the wind limit to about 33 km/h.
+- **A different washer:** set `WASH` (outside diameter, hole, thickness) and the pocket depths in `POCKET`, then rebuild. The pocket's top stays 0.6 mm under the surface, so the pause stays at 4.4 mm.
+- **The wind numbers** assume about 1.5 N of pull per magnet across the 3 mm gap (`MAG_F` in `tools/check_stick.py`). That's an estimate. The [magnet test](#magnet-test-no-scale-needed) checks what matters: it holds in a breeze, and your youngest can still knock it off.

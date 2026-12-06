@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Sticks shopping list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a workshop pick list: short, exact, nothing to decode on a phone in a hurry
+   IDEA   the order sheet clipped to the bench, ticked off as boxes arrive
+   PICTURE the list itself, with a live tally bar per section and a big total ticked
+   COLOUR the sticks' night grid #05080c, cyan #2fd9ff for links and ticks, orange #ff8a1f for "check this"
+   TYPE   Saira 300 title / 400 body / 600 names; LAYOUT one calm column, sticky section chips */
+:root{color-scheme:dark;--bg:#05080c;--panel:#0b1118;--line:#1a2633;--ink:#e9f1f8;--mute:#93a5b7;--blue:#2fd9ff;--orange:#ff8a1f;--good:#46f28c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 64px}
+h1{font-weight:300;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-weight:400;font-size:24px;line-height:1.15;margin:0}
+p{margin:0 0 12px}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.lede{color:var(--mute);max-width:62ch}
+.warn{border:1px solid #4a3218;background:#1a1208;border-radius:12px;padding:12px 14px;margin:16px 0 8px}
+.warn b{color:var(--orange)}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.tally{display:flex;align-items:baseline;gap:12px;margin:18px 0 4px;flex-wrap:wrap}
+.tally .big{font-size:clamp(40px,9vw,56px);font-weight:300;line-height:1}
+.tally .mute{color:var(--mute)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.chips{position:sticky;top:0;z-index:2;background:linear-gradient(var(--bg) 80%,transparent);display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;margin:0 -2px}
+.chips a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
+.chips a span{color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.on{border-color:var(--blue);color:var(--blue)}
+section{margin-top:30px;scroll-margin-top:72px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.head small{color:var(--mute);white-space:nowrap;font-size:14px}
+.sub{color:var(--mute);font-size:15px;margin:2px 0 10px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 6px;border-top:1px solid var(--line);padding:12px 0}
+.item input{width:26px;height:26px;margin:2px 0 0 4px;accent-color:var(--blue)}
+.item label{display:contents}
+.name{font-weight:600}
+.price{white-space:nowrap;color:var(--mute);font-weight:400}
+.meta{grid-column:2;font-size:15px;color:var(--mute)}
+.meta ul{margin:4px 0 0;padding-left:18px}
+.meta b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--mute);white-space:nowrap}
+.tag.chk{border-color:#5a3a16;color:var(--orange)}
+.item.done .name,.item.done .name a{color:var(--mute);text-decoration:line-through}
+.hide-done .item.done{display:none}
+.empty{display:none;color:var(--mute);font-size:15px;padding:10px 0;border-top:1px solid var(--line)}
+.hide-done section.all .empty{display:block}
+footer{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Light Sticks shopping list</h1>
+  <p class="lede">Everything for two Light Sticks, the PETG and TPU, the soldering tools, and the timing gate. You already have the saw, drill, strippers, screwdrivers, carabiners, straps and printer, so they aren't listed.</p>
+  <div class="warn">
+    <b>Before you pay:</b> I could only see search results, not Amazon's pages. Every pick was chosen to ship from Amazon, but check each one in the cart:
+    <ul><li>delivery <b>by Dec 13</b> or sooner</li><li><b>"Ships from Amazon"</b></li></ul>
+    If one fails, use its backup. Prices are approximate.
+  </div>
+  <div class="tally"><span class="big" id="done">0</span><span class="mute" id="of">of 0 ticked</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <nav class="chips" id="chips" aria-label="Sections"></nav>
+  <div class="tools">
+    <button type="button" id="hide" aria-pressed="false">Hide ticked</button>
+    <button type="button" id="copy">Copy what's left</button>
+    <button type="button" id="reset">Untick all</button>
+  </div>
+  <p class="sub" id="note" role="status" aria-live="polite"></p>
+  <div id="list"></div>
+  <footer>The same list, with more detail, is in <code>stick/SHOPPING.md</code>. The build guide is <code>stick/README.md</code>. Ticks are saved in this browser only.</footer>
+</main>
+<script>
+{
+const AZ=a=>'https://www.amazon.com/dp/'+a, S=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q);
+const SECTIONS=[
+ {id:'elec',t:'Stick electronics',sub:'For 2 sticks, with spares.',items:[
+  {n:'Seeed XIAO ESP32-C3, 3-pack',u:AZ('B0DGX3LSC7'),p:'$18',d:'2 boards plus 1 spare.',b:[['2 singles, sold by Seeed',AZ('B0B94JZ2YF')]]},
+  {n:'BTF-LIGHTING WS2812B, 1 m × 2',u:AZ('B01CDTEJR0'),p:'$17 each',d:'Choose <b>144 LEDs/m, 1 m, IP30, black PCB</b>. Not the "ECO" version.',chk:1},
+  {n:'XINLANTECH 18650 2600 mAh with leads, 2-pack',u:AZ('B0CZY4BDN6'),p:'$15–20',d:'<b>Protected, with wire leads.</b> On arrival it must slide into the PVC by hand and be 72 mm or less, board included.',b:[['singles',AZ('B0D1NHXSFR')]],chk:1},
+  {n:'HiLetgo GY-521 (MPU-6050), 3-pack',u:AZ('B078SS8NQV'),p:'$6',b:[['another 3-pack',AZ('B0HDTWF4XQ')]]},
+  {n:'KCD11 mini rocker switches, 10-pack',u:AZ('B0FG2KGFJF'),p:'$7',d:'10 × 15 mm, 2-pin ON-OFF.',b:[['another KCD11 pack',AZ('B0HDC94R5V')]]},
+  {n:'Resistor kit, 600 pcs',u:AZ('B0CN6N5DC4'),p:'$8',d:'You need 330 Ω (3 a stick) and 220 kΩ (2 a stick).'}]},
+ {id:'hw',t:'Stick hardware',items:[
+  {n:'10 × 3 mm N52 magnets, 60-pack',u:AZ('B0GF7RLFXR'),p:'$9',d:'3 a stick.',b:[['any 10x3 N52 pack shipping from Amazon',S('10x3mm N52 neodymium disc magnets')]]},
+  {n:'M3 × 35 Phillips pan-head screws, 10-pack',u:AZ('B07P41MZ8W'),p:'$6',d:'1 a stick. The nuts and M3 × 10 screws come from the gate\'s M3 kit below.',b:[['50-pack',AZ('B07D42TT7B')]]},
+  {n:'½ × 2 in zinc fender washers, 8-pack',u:AZ('B00KM4M94E'),p:'$8',d:'1 per grass pad. <b>Not stainless.</b> Then do the penny test to choose the pad.',b:[['Materro 50-pack',AZ('B076CLKHT9')],['any hardware store: take a magnet',null]]},
+  {n:'6 in 11-gauge landscape staples, 16-pack',u:AZ('B09SYY7992'),p:'$6.50',d:'3 per pad.',b:[['HOOPLE 100-pack',AZ('B07G3J6GRL')],['any garden centre',null]]},
+  {n:'Paracord, 50 ft',u:AZ('B00GPEJTR0'),p:'$8',d:'Only if you have no strong cord: 40 cm a stick.',opt:1}]},
+ {id:'glue',t:'Wire, glue and tape',items:[
+  {n:'26 AWG silicone wire',u:AZ('B07G2LRX68'),p:'$10',d:'For the strip leads.'},
+  {n:'22 AWG silicone wire',u:AZ('B07G2JWYDW'),p:'$10',d:'For the battery and switch.'},
+  {n:'Heat-shrink assortment, 580 pcs',u:AZ('B0H82FXY2P'),p:'$7'},
+  {n:'Gorilla 5-minute epoxy',u:AZ('B001Z3C3AG'),p:'$6'},
+  {n:'Thin CA glue (Starbond Thin)',u:S('Starbond thin CA glue'),p:'$8',b:[['any thin super glue from a store',null]]},
+  {n:'3M 4496 foam tape, 1/16 in',u:AZ('B000V4P6F4'),p:'$10',d:'The gate uses it too.',sh:1}]},
+ {id:'fil',t:'Filament and printer',sub:'No PLA: it sags in a hot car. The stock 0.4 mm nozzle prints all of these.',items:[
+  {n:'Overture black PETG, 1 kg',u:AZ('B07PGYHYV8'),p:'$16',d:'About 240 g used, pads included.'},
+  {n:'FLASHFORGE PETG Pro Natural, 1 kg',u:AZ('B07Y9SHSZH'),p:'$20',d:'About 280 g used, for the glowing tubes and crowns.',b:[['SUNLU clear',AZ('B085TGGV3L')],['Overture clear',AZ('B07SB761QR')]]},
+  {n:'eSUN TPU 95A, clear',u:AZ('B07LFK16T2'),p:'$25',d:'About 40 g used, for the crown bands and foot rings.',b:[['Overture clear TPU',AZ('B08BC1DX4S')]]},
+  {n:'FLASHFORGE PETG Pro White, 1 kg',u:AZ('B07Y9T8HLX'),p:'$15',d:'For the timing gate (under 200 g). Skip it if the gate waits.',opt:1},
+  {n:'Spare 0.4 mm Adventurer 5M nozzle',u:AZ('B0D4YJM7FS'),p:'$10',d:'Insurance if the year-old nozzle is partly clogged. It swaps in seconds. Don\'t buy 0.6 mm or hardened.'},
+  {n:'Glue stick',u:null,p:'$2',d:'Any store. Stops PETG bonding too hard to the plate.'}]},
+ {id:'tools',t:'Soldering tools',sub:'Bought once. The gate uses the same ones.',items:[
+  {n:'FNIRSI HS-02A soldering iron',u:AZ('B0F8HBFQ7S'),p:'',b:[['another HS-02A listing',AZ('B0DBLMH1HS')],['spare tips (optional)',AZ('B0FHP5TJN7')]]},
+  {n:'USB-C PD charger, 65–100 W',u:AZ('B0C4DGBHY2'),p:'',d:'Anker Prime 100W. <b>Skip it</b> if you have a USB-C laptop charger of 65 W or more.',opt:1},
+  {n:'Iron stand with brass wool',u:AZ('B09X9MVFPL'),p:'$10'},
+  {n:'63/37 rosin-core solder, 0.8 mm',u:AZ('B076QF1Y85'),p:'$9',d:'Contains lead: wash your hands after.',b:[['50 g size',AZ('B075WB98FJ')]]},
+  {n:'AstroAI multimeter',u:AZ('B01ISAMUA6'),p:'$15',d:'Strongly recommended, to check for shorts before first power.'},
+  {n:'Safety glasses',u:null,p:'$5',d:'Any hardware store, if you have none.',opt:1}]},
+ {id:'gate',t:'Timing gate',sub:'The latest design: one post, the sensor inside the scoreboard box, an optional tripod adapter. Use the FNIRSI iron above, not the Pinecil its guide mentions.',items:[
+  {n:'Benewake TF-Luna LiDAR',u:AZ('B086MJQSLR'),p:'$27',d:'Includes the cable. Check it has <b>Dupont (2.54 mm) ends</b>.',b:[['youyeetoo kit, Dupont ends',AZ('B088BBJ9SQ')]],chk:1},
+  {n:'P10 outdoor single-red panel 32 × 16, × 2',u:AZ('B07CYK35LL'),p:'$30–35 the pair',d:'Read the listing: it must say <b>single red</b>, <b>HUB12 16-pin</b> (not HUB75) and <b>outdoor</b>.',b:[['another P10 listing',AZ('B075JFY12J')]],chk:1},
+  {n:'AITRIP ESP32 USB-C, 2-pack',u:AZ('B0HD9VJG9V'),p:'$12–14'},
+  {n:'74HCT245, 5-pack',u:AZ('B08FZN8WM1'),p:'',d:'<b>HCT</b>, not HC. With the socket, about $7–10.'},
+  {n:'DIP-20 IC socket',u:AZ('B0CX8XM2YW'),p:''},
+  {n:'30 mm arcade buttons, 10-pack',u:AZ('B01MU4PN41'),p:'$10–12',d:'Plus <a href="'+S('2.8mm arcade button cable 2 pin')+'">2.8 mm 2-pin button cables</a>.',b:[['2 × Sanwa OBSF-30 instead',AZ('B005BZ421M')]]},
+  {n:'Prototype boards, 32 pcs',u:AZ('B072Z7Y19F'),p:'',d:'Add <a href="'+S('2.54mm male female header strip kit')+'">2.54 mm male and female header strips</a>.'},
+  {n:'2 × 8 shrouded box header',u:AZ('B009A471WC'),p:''},
+  {n:'USB-A to bare wire, 22 AWG',u:AZ('B0DNJR1TCZ'),p:'',b:[['another 22 AWG pigtail',AZ('B0FQT4F244')]]},
+  {n:'Wago 221-415 lever connectors, 25-pack',u:AZ('B0107SYYGU'),p:'',b:[['50-pack',AZ('B01M6Y2UEK')]]},
+  {n:'22 AWG solid-core wire kit',u:AZ('B07TX6BX47'),p:''},
+  {n:'M3 Phillips screw and nut kit, 360 pcs',u:AZ('B0CLXYFMC4'),p:'',d:'The sticks take their nuts and M3 × 10 screws from it.',sh:1},
+  {n:'Anker 20,000 mAh power bank',u:AZ('B09SFS9J2K'),p:'$20–25',d:'Its USB-A port should say 5 V ⎓ 3 A. Skip it if yours has a 2.4 A+ USB-A port.',opt:1},
+  {n:'Zip ties and a Velcro strap',u:null,p:'',d:'If you have none.',opt:1}]},
+ {id:'store',t:'Hardware store',sub:'Same day.',items:[
+  {n:'¾ in Schedule 40 PVC, 10 ft',u:null,p:'$9–12',d:'The gate pole plus both 242 mm stick spines. Sticks alone: a 2 ft length.',sh:1},
+  {n:'Plain steel flat bar, 1 × ⅛ × 36 in, × 2',u:null,p:'$14–20',d:'For the gate. Not aluminium or stainless.'},
+  {n:'½ × 24 in rebar stake',u:null,p:'',d:'For the gate on grass.'},
+  {n:'¾ in PVC slip coupling and a tripod nut',u:null,p:'',d:'Only for the gate\'s tripod adapter: a ¼-20 nut for a camera tripod, or 5/8-11 for a laser-level tripod.',opt:1}]}
+];
+const KEY='ls-shop-v1';let ticked={};
+try{ticked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ticked={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticked))}catch(e){}};
+const id=(s,i)=>s.id+'-'+i;
+const link=(t,u)=>u?`<a href="${u}">${t}</a>`:t;
+function itemHTML(s,it,i){
+  const k=id(s,i),tags=(it.chk?'<span class="tag chk">check listing</span>':'')+(it.sh?'<span class="tag">shared</span>':'')+(it.opt?'<span class="tag">maybe skip</span>':'');
+  const backs=(it.b||[]).map(([t,u])=>`<li>Backup: ${link(t,u)}</li>`).join('');
+  return `<div class="item${ticked[k]?' done':''}" data-k="${k}"><label><input type="checkbox" id="c-${k}"${ticked[k]?' checked':''} aria-label="${it.n.replace(/"/g,'&quot;')}">
+  <div><span class="name">${link(it.n,it.u)}</span> ${it.p?`<span class="price">${it.p}</span>`:''}${tags}</div></label>
+  ${it.d||backs?`<div class="meta">${it.d||''}${backs?`<ul>${backs}</ul>`:''}</div>`:''}</div>`;
+}
+function render(){
+  $list.innerHTML=SECTIONS.map(s=>`<section id="${s.id}"><div class="head"><h2>${s.t}</h2><small id="n-${s.id}"></small></div>
+  ${s.sub?`<p class="sub">${s.sub}</p>`:''}${s.items.map((it,i)=>itemHTML(s,it,i)).join('')}<div class="empty">All ticked.</div></section>`).join('');
+  tally();
+}
+function tally(){
+  let all=0,done=0;
+  for(const s of SECTIONS){let d=0;s.items.forEach((_,i)=>{if(ticked[id(s,i)])d++});all+=s.items.length;done+=d;
+    const n=document.getElementById('n-'+s.id);if(n)n.textContent=d+' / '+s.items.length;
+    const sec=document.getElementById(s.id);if(sec)sec.classList.toggle('all',d===s.items.length);}
+  $done.textContent=done;$of.textContent='of '+all+' ticked';$bar.style.width=(all?100*done/all:0)+'%';
+  $chips.innerHTML=SECTIONS.map(s=>{let d=0;s.items.forEach((_,i)=>{if(ticked[id(s,i)])d++});return `<a href="#${s.id}">${s.t}<span>${d}/${s.items.length}</span></a>`}).join('');
+}
+const $list=document.getElementById('list'),$done=document.getElementById('done'),$of=document.getElementById('of'),$bar=document.getElementById('bar'),$chips=document.getElementById('chips'),$note=document.getElementById('note');
+$list.addEventListener('change',e=>{const box=e.target.closest('input[type=checkbox]');if(!box)return;const row=box.closest('.item'),k=row.dataset.k;
+  if(box.checked)ticked[k]=1;else delete ticked[k];row.classList.toggle('done',box.checked);save();tally();});
+const $hide=document.getElementById('hide');
+$hide.addEventListener('click',()=>{const on=document.body.classList.toggle('hide-done');$hide.classList.toggle('on',on);$hide.setAttribute('aria-pressed',on);$hide.textContent=on?'Show ticked':'Hide ticked';});
+document.getElementById('reset').addEventListener('click',()=>{const b=document.getElementById('reset');
+  if(b.dataset.arm){ticked={};save();render();b.textContent='Untick all';delete b.dataset.arm;$note.textContent='All unticked.';return}
+  b.dataset.arm=1;b.textContent='Tap again to untick all';setTimeout(()=>{delete b.dataset.arm;b.textContent='Untick all'},4000);});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const lines=[];for(const s of SECTIONS){const left=s.items.filter((_,i)=>!ticked[id(s,i)]);if(!left.length)continue;lines.push(s.t+':');
+    for(const it of left)lines.push('- '+it.n+(it.p?' ('+it.p+')':'')+(it.u?' '+it.u:''));lines.push('');}
+  const txt=lines.join('\n')||'Everything is ticked.';
+  try{await navigator.clipboard.writeText(txt);$note.textContent='Copied what\'s left.'}catch(e){$note.textContent='Copy was blocked here.'}});
+render();
+}
+</script>
+</body>
+</html>
