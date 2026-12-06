@@ -81,13 +81,13 @@ For 4 proximity pods, print 4 of everything except `cap_push.stl`, plus 12 lock 
 
 ## Amazon shopping list (4 pods)
 
-Prices are approximate (December 2026 snapshots) and change often. The one estimate to check before you order is the battery 2-pack.
+Prices are approximate (December 2026 snapshots) and change often. Prices move, so check them before you order.
 
 | Item | Buy | ≈ Price | Where it goes |
 |---|---|---|---|
 | [Seeed XIAO ESP32-C3](https://www.amazon.com/dp/B0DGX3LSC7) | 3-pack + [1 single](https://www.amazon.com/dp/B0B94JZ2YF) | $24 | Base cradle, USB-C down. Includes the Wi-Fi antenna. |
 | [BTF-LIGHTING WS2812B, 144 LEDs/m, **black PCB, IP30**, 1 m](https://www.amazon.com/dp/B01CDTEJR0) | 3 reels | $51 | Side 330 mm (47 LEDs) and top 277 mm (39 LEDs) per pod. 3 reels cover 4 pods if you cut carefully. |
-| 603450 LiPo, 3.7 V 1200 mAh, protected, any connector, for example this [2-pack](https://www.amazon.com/dp/B0GHYP3TDR) | 2 × 2-pack | $28–32 | Base pocket, under the deck. **Must be 603450 (6 mm thick).** You cut the plug off, so the connector type doesn't matter. |
+| 603450 LiPo, 3.7 V 1200 mAh, protected, for example the [JLJLUP LP603450 4-pack](https://www.amazon.com/s?k=JLJLUP+LP603450+1200mAh+4Pcs) (Prime) | 1 × 4-pack | $23 | Base pocket, under the deck. **Must be 603450 (6 mm thick).** You cut the plug off, so the connector type doesn't matter. |
 | [VL53L0X distance sensor, GY-530 board](https://www.amazon.com/dp/B0B4WCFB8L) | 5-pack | $15 | Pocket under the cap, looking up through the V |
 | [SS12D00G3 mini slide switch, 3 mm lever](https://www.amazon.com/dp/B0F83SHDK9) | 20-pack | $5 | Base seat, lever down into the finger recess |
 | [Neodymium disc magnets, 10 × 3 mm](https://www.amazon.com/s?k=10x3mm+neodymium+magnets) (N35 or stronger) | 1 pack of 50 or more, for all 4 pods | $10 | 6 per pod, in the base floor (about $2.50 a pod) |
@@ -95,16 +95,14 @@ Prices are approximate (December 2026 snapshots) and change often. The one estim
 | Reflector: white tape, aluminium foil tape or a strip of printer paper | whatever you have | $0 | Lines the top light box |
 | *Optional:* [MPU-6050 (GY-521)](https://www.amazon.com/s?k=GY-521+MPU-6050) | 5-pack | $10 | Deck pad, for kick and slap detection at the cap edge |
 
-**Total: about $135 for four, about $34 a pod** when you also build the timing gate and share its screws and tools. **Pods alone: about $141, about $35 a pod.** Add about $3–4 of filament per pod. Leftovers: about 0.6 m of strip, 1 sensor, 16 switches and about 26 magnets.
+**Total: about $128 for four, about $32 a pod** when you also build the timing gate and share its screws and tools. **Pods alone: about $134, about $33.50 a pod.** Add about $3–4 of filament per pod. Leftovers: about 0.6 m of strip, 1 sensor, 16 switches and about 26 magnets.
 
 **What changed in this cost pass (same features, both strips kept):**
 - **Strip, kept as BTF-LIGHTING.** A generic 144/m strip would save about $18–21 for all three reels, about $5 a pod. It uses the same type of LED, but colour matching between reels and dead-LED rates are less predictable, and the strip is what makes the pods look good.
-- **Batteries, −$8 to −$12:** two 2-packs instead of four singles. You solder the leads anyway, so any connector works.
+- **Batteries, −$17:** a 4-pack at about $5.75 a cell instead of four singles at about $10. You solder the leads anyway, so any connector works.
 - **Screws, −$7 if you build the timing gate:** the base now takes pan- or button-head M3 × 10, the kind in the timing gate's M3 kit, instead of countersunk.
 - **Reflector, −$4:** anything white or shiny works.
 - **Magnets, +$10 for all four pods:** about $2.50 a pod. The 26 left over are useful on the timing gate.
-
-The price to check is the battery 2-pack: I found it on Amazon but couldn't confirm today's price. If 2-packs are sold out, singles add about $8–10.
 
 **Not worth changing:**
 - **The XIAO:** its built-in battery charger saves a charger board, a second USB port and 4 more solder joints per pod. Cheaper ESP32-C3 boards save about $2 a pod but need all of that.
