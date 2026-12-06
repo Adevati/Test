@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninja Touch Targets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a maker's concept sheet with a product reveal: exact, calm, a little cinematic
+   IDEA   two touch targets parked on a light-cycle grid and on a real 1.6 in rig bar, as CAD mock-ups
+   PICTURE live 3D of both designs; switch design and mount, colour each light zone, touch, countdown, x-ray
+   COLOUR night grid #05080c (fixed, Tron mood), cyan #2fd9ff, orange #ff8a1f, white text
+   TYPE   Saira 300 titles / 400 body / 600 labels, tabular figures
+   LAYOUT viewer band first with controls beside it (stacked below on phones), then the two designs side by side */
+:root{color-scheme:dark;--bg:#05080c;--panel:#0b1118;--line:#1a2633;--ink:#e9f1f8;--mute:#8ea0b2;--blue:#2fd9ff;--orange:#ff8a1f;--good:#46f28c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-weight:400;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 14px}
+h3{font-weight:600;font-size:20px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--mute);max-width:74ch}
+.wrap{max-width:1240px;margin:0 auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-block:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,#0a1520 0%,var(--bg) 70%)}
+.view{position:relative;height:min(74vh,700px);min-height:400px}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;text-align:center}
+#load b{display:block;width:220px;height:3px;background:var(--line);margin:10px auto 0;position:relative;overflow:hidden}
+#load b i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+#tip{position:absolute;z-index:3;pointer-events:none;padding:4px 10px;border:1px solid var(--line);background:#0b1118e6;border-radius:6px;font-size:13px;display:none;white-space:nowrap}
+.hud{position:absolute;z-index:2;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hudtop{position:absolute;z-index:2;left:14px;top:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.hudtop>*{pointer-events:auto}
+.side{border-left:1px solid var(--line);background:#070c12cc;padding:16px;display:flex;flex-direction:column;gap:14px;max-height:min(74vh,700px);overflow:auto}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.mnote{font-size:14px;color:var(--ink);border-left:2px solid var(--blue);padding:2px 0 2px 10px;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1118}
+.seg button{all:unset;cursor:pointer;padding:0 14px;min-height:42px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#14212e;color:var(--ink);box-shadow:inset 0 -2px 0 var(--blue)}
+.seg button:focus-visible,.sw:focus-visible,.btn:focus-visible,.plist button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;border:2px solid #0000;display:grid;place-items:center}
+.sw::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.sw[data-c=off]::after{background:#1c252f;box-shadow:none;border:1px dashed #4b5b6b}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.btn{all:unset;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;background:#0b1118;border:1px solid var(--line)}
+.btn.hit{background:var(--blue);color:#001018;border-color:var(--blue);box-shadow:0 0 18px #2fd9ff88}
+.btn[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.plist{display:flex;flex-direction:column;gap:2px}
+.plist button{all:unset;cursor:pointer;display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;font-size:14px}
+.plist button:hover,.plist button[aria-pressed=true]{background:#132030}
+.plist i{width:12px;height:12px;border-radius:3px;background:var(--c);border:1px solid #ffffff30}
+.plist small{color:var(--mute);font-size:13px;text-align:right}
+.plist em{font-style:normal;color:var(--good);font-size:12px;margin-left:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--bg);padding:14px 16px}
+.facts b{display:block;font-size:clamp(24px,2.4vw,30px);font-weight:300;line-height:1.1;white-space:nowrap}
+.facts span{color:var(--mute);font-size:13px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:clamp(16px,2vw,24px);display:flex;flex-direction:column}
+.card .tag{color:var(--mute);margin:0 0 14px}
+.card .cost{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.card .cost b{font-size:26px;font-weight:300;white-space:nowrap;margin-right:8px}
+dl{margin:0 0 4px;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px}
+dt{color:var(--mute);font-size:14px;font-weight:600;padding-top:1px}
+dd{margin:0;font-size:15px}
+.take{margin-top:22px;border:1px solid #2fd9ff55;border-radius:12px;padding:16px 18px;background:#08141d}
+.take p{margin:0;max-width:none}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+ul{padding-left:1.2em;margin:0}ul li{margin:0 0 8px;max-width:70ch}
+.price{white-space:nowrap;color:var(--ink);font-weight:600}
+.note{color:var(--mute);font-size:13.5px}
+.tot{margin-top:12px;font-size:15px}
+code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line);max-height:none}.view{height:64vh}}
+@media(max-width:720px){.pair,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:10px}.hud .btn{padding:0 14px}.seg button{padding:0 11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>Two touch targets for the rig and the ground</h1>
+  <p class="lede">Mock-ups, not final CAD. Both use the pod's electronics and proximity sensor, and both mount on a 1.6 in steel rig bar or stand on the ground. The <b>Touch Bell</b> replaces the bell at a touch point. The <b>Light Gate</b> is a glowing pole like a slalom gate. Pick a design and a mount, then press <b>Touch</b>. Drag to orbit.</p>
+</header>
+
+<section class="stage" aria-label="3D mock-ups">
+  <div class="view" id="view">
+    <div id="load">Loading parts <span id="loadtxt">0 MB</span><b><i id="bar"></i></b></div>
+    <div id="tip"></div>
+    <div class="hudtop">
+      <div class="seg" role="group" aria-label="Design">
+        <button type="button" data-design="bell" aria-pressed="true">Touch Bell</button>
+        <button type="button" data-design="gate" aria-pressed="false">Light Gate</button>
+      </div>
+      <div class="seg" role="group" aria-label="Mount">
+        <button type="button" data-mount="rig" aria-pressed="true">On the rig</button>
+        <button type="button" data-mount="ground" aria-pressed="false">On the ground</button>
+      </div>
+    </div>
+    <div class="hud">
+      <button class="btn hit" id="hit" type="button">▶ Touch</button>
+      <button class="btn" id="count" type="button" hidden>Countdown</button>
+    </div>
+  </div>
+  <aside class="side">
+    <p class="mnote" id="mnote"></p>
+    <div id="zones"></div>
+    <div id="anglebox"><div class="lbl">Angle on the bar</div>
+      <div class="seg" role="group" aria-label="Angle on the bar">
+        <button type="button" data-ang="0" aria-pressed="true">Top</button>
+        <button type="button" data-ang="45" aria-pressed="false">45°</button>
+        <button type="button" data-ang="90" aria-pressed="false">Side</button>
+        <button type="button" data-ang="180" aria-pressed="false">Under</button>
+      </div></div>
+    <label class="chk"><input type="checkbox" id="xray"> X-ray: see the strips, battery and magnets</label>
+    <div><div class="lbl">Parts (tap to isolate)</div><div class="plist" id="plist"></div></div>
+  </aside>
+</section>
+
+<section class="band wrap" aria-label="Key figures">
+  <div class="facts" id="facts"></div>
+</section>
+
+<section class="band wrap">
+  <h2>Side by side</h2>
+  <div class="pair">
+    <article class="card">
+      <h3>Touch Bell</h3>
+      <p class="tag">The pod you've already designed, on a new magnetic plinth. Made to replace the bell at a touch point.</p>
+      <dl>
+        <dt>On the rig</dt><dd>Seats on the 1.6 in bar at any angle: on top, on the side or underneath. 8 magnets behind a TPU liner hold it, and a strap through the plinth stops a hard slap from knocking it off.</dd>
+        <dt>On the ground</dt><dd>Sits flat on its plinth. The underglow lights the floor around it.</dd>
+        <dt>Light</dt><dd>124 LEDs in 3 zones: top ring 39, side band 47, underglow 38. All 144 LEDs/m BTF-LIGHTING strip.</dd>
+        <dt>Inside</dt><dd>Same as the pod: XIAO, 1200 mAh LiPo, VL53L0X looking up through the V. USB-C and the power switch move to the side of the plinth.</dd>
+        <dt>Best for</dt><dd>Touch points on the rig, floor taps, wall targets.</dd>
+        <dt>Watch out</dt><dd>You take it off the bar to charge. All its light sits close to the bar, so it's less visible across a big gym than the gate.</dd>
+      </dl>
+      <p class="cost"><b>≈ $46</b>a unit, about $185 for four</p>
+    </article>
+    <article class="card">
+      <h3>Light Gate</h3>
+      <p class="tag">A 0.9 m glowing pole with a lit crown. Touch the V on top (or the tip, when it hangs) to score.</p>
+      <dl>
+        <dt>On the ground</dt><dd>Stands in a sand-filled foot like a slalom gate. Outdoors, it slides over the timing gate's ½ in rebar stake. A TPU flex collar lets it tip and spring back when someone clips it.</dd>
+        <dt>On the rig</dt><dd>A clamp snaps over the bar and the pole hangs about 0.95 m below it. Touch the glowing tip as you swing past. 4 magnets stop it sliding and a strap locks it.</dd>
+        <dt>Light</dt><dd>365 LEDs: 3 strips round the pole (321) behind Ø48 translucent sleeves, plus 44 in the crown. The pole can show a countdown draining away: try the button.</dd>
+        <dt>Inside</dt><dd>XIAO, 2000 mAh LiPo and the sensor in the head. The spine is ¾ in PVC, the same pipe as the timing gate.</dd>
+        <dt>Best for</dt><dd>Running and slalom drills, touch gates along a balance lane, hanging targets.</dd>
+        <dt>Watch out</dt><dd>Bigger to store and carry. With 3 times the LEDs it needs a bigger battery and switch, and it costs about twice as much as the bell.</dd>
+      </dl>
+      <p class="cost"><b>≈ $85–90</b>a unit, about $345 for four</p>
+    </article>
+  </div>
+  <div class="take"><p><b>Which first:</b> you lean toward the rig, so build Touch Bells first. They're the pod you've already designed plus one new part. Add Light Gates later for runs and balance lanes. Both run the same firmware and talk to each other and to the timing gate over ESP-NOW.</p></div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Holding on to a 1.6 in bar</h2>
+    <ul>
+      <li>The bar is 40.6 mm steel. Each groove is 43.2 mm across with a 1 mm TPU liner, so it grips the bar without scratching the coating.</li>
+      <li><b>Bell:</b> the groove wraps 118° of the bar. 8 magnets sit right behind the liner, about 1.3 mm from the steel: roughly 2–3 kg of pull in total (my estimate) for a 0.35 kg target, enough on any face of the bar. The 25 mm strap runs through two slots and a tunnel inside the plinth, then round the bar.</li>
+      <li><b>Gate:</b> the clamp wraps about 220° of the bar, so it snaps on and can't drop off. 4 magnets stop it sliding or spinning, and the strap locks it.</li>
+      <li>Aluminium and stainless bars aren't magnetic. Use the strap alone on those.</li>
+      <li>Neither one is a handhold. Mount them beside the holds, never as one.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Before you build</h2>
+    <ul>
+      <li><b>Power:</b> both have more LEDs than the pod, so the SS12D00G3 switch (0.5 A) is too small. Each gets a 2 A switch and a firmware current cap: about 1 A for the bell, 1.5–2 A for the gate. Expect about an hour lit solid, longer in drills.</li>
+      <li><b>Sunlight:</b> bright sun shortens the sensor's range. Test one outdoors before printing gates for the field.</li>
+      <li><b>Sound:</b> a $1 piezo buzzer makes it beep on a touch, like a bell. Check the rules if it stands in for an official bell.</li>
+      <li><b>Printing:</b> every part fits the Adventurer 5M's 220 mm bed. The gate foot is Ø216 and each sleeve is 180 mm tall.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Touch Bell: shopping changes</h2>
+    <p class="note">Added to, or swapped on, the pod list, for 4 bells.</p>
+    <ul>
+      <li>1 more BTF-LIGHTING 144/m reel (4 in all) for the underglow <span class="price">+$17</span></li>
+      <li>25 mm hook-and-loop cinch straps, 10-pack (covers bells and gates) <span class="price">≈ $8</span></li>
+      <li>4 short USB-C panel-mount extensions for the side port <span class="price">≈ $12</span></li>
+      <li>2 A mini slide switches instead of the SS12D00G3 <span class="price">≈ same</span></li>
+      <li>M3 × 35 pan-head screws instead of M3 × 10 <span class="price">≈ same</span></li>
+      <li>Magnets: the same 50-pack covers 32 for the bells and 16 for the gates <span class="price">$0</span></li>
+      <li>Optional: piezo buzzers, so it beeps on a touch <span class="price">≈ $5</span></li>
+    </ul>
+    <p class="tot">About <b>$185 for four</b>, about $46 each. Prices are estimates; check them before ordering.</p>
+  </div>
+  <div>
+    <h2>Light Gate: shopping list</h2>
+    <p class="note">For 4 gates, on top of the bells.</p>
+    <ul>
+      <li>4 XIAO ESP32-C3: your 2 spares plus 1 more 3-pack <span class="price">≈ $17.50</span></li>
+      <li>VL53L0X: a second 6-pack <span class="price">$17</span></li>
+      <li>11 BTF-LIGHTING 144/m reels (2.5 m a gate) <span class="price">≈ $187</span></li>
+      <li>4 LiPo 2000 mAh, 103450 (10 × 34 × 50 mm) <span class="price">≈ $40</span></li>
+      <li>¾ in Schedule 40 PVC: the timing gate's spare 5 ft half plus one 10 ft pipe <span class="price">≈ $6</span></li>
+      <li>Filament: about 1 kg translucent PETG, 1.5 kg black PETG and a little TPU <span class="price">≈ $55</span></li>
+      <li>USB-C panel extensions and 2 A switches, as for the bell <span class="price">≈ $17</span></li>
+      <li>Sand (or pea gravel) to fill the feet, about 1.5 kg each <span class="price">≈ $5</span></li>
+    </ul>
+    <p class="tot">About <b>$345 for four</b>, about $86 each. The LED strip is over half of that.</p>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------- content -----------------
+// grp: which scene group the part rides in. bell = pod coordinates; pole/foot = pole coordinates; clamp = bar coordinates.
+const DESIGNS={
+ bell:{zones:[['top','Top ring'],['side','Side band'],['under','Underglow']],
+  facts:[['Ø127 × 56','mm: the pod plus a 23.5 mm plinth'],['124','LEDs in 3 zones'],['8','magnets in a 118° bar groove, plus a strap'],['Any angle','on the bar: top, side or underneath'],['≈ $46','a unit, $185 for four']],
+  note:{rig:'Seats on the 1.6 in bar at any angle. Magnets hold it, and the strap stops a hard slap from knocking it off.',ground:'Sits flat on its plinth. The underglow lights the floor around it.'},
+  parts:[
+  {id:'pod_top_body',name:'Top body (pod)',kind:'black',mat:'Black PETG',size:'Ø124 × 30'},
+  {id:'pod_halo',name:'Top ring',kind:'glow',zone:'top',mat:'Translucent PETG',size:'Ø100.6 / Ø88.4'},
+  {id:'pod_cap_prox',name:'Touch cap with V',kind:'cap',mat:'Black PETG',size:'Ø83.4'},
+  {id:'pod_v_inlay',name:'V colour layer',kind:'v',mat:'Filament swap',nolist:1},
+  {id:'pod_band',name:'Side band',kind:'glow',zone:'side',mat:'Translucent PETG',size:'Ø121 × 12.7'},
+  {id:'pod_base',name:'Base (pod)',kind:'black',mat:'Black PETG',size:'Ø123.4 × 13.3'},
+  {id:'pod_bumper',name:'Bumper',kind:'tpu',mat:'TPU 95A',size:'Ø127 × 10.5'},
+  {id:'bell_plinth',name:'Rig plinth',kind:'black',mat:'Black PETG',size:'Ø126 × 23.5',isNew:1},
+  {id:'bell_ring',name:'Underglow ring',kind:'glow',zone:'under',mat:'Translucent PETG',size:'Ø121 × 6',isNew:1},
+  {id:'bell_liner',name:'Groove liner',kind:'tpu',mat:'TPU 95A',size:'1 mm',isNew:1},
+  {id:'bell_strap',name:'Safety strap',kind:'strap',mat:'25 mm hook-and-loop',mount:'rig',isNew:1},
+  {id:'pod_deck',name:'Sensor deck',kind:'dark',mat:'Black PETG',ghost:1},
+  {id:'pod_lock_spacer',name:'Lock spacers',kind:'dark',mat:'PETG',ghost:1,multi:[90,210,330]},
+  {id:'pod_g_strip_top',name:'Top ring strip, 39 LEDs',kind:'strip',zone:'top',ghost:1},
+  {id:'pod_g_strip_side',name:'Side band strip, 47 LEDs',kind:'strip',zone:'side',ghost:1},
+  {id:'bell_strip',name:'Underglow strip, 38 LEDs',kind:'strip',zone:'under',ghost:1},
+  {id:'pod_g_battery',name:'LiPo 1200 mAh',kind:'ghost',c:'#c7ced6',ghost:1},
+  {id:'pod_g_xiao',name:'XIAO ESP32-C3',kind:'ghost',c:'#2fd16b',ghost:1},
+  {id:'pod_g_prox',name:'VL53L0X sensor',kind:'ghost',c:'#2dd1c4',ghost:1},
+  {id:'bell_magnets',name:'8 magnets, 10 × 3',kind:'ghost',c:'#aab0b8',ghost:1},
+  {id:'bell_usb',name:'USB-C side port',kind:'ghost',c:'#d0d4da',ghost:1},
+  {id:'bell_switch',name:'Power switch, 2 A',kind:'ghost',c:'#9aa3ad',ghost:1}]},
+ gate:{zones:[['crown','Crown'],['pole','Pole']],
+  facts:[['0.91 m','tall on its foot, Ø48 pole'],['365','LEDs: 3 strips round the pole and a lit crown'],['Snap-on','clamp over the bar, 4 magnets, plus a strap'],['Tips back','on a TPU flex collar when hit'],['≈ $85–90','a unit, about $345 for four']],
+  note:{rig:'Snaps over the bar and hangs about 0.95 m below it. Touch the glowing tip as you swing past.',ground:'Stands in a sand-filled foot, or on the timing gate\'s rebar stake outdoors. Flexes and springs back when hit.'},
+  parts:[
+  {id:'gate_head',name:'Head',kind:'black',mat:'Black PETG',size:'Ø70 × 78',grp:'pole'},
+  {id:'gate_band',name:'Crown band',kind:'glow',zone:'crown',mat:'Translucent PETG',size:'Ø70 × 16',grp:'pole'},
+  {id:'gate_halo',name:'Crown ring',kind:'glow',zone:'crown',mat:'Translucent PETG',size:'Ø63 / Ø51',grp:'pole'},
+  {id:'gate_cap',name:'Touch cap with V',kind:'cap',mat:'Black PETG',size:'Ø50.8',grp:'pole'},
+  {id:'gate_vinlay',name:'V colour layer',kind:'v',mat:'Filament swap',grp:'pole',nolist:1},
+  {id:'gate_sleeves',name:'Light sleeves ×4',kind:'glow',zone:'pole',mat:'Translucent PETG',size:'Ø48 × 180',grp:'pole'},
+  {id:'gate_collars',name:'Collars ×4',kind:'black',mat:'Black PETG',size:'Ø51',grp:'pole'},
+  {id:'gate_tpu',name:'Flex collar',kind:'tpu',mat:'TPU 95A',size:'Ø42 × 45',grp:'pole'},
+  {id:'gate_foot',name:'Ground foot',kind:'black',mat:'Black PETG, sand-filled',size:'Ø216 × 50',grp:'foot',mount:'ground'},
+  {id:'gate_clamp',name:'Bar clamp',kind:'black',mat:'Black PETG',size:'52 × 54 × 84',grp:'clamp',mount:'rig'},
+  {id:'gate_cliner',name:'Clamp liner',kind:'tpu',mat:'TPU 95A',size:'1 mm',grp:'clamp',mount:'rig'},
+  {id:'gate_strap',name:'Safety strap',kind:'strap',mat:'25 mm hook-and-loop',grp:'clamp',mount:'rig'},
+  {id:'gate_pvc',name:'¾ in PVC spine',kind:'ghost',c:'#dfe5ea',size:'810 long',grp:'pole',ghost:1},
+  {id:'gate_strips',name:'3 pole strips, 321 LEDs',kind:'strip',zone:'pole',grp:'pole',ghost:1},
+  {id:'gate_hstrips',name:'Crown strips, 44 LEDs',kind:'strip',zone:'crown',grp:'pole',ghost:1},
+  {id:'gate_battery',name:'LiPo 2000 mAh',kind:'ghost',c:'#c7ced6',grp:'pole',ghost:1},
+  {id:'gate_xiao',name:'XIAO ESP32-C3',kind:'ghost',c:'#2fd16b',grp:'pole',ghost:1},
+  {id:'gate_prox',name:'VL53L0X sensor',kind:'ghost',c:'#2dd1c4',grp:'pole',ghost:1},
+  {id:'gate_usb',name:'USB-C port',kind:'ghost',c:'#d0d4da',grp:'pole',ghost:1},
+  {id:'gate_switch',name:'Power switch, 2 A',kind:'ghost',c:'#9aa3ad',grp:'pole',ghost:1},
+  {id:'gate_cmagnets',name:'4 magnets, 10 × 3',kind:'ghost',c:'#aab0b8',grp:'clamp',mount:'rig',ghost:1}]}
+};
+const ZCOL={blue:'#2fd9ff',orange:'#ff8a1f',green:'#46f28c',red:'#ff3355',white:'#e8f4ff',off:'off'};
+const KC={black:'#2a2f36',glow:'#5fe3ff',cap:'#3a4049',dark:'#3a4049',tpu:'#111',v:'#c9d6e2',strap:'#3b424b',strip:'#fff3c4'};
+const BELL_BAR_Z=-32.82, P_BOT=-22, CL_BOT=-56, FOOT_BOT=-30;
+
+const state={design:'bell',mount:'rig',ang:0,xray:false,iso:null,flash:0,drain:-1,
+  col:{top:'blue',side:'blue',under:'blue',crown:'blue',pole:'blue'}};
+
+function renderSide(){
+  const D=DESIGNS[state.design];
+  $('#zones').innerHTML=D.zones.map(([z,n])=>`<div style="margin-bottom:12px"><div class="lbl">${esc(n)}</div><div class="sws" data-zone="${z}">${
+    Object.entries(ZCOL).map(([k,c])=>`<button type="button" class="sw" data-c="${k}" style="--c:${c==='off'?'#000':c}" aria-label="${esc(n)} ${k}" aria-pressed="${state.col[z]===k}"></button>`).join('')}</div></div>`).join('');
+  $('#facts').innerHTML=D.facts.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('#mnote').textContent=D.note[state.mount];
+  $('#anglebox').hidden=!(state.design==='bell'&&state.mount==='rig');
+  $('#count').hidden=state.design!=='gate';
+  $$('[data-design]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.design===state.design));
+  $$('[data-mount]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mount===state.mount));
+  $$('[data-ang]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ang===state.ang));
+  $('#plist').innerHTML=D.parts.filter(p=>!p.nolist&&(!p.ghost||state.xray)&&(!p.mount||p.mount===state.mount)).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${p.c||KC[p.kind]}"></i><span>${esc(p.name)}${p.isNew?'<em>new</em>':''}</span><small>${esc(p.size||p.mat||'')}</small></button>`).join('');
+}
+renderSide();
+
+// ---------------- 3D -----------------
+const view=$('#view');
+let THREE,api;
+try{
+  THREE=await import('three');
+  const [{OrbitControls},BGU,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RoomEnvironment}]=await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),import('three/addons/utils/BufferGeometryUtils.js'),
+    import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/environments/RoomEnvironment.js')]);
+  api={OrbitControls,BGU,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment};
+}catch(e){$('#load').textContent='3D viewer could not load (no network access to the three.js CDN). The text below is complete.';throw e}
+
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.85;R.localClippingEnabled=true;
+view.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#05080c');scene.fog=new THREE.Fog('#05080c',500,1500);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new api.RoomEnvironment(),0.04).texture;const ENV=0.28;
+const cam=new THREE.PerspectiveCamera(32,1,1,9000);cam.position.set(-260,200,330);
+const ctl=new api.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=80;ctl.maxDistance=5000;
+scene.add(new THREE.HemisphereLight('#cfe6f5','#05080c',0.2));
+const key=new THREE.DirectionalLight('#ffffff',1.1);key.position.set(120,220,160);scene.add(key);
+const rim=new THREE.DirectionalLight('#9fdcff',0.6);rim.position.set(-200,90,-180);scene.add(rim);
+const grid=new THREE.GridHelper(6000,120,'#1d9fd0','#0c3346');grid.material.transparent=true;grid.material.opacity=0.55;scene.add(grid);
+const gc=document.createElement('canvas');gc.width=gc.height=128;{const g=gc.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.18}));
+glow.rotation.x=-Math.PI/2;glow.position.y=0.3;scene.add(glow);
+const under=new THREE.PointLight('#2fd9ff',0,260,2);scene.add(under);
+
+const comp=new api.EffectComposer(R);comp.addPass(new api.RenderPass(scene,cam));
+const bloom=new api.UnrealBloomPass(new THREE.Vector2(256,256),0.5,0.2,0.62);comp.addPass(bloom);comp.addPass(new api.OutputPass());
+
+// CAD is Z-up: everything below lives in root
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const G={bellPivot:new THREE.Group(),bell:new THREE.Group(),pole:new THREE.Group(),foot:new THREE.Group(),clamp:new THREE.Group(),rig:new THREE.Group()};
+G.bellPivot.add(G.bell);for(const k of ['bellPivot','pole','foot','clamp','rig'])root.add(G[k]);
+
+// the rig: one 1.6 in bar on two uprights, floor 2.3 m below
+const steel=new THREE.MeshStandardMaterial({color:'#3a4552',metalness:0.85,roughness:0.38,envMapIntensity:0.6});
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(20.32,20.32,1640,64),steel);b.rotation.z=Math.PI/2;b.userData.part={name:'Rig bar, 1.6 in steel'};G.rig.add(b);
+ for(const x of [-820,820]){const u=new THREE.Mesh(new THREE.BoxGeometry(60,60,2370),steel);u.position.set(x,0,-1150);G.rig.add(u)}}
+const RIG_FLOOR=-2300;
+
+const mats={
+ black:()=>new THREE.MeshPhysicalMaterial({color:'#121418',roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5}),
+ dark:()=>new THREE.MeshPhysicalMaterial({color:'#1a1d22',roughness:0.5}),
+ cap:()=>new THREE.MeshPhysicalMaterial({color:'#15181c',roughness:0.35,clearcoat:0.5,clearcoatRoughness:0.35}),
+ tpu:()=>new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:0.9}),
+ strap:()=>new THREE.MeshStandardMaterial({color:'#2a3038',roughness:0.95}),
+ v:()=>new THREE.MeshStandardMaterial({color:'#c9d6e2',roughness:0.35,metalness:0.6}),
+ glow:()=>new THREE.MeshStandardMaterial({color:'#2a3238',roughness:0.75,transparent:true,opacity:0.92,emissive:'#2fd9ff',emissiveIntensity:1.1}),
+ strip:()=>new THREE.MeshStandardMaterial({color:'#fff3c4',roughness:0.6,emissive:'#fff3c4',emissiveIntensity:0.35}),
+ ghost:p=>new THREE.MeshStandardMaterial({color:p.c,roughness:0.6})
+};
+for(const k in mats){const f=mats[k];mats[k]=p=>{const m=f(p);m.side=THREE.DoubleSide;m.envMapIntensity=ENV;return m}}
+
+const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
+function geom(buf){const d=JSON.parse(new TextDecoder().decode(buf));const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b64(d.v)),3));g.setIndex(new THREE.BufferAttribute(d.w===16?new Uint16Array(b64(d.i)):new Uint32Array(b64(d.i)),1));
+  return api.BGU.toCreasedNormals(g,Math.PI/7);}
+async function fetchAll(ids){
+  let got=0,done=0;const bufs={};
+  await Promise.all(ids.map(async id=>{const r=await fetch(`mesh/${id}.json`);if(!r.ok)throw new Error(id+' '+r.status);
+    const rd=r.body.getReader();const parts=[];let n=0;for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);n+=value.length;got+=value.length;$('#loadtxt').textContent=(got/1048576).toFixed(1)+' MB';}
+    const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}bufs[id]=b.buffer;$('#bar').style.width=Math.round(100*++done/ids.length)+'%';}));
+  return bufs;
+}
+const ALL=[...DESIGNS.bell.parts.map(p=>({...p,design:'bell',grp:'bell'})),...DESIGNS.gate.parts.map(p=>({...p,design:'gate'}))];
+let bufs;
+try{bufs=await fetchAll(ALL.map(p=>p.id))}catch(e){$('#load').textContent='Could not load the part meshes: '+e.message;throw e}
+const objs={};
+for(const p of ALL){const g=geom(bufs[p.id]);const mk=()=>{const m=new THREE.Mesh(g,mats[p.kind](p));m.userData.part=p;return m};
+  let o;if(p.multi){o=new THREE.Group();for(const a of p.multi){const m=mk();m.rotation.z=a*Math.PI/180;o.add(m)}}else o=mk();
+  o.userData.part=p;G[p.grp].add(o);objs[p.id]=o;
+  if(p.kind==='black'||p.kind==='cap'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55}));e.userData.edge=1;o.add(e)}}
+// countdown: a dark twin of the sleeves, and a clip plane that moves along the pole
+const drainPlane=new THREE.Plane(),darkPlane=new THREE.Plane();
+const sleeveDark=new THREE.Mesh(objs.gate_sleeves.geometry,new THREE.MeshStandardMaterial({color:'#20282e',roughness:0.75,transparent:true,opacity:0.92,side:THREE.DoubleSide,clippingPlanes:[darkPlane]}));
+sleeveDark.visible=false;sleeveDark.userData.part=objs.gate_sleeves.userData.part;G.pole.add(sleeveDark);
+$('#load').remove();
+
+// ---------------- state -> scene -----------------
+const col=k=>ZCOL[k]==='off'?null:new THREE.Color(ZCOL[k]);
+const EMI=c=>0.8/Math.max(0.2126*c.r+0.7152*c.g+0.0722*c.b,0.05);   // same perceived brightness for each colour
+function zoneColor(z){if(state.flash>0)return new THREE.Color(ZCOL.green);if(state.drain>=0&&state.drainEnd&&z==='pole')return new THREE.Color(ZCOL.red);return col(state.col[z])}
+function applyColors(){
+  const f=state.flash;
+  for(const p of ALL){if(!p.zone)continue;const o=objs[p.id];const c=zoneColor(p.zone);const boost=f>0?1+1.6*f:1;
+    o.traverse(n=>{if(!n.isMesh)return;const m=n.material;
+      if(p.kind==='glow'){if(c){m.emissive.copy(c);m.emissiveIntensity=EMI(c)*boost;m.color.copy(c).multiplyScalar(0.45)}else{m.emissive.set('#000');m.emissiveIntensity=0;m.color.set('#4a555e')}}
+      else if(p.kind==='strip'){m.emissive.copy(c||new THREE.Color('#fff3c4'));m.emissiveIntensity=c?0.6:0.1}});}
+  const D=DESIGNS[state.design];const lead=zoneColor(state.design==='bell'?'under':'pole')||zoneColor(D.zones[0][0]);
+  glow.visible=state.mount==='ground';glow.material.color.copy(lead||new THREE.Color('#0a1520'));glow.material.opacity=lead?0.2:0.05;
+  const s=state.design==='bell'?260:420;glow.scale.set(s,s,1);
+  const uc=zoneColor('under');under.color.copy(uc||new THREE.Color('#000'));under.intensity=state.design==='bell'&&uc?2600*(f>0?1.6:1):0;
+}
+function visible(p){
+  if(p.design!==state.design)return false;
+  if(p.mount&&p.mount!==state.mount)return false;
+  if(p.ghost&&!state.xray)return false;
+  return true;
+}
+function applyVis(){
+  G.rig.visible=state.mount==='rig';
+  for(const p of ALL){const o=objs[p.id];o.visible=visible(p);
+    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso.includes('cap'));
+    const shell=!p.ghost&&p.kind!=='strip';
+    o.traverse(n=>{if(!n.material)return;const edge=n.userData.edge;
+      let op=n.isMesh?(p.kind==='glow'?0.92:1):0.55;
+      if(state.xray&&shell)op=n.isMesh?(p.kind==='glow'?0.3:0.16):0.25;
+      if(iso)op=n.isMesh?0.07:0;
+      const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;n.material.depthWrite=edge?false:!(iso||(state.xray&&shell));});}
+  sleeveDark.visible=state.design==='gate'&&state.drain>=0;
+}
+function layout(){
+  const rig=state.mount==='rig';
+  G.bellPivot.rotation.x=rig?state.ang*Math.PI/180:0;
+  G.bell.position.z=rig?-BELL_BAR_Z:-P_BOT;
+  G.pole.rotation.x=rig?Math.PI:0;G.pole.position.z=rig?CL_BOT:-FOOT_BOT;
+  G.foot.position.z=-FOOT_BOT;
+  grid.position.y=rig?RIG_FLOOR:0;
+  // underglow light sits just under the plinth
+  const u=G.bell.localToWorld(new THREE.Vector3(0,0,P_BOT-6));under.position.copy(u);
+}
+function camPreset(){
+  const rig=state.mount==='rig';
+  if(state.design==='bell'){
+    if(!rig)return [[-90,240,330],[0,24,0],[500,1500]];
+    const a=state.ang*Math.PI/180,c=[0,Math.cos(a)*45,Math.sin(a)*45];   // world: bell centre swings round the bar
+    const t=[0,c[1]*0.7,c[2]*0.7];
+    return [[t[0]-300,t[1]+170*Math.cos(a)+60*Math.sin(a),t[2]+340+60*Math.sin(a)],t,[600,1800]];
+  }
+  if(!rig)return [[-700,820,1750],[0,430,0],[2300,6000]];
+  return [[-760,180,1800],[0,-430,0],[2300,6000]];
+}
+function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
+let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function sync(cam){renderSide();layout();applyColors();applyVis();if(cam)frameCam();}
+
+// ---------------- controls -----------------
+$('#zones').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;state.col[b.closest('.sws').dataset.zone]=b.dataset.c;sync();});
+$$('[data-design]').forEach(b=>b.addEventListener('click',()=>{if(state.design===b.dataset.design)return;stopDrain();state.design=b.dataset.design;state.iso=null;sync(true)}));
+$$('[data-mount]').forEach(b=>b.addEventListener('click',()=>{if(state.mount===b.dataset.mount)return;state.mount=b.dataset.mount;state.iso=null;sync(true)}));
+$$('[data-ang]').forEach(b=>b.addEventListener('click',()=>{state.ang=+b.dataset.ang;sync(true)}));
+$('#xray').addEventListener('change',e=>{state.xray=e.target.checked;sync()});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.iso=state.iso===b.dataset.id?null:b.dataset.id;sync();});
+let hitT=-1,drainT=-1;
+function stopDrain(){drainT=-1;state.drain=-1;state.drainEnd=0;objs.gate_sleeves.material.clippingPlanes=[];sleeveDark.visible=false;objs.gate_sleeves.visible=visible(objs.gate_sleeves.userData.part);}
+$('#hit').addEventListener('click',()=>{stopDrain();applyVis();hitT=performance.now()});
+$('#count').addEventListener('click',()=>{drainT=performance.now();state.drain=0;state.drainEnd=0;hitT=-1;state.flash=0;applyVis()});
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let downAt=null;
+function pick(ev){const r=R.domElement.getBoundingClientRect();ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,cam);
+  const pool=[...Object.values(objs).filter(o=>o.visible),...(G.rig.visible?G.rig.children:[])];
+  const hits=ray.intersectObjects(pool,true).filter(h=>h.object.isMesh&&h.object.material.opacity>0.2);
+  const o=hits[0]?.object;return o?(o.userData.part||o.parent.userData.part):null}
+R.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'||ev.buttons)return tip.style.display='none';const p=pick(ev);
+  if(!p){tip.style.display='none';return}const r=view.getBoundingClientRect();tip.textContent=p.name+(p.size?'  ·  '+p.size:'');tip.style.display='block';
+  tip.style.left=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-r.top+14)+'px';});
+R.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+R.domElement.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]});
+R.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])>5)return;const p=pick(ev);
+  if(p&&p.id&&!p.ghost){state.iso=state.iso===p.id?null:p.id;sync()}else if(!p&&state.iso){state.iso=null;sync()}});
+
+// ---------------- loop -----------------
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);bloom.setSize(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+const S0=58,S1=808;   // sleeve span, pole coordinates
+function setDrain(level){   // level 1 = full, 0 = empty
+  const z=S0+(S1-S0)*level,P=G.pole.localToWorld(new THREE.Vector3(0,0,z)),A=G.pole.localToWorld(new THREE.Vector3(0,0,z+1)).sub(P).normalize();
+  drainPlane.setFromNormalAndCoplanarPoint(A.clone().negate(),P);darkPlane.setFromNormalAndCoplanarPoint(A,P);
+  objs.gate_sleeves.material.clippingPlanes=[drainPlane];
+}
+function frame(t){
+  if(ct){const k=Math.min(1,(t-ct.s)/ct.d),e=ease(k);cam.position.lerpVectors(ct.p0,ct.p1,e);ctl.target.lerpVectors(ct.t0v,ct.t1,e);if(k>=1)ct=null}
+  if(hitT>=0){const d=t-hitT;state.flash=d<900?1-d/900:0;if(d>900){hitT=-1;state.flash=0}applyColors()}
+  if(drainT>=0){const d=t-drainT,D=3200;
+    if(d<D){state.drain=1-d/D;setDrain(state.drain)}
+    else if(d<D+1100){state.drain=0;if(!state.drainEnd){state.drainEnd=1;objs.gate_sleeves.material.clippingPlanes=[];sleeveDark.visible=false;applyColors()}
+      objs.gate_sleeves.visible=Math.floor((d-D)/180)%2===0}
+    else{drainT=-1;state.drain=-1;state.drainEnd=0;objs.gate_sleeves.visible=visible(objs.gate_sleeves.userData.part);applyColors();applyVis()}
+    if(d<D)applyVis();}
+  ctl.update();comp.render();requestAnimationFrame(frame);
+}
+sync(true);ct=null;{const [p,t,f]=camPreset();cam.position.set(...p);ctl.target.set(...t);scene.fog.near=f[0];scene.fog.far=f[1];}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
