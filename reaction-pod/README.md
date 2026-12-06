@@ -15,7 +15,7 @@ Each ring has its own LED strip and its own sealed light box, so the top and sid
   - **Push (alternative):** the cap floats on 3 keyboard (MX-style) switches and moves 2.5 mm to a hard stop. The same pod takes either cap.
   - An optional MPU-6050 accelerometer on the deck adds slap and kick detection at the cap's edge.
 - **Logo:** the V is debossed 1 mm into the cap. Swap filament at 1.0 mm (or paint it) to colour it.
-- **Electronics:** everything sits inside, all from Amazon. XIAO ESP32-C3, 1200 mAh LiPo (603450), VL53L0X sensor, slide switch. The LEDs run straight off the battery, so there is no boost or level shifter. USB-C charges from underneath.
+- **Electronics:** everything sits inside, all from Amazon. XIAO ESP32-C3 (or XIAO ESP32-C6: the slot fits either), 1200 mAh LiPo (603450), VL53L0X sensor, slide switch. The LEDs run straight off the battery, so there is no boost or level shifter. USB-C charges from underneath.
 - **Magnetic base:** six 10 × 3 mm magnets in the floor let the pod stick to steel: posts, racks, fences with flat rails, a garage door or the timing gate's steel bars. Nothing inside the pod is affected by them (see [Magnets](#magnets)).
 
 Open `index.html` through a local web server (`python3 -m http.server` in this folder, then visit `localhost:8000`) to orbit the real CAD. The viewer has exploded and section views, both cap types, and colour swatches for each ring.
@@ -85,7 +85,7 @@ Prices are approximate (December 2026 snapshots) and change often. Prices move, 
 
 | Item | Buy | ≈ Price | Where it goes |
 |---|---|---|---|
-| [Seeed XIAO ESP32-C3](https://www.amazon.com/dp/B0DGX3LSC7) | 3-pack + [1 single](https://www.amazon.com/dp/B0B94JZ2YF) | $24 | Base cradle, USB-C down. Includes the Wi-Fi antenna. |
+| [Seeed XIAO ESP32-C3](https://www.amazon.com/dp/B0DGX3LSC7) + 1 [Seeed XIAO ESP32-C6](https://www.amazon.com/s?k=Seeed+Studio+XIAO+ESP32-C6) | 1 × C3 3-pack + 1 single C6 | $24–27 | Base cradle, USB-C down. The C3 comes with a stick-on Wi-Fi antenna; the C6 has one built in. See [The C6 pod](#the-c6-pod). |
 | [BTF-LIGHTING WS2812B, 144 LEDs/m, **black PCB, IP30**, 1 m](https://www.amazon.com/dp/B01CDTEJR0) | 3 reels | $51 | Side 330 mm (47 LEDs) and top 277 mm (39 LEDs) per pod. 3 reels cover 4 pods if you cut carefully. |
 | 603450 LiPo, 3.7 V 1200 mAh, protected, for example the [JLJLUP LP603450 4-pack](https://www.amazon.com/s?k=JLJLUP+LP603450+1200mAh+4Pcs) (Prime) | 1 × 4-pack | $23 | Base pocket, under the deck. **Must be 603450 (6 mm thick).** You cut the plug off, so the connector type doesn't matter. |
 | [VL53L0X distance sensor, GY-530 board](https://www.amazon.com/dp/B0B4WCFB8L) | 5-pack | $15 | Pocket under the cap, looking up through the V |
@@ -105,7 +105,7 @@ Prices are approximate (December 2026 snapshots) and change often. Prices move, 
 - **Magnets, +$10 for all four pods:** about $2.50 a pod. The 26 left over are useful on the timing gate.
 
 **Not worth changing:**
-- **The XIAO:** its built-in battery charger saves a charger board, a second USB port and 4 more solder joints per pod. Cheaper ESP32-C3 boards save about $2 a pod but need all of that.
+- **The XIAO:** a single C3 takes a month to arrive, so the fourth pod uses a XIAO ESP32-C6. It fits the same slot and wiring. The XIAO's built-in battery charger saves a charger board, a second USB port and 4 more solder joints per pod. Cheaper ESP32-C3 boards save about $2 a pod but need all of that.
 - **The slide switch:** it costs $0.25 a pod. Without it, 86 idle LEDs drain about 50 mA, which empties a battery in about a day.
 
 Tools and supplies (shared with the timing gate, so buy them once):
@@ -188,6 +188,15 @@ Pins `D0`, `D8` and `D9` are left free because they affect how the ESP32-C3 star
 - Turn the LEDs off below 3.5 V.
 
 **Charging.** The switch sits between the battery and everything else, so switch the pod **on** to charge it through the XIAO's USB-C port.
+
+### The C6 pod
+
+One pod can use a XIAO ESP32-C6 instead of a C3. It is the same length and the same pinout.
+- **Fit:** the slot is 18.3 mm wide, which takes the C6 (17.8 mm). A C3 (17.5 mm) has 0.8 mm of play there; a dab of hot glue holds it.
+- **Wiring:** the same as above. `BAT+` and `BAT−` pads are on the underside, and `D1`–`D5` carry the same names.
+- **Antenna:** built in. There is no stick-on antenna to fit.
+- **Firmware:** the same sketch. Use the `D` pin names, not GPIO numbers (they differ on the C6). Pick the *XIAO_ESP32C6* board when you flash that pod (Arduino-ESP32 core 3.x). It talks to the C3 pods and the timing gate over ESP-NOW like any other ESP32.
+- **Charging:** slower, about 100 mA, so a flat battery takes about 12 hours. Charge it overnight. Mark that pod's base so you can tell it apart.
 
 ## Assembly
 
