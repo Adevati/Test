@@ -20,7 +20,7 @@ SCAD = os.path.join(ROOT, "cad", "pod.scad")
 PARTS = ["top_body", "halo", "band", "cap_push", "cap_prox", "deck", "base",
          "bumper", "foot", "lock_spacer"]
 GHOSTS = ["battery", "foam", "xiao", "slide", "imu", "antenna",
-          "strip_side", "strip_top", "mx", "prox"]
+          "strip_side", "strip_top", "magnets", "screws", "mx", "prox"]
 
 
 def run(defs, out, mesh_out=None):

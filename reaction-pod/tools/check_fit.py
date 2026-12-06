@@ -51,7 +51,7 @@ def check(mode, pressed):
             m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(a), [0, 0, 1]))
             meshes[f"lock_spacer_{a}"] = m
     ghosts = ["battery", "foam", "xiao", "slide", "imu", "antenna",
-              "strip_side", "strip_top", "mx" if mode == "push" else "prox"]
+              "strip_side", "strip_top", "magnets", "screws", "mx" if mode == "push" else "prox"]
     for g in ghosts:
         meshes[g] = load(f"{ROOT}/stl/ghosts/{g}.stl")
     if pressed:

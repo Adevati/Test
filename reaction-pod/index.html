@@ -137,8 +137,8 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>Amazon shopping list, 4 pods</h2>
     <div class="scroll"><table class="stack buy" id="btable"><thead><tr><th>Item</th><th>Buy</th><th>≈ Price</th><th>Where it goes</th></tr></thead><tbody></tbody></table></div>
-    <p class="total">About <b>$150 for four, about $37 a pod</b>, plus about $3–4 of filament each. The packs leave spares: one or two XIAOs, a sensor and plenty of switches. Prices are December 2026 snapshots and move often.</p>
-    <p class="note">Tools assumed: soldering iron, solder and flux, a few metres of thin (26–30 AWG) wire, double-sided foam tape, a USB-C cable.</p>
+    <p class="total">About <b>$116 for four, about $29 a pod</b>, when you share the timing gate's M3 screws and tools. Pods alone: about <b>$122, about $30.50 a pod</b>. Add about $3–4 of filament each. Prices are December 2026 snapshots and move often; check the generic strip and the battery 2-packs before ordering.</p>
+    <p class="note">Leftovers: about 0.6 m of strip, a sensor, 16 switches and about 26 magnets. Tools and supplies are shared with the timing gate: iron, solder, 22 AWG wire (or the leads that come on each strip reel), foam tape, heat-shrink, a USB-C cable.</p>
     <h2 style="margin-top:28px">Wiring</h2>
     <ul class="wire" id="wire"></ul>
   </div>
@@ -146,6 +146,17 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>Assembly order</h2>
     <ol id="steps"></ol>
   </div>
+</section>
+
+<section class="band wrap">
+  <h2>Works with the timing gate</h2>
+  <p class="lede">The pods and the timing gate share tools, supplies and the M3 screw kit. Both boards speak ESP-NOW, so one pod can be the gate's start line. The firmware for that is still to write; the hardware needs nothing extra.</p>
+  <ul class="wire" style="margin-top:12px">
+    <li><b>Wave to start.</b> Wave over the pod to start the countdown, with no key-fob remote.</li>
+    <li><b>Countdown at your feet.</b> SET in orange, GO in green, right under a runner in a 3-point stance.</li>
+    <li><b>Touch-off start.</b> Hold a hand over the pod; the clock starts when it leaves, so reaction time is left out (good to about ±0.03 s).</li>
+    <li><b>Magnetic stands.</b> Pods stick to the gate's steel bars, or to a $2 steel plate zip-tied to a leftover length of its PVC pipe.</li>
+  </ul>
 </section>
 
 <section class="band wrap">
@@ -169,7 +180,7 @@ const PARTS=[
  {id:'v_inlay',name:'V colour layer',kind:'v',ex:80,mat:'Second colour, or paint',size:'in the 1.0 mm deboss',print:'Not a separate part. It is the colour you swap to at 1.0 mm.',noTable:1},
  {id:'deck',name:'Sensor deck',kind:'dark',ex:20,mat:'Black PETG',size:'Ø87.2 × 14.5',print:'Upright. Its 3 towers carry the cap (on spacers, or on switches).'},
  {id:'band',name:'Side band',kind:'glow',zone:'side',ex:12,mat:'Translucent PETG',size:'Ø121.0 / Ø117.0 × 12.7',print:'Upright, solid 2 mm wall (5 perimeters).'},
- {id:'base',name:'Base',kind:'black',ex:-8,mat:'Black PETG',size:'Ø123.4 × 13.3',print:'Upright. Battery bay, XIAO cradle, switch seat, USB-C opening.'},
+ {id:'base',name:'Base',kind:'black',ex:-8,mat:'Black PETG',size:'Ø123.4 × 13.3',print:'Upright. Battery bay, XIAO cradle, switch seat, USB-C opening, 6 magnet pockets.'},
  {id:'bumper',name:'Side bumper',kind:'tpu',ex:-16,mat:'TPU 95A',size:'Ø127.0 / Ø123.2 × 10.5',print:'Upright, 20–25 mm/s. Snaps into the base channel.'},
  {id:'foot',name:'Foot ring',kind:'tpu',ex:-26,mat:'TPU 95A',size:'Ø118.1 / Ø107.9 × 3.5',print:'Flat. Presses into the dovetail groove.'},
  {id:'lock_spacer',name:'Lock spacers ×3',kind:'dark',ex:20,cap:'prox',multi:[90,210,330],mat:'PETG',size:'20 × 20 × 2.5',print:'Proximity cap only. They lock the cap rigid.'}
@@ -177,27 +188,29 @@ const PARTS=[
 const GHOSTS=[
  {id:'battery',ex:-8,c:'#c7ced6',name:'LiPo 1200 mAh (603450)'},{id:'foam',ex:-8,c:'#333a42',name:'Foam pad'},
  {id:'xiao',ex:-8,c:'#2fd16b',name:'XIAO ESP32-C3'},{id:'slide',ex:-8,c:'#9aa3ad',name:'Power switch (SS12D00G3)'},
+ {id:'magnets',ex:-8,c:'#9aa0a8',name:'Magnets, 6 × 10 × 3 mm'},{id:'screws',ex:-8,c:'#d0d4da',name:'M3 × 10 pan-head screws'},
  {id:'imu',ex:20,c:'#e7b33c',name:'MPU-6050 (optional)'},{id:'antenna',ex:20,c:'#ffd84d',name:'Wi-Fi antenna'},
  {id:'mx',ex:20,c:'#ff4d4d',name:'MX-style switches',cap:'push'},{id:'prox',ex:80,c:'#2dd1c4',name:'VL53L0X distance sensor',cap:'prox'},
  {id:'strip_side',ex:44,c:'#fff3c4',name:'Side LED strip',strip:'side'},{id:'strip_top',ex:44,c:'#fff3c4',name:'Top LED strip',strip:'top'}
 ];
-const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['≈ $37','in Amazon parts per pod'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
+const FACTS=[['Ø127 × 34','mm overall, base rides 1.5 mm up on the TPU foot'],['2','light zones, optically separate'],['6.1','mm top ring, flush with the face'],['9.0','mm visible side band, 3 mm behind the bumper'],['≈ $29–31','in Amazon parts per pod'],['9','printed parts (7 PETG, 2 TPU) + 3 spacers']];
 const DIMS=[
  ['Overall diameter / height','Ø127.0 / 34.0'],['Strike face','Ø81.6, 4.0 thick'],['Top ring (halo), visible','Ø88.4 → Ø100.6'],
  ['Side band, visible','Ø121.0, z 12.0 → 21.0'],['Side strip land (shared wall OD)','Ø105.0, z 10.5 → 22.5'],
  ['Top strip land (tower OD)','Ø88.0, z 17.8 → 29.8'],['LED to diffuser gap, side','4.0'],['LED to reflector gap, top','4.5'],
  ['Strip width accepted','10 or 12 mm'],['Lower electronics bay','Ø101 × 9.0 high'],['Upper bay (deck to cap)','Ø84 × 14.5 high'],
  ['Battery pocket (603450 LiPo)','52.5 × 35.6 × 9'],['Main walls / floor','2.0 / 2.5'],['Sliding clearance','0.2 per side'],
- ['USB-C plug opening (underside)','8.5 × 13.0'],['Screws','3 × M3 × 10 countersunk, threaded into 2.7 mm pilots'],['Sensor window','Ø7, open, inside the V']
+ ['USB-C plug opening (underside)','8.5 × 13.0'],['Screws','3 × M3 × 10 pan or button head, Ø6.6 counterbore, 2.7 mm pilots'],['Magnets','6 × Ø10 × 3, pockets open inside, 0.6 floor skin'],['Sensor window','Ø7, open, inside the V']
 ];
 const BOUGHT=[ // name, url, buy, price, where
- ['Seeed XIAO ESP32-C3','https://www.amazon.com/dp/B0DGX3LSC7','3-pack + 1 single (or two 3-packs)','$25','Base cradle, USB-C down. Includes the Wi-Fi antenna.'],
- ['BTF-LIGHTING WS2812B, 144 LEDs/m, black PCB, IP30, 1 m','https://www.amazon.com/dp/B01CDTEJR0','3 reels','$51','Side 330 mm (47 LEDs), top 277 mm (39 LEDs) per pod'],
- ['603450 LiPo, 3.7 V 1200 mAh, protected, JST 2.0','https://www.amazon.com/dp/B09FLG39NX','4 (a multi-pack is cheaper)','$40','Base pocket, under the deck'],
- ['VL53L0X distance sensor, GY-530 board','https://www.amazon.com/dp/B0B4WCFB8L','5-pack','$16','Pocket under the cap, looking up through the V'],
+ ['Seeed XIAO ESP32-C3','https://www.amazon.com/dp/B0DGX3LSC7','3-pack + 1 single','$24','Base cradle, USB-C down. Includes the Wi-Fi antenna.'],
+ ['WS2812B, 144 LEDs/m, black PCB, IP30, 5 V, ≤ 12 mm wide, 1 m (e.g. SVFISHKK)','https://www.amazon.com/dp/B09MKPQZZN','3 reels from one listing','$30–33','Side 330 mm (47 LEDs), top 277 mm (39 LEDs) per pod'],
+ ['603450 LiPo, 3.7 V 1200 mAh, protected, any plug (e.g. this 2-pack)','https://www.amazon.com/dp/B0GHYP3TDR','2 × 2-pack','$28–32','Base pocket, under the deck. You cut the plug off.'],
+ ['VL53L0X distance sensor, GY-530 board','https://www.amazon.com/dp/B0B4WCFB8L','5-pack','$15','Pocket under the cap, looking up through the V'],
  ['SS12D00G3 mini slide switch (3 mm lever)','https://www.amazon.com/dp/B0F83SHDK9','20-pack','$5','Base seat, lever down into the finger recess'],
- ['M3 × 10 countersunk screws','https://www.amazon.com/s?k=m3+x+10mm+countersunk+screws','100-pack','$7','3 per pod, from underneath'],
- ['White vinyl electrical tape','https://www.amazon.com/s?k=white+electrical+tape','1 roll (or any white tape)','$4','Reflector inside the top light box'],
+ ['Neodymium disc magnets, 10 × 3 mm (N35 or stronger)','https://www.amazon.com/s?k=10x3mm+neodymium+magnets','1 pack of 50+','$10','6 per pod, in the base floor'],
+ ['M3 × 10 pan- or button-head screws','https://www.amazon.com/s?k=m3+x+10mm+pan+head+phillips+screws','12 from the timing gate\'s M3 kit (or a $6 pack)','$0','3 per pod, from underneath'],
+ ['Reflector: white tape, foil tape or printer paper','https://www.amazon.com/s?k=white+electrical+tape','whatever you have','$0','Lines the top light box'],
  ['Optional: MPU-6050 (GY-521) accelerometer','https://www.amazon.com/s?k=GY-521+MPU-6050','5-pack','$10','Deck pad. Adds kick and slap detection at the cap edge.']
 ];
 
@@ -206,12 +219,12 @@ const STEPS=[
  'Wrap the top strip around the tower (Ø88) inside the light box, LEDs facing out. Feed its 3 leads down through the floor hole at 128°.',
  'Wrap the side strip around the shared wall (Ø105), LEDs facing out. Feed its leads through the wall slot at 128°. Leave about 10 cm of slack so the top can sit beside the base while you work.',
  'Press the halo into its slot from the top until it sits on the two ledges.',
- 'Base: press the slide switch into its seat lever-down, stick the battery into its pocket with foam tape, and stand the XIAO in its cradle (USB-C down).',
+ 'Base: drop the 6 magnets into their pockets, all marked side up (stack them and mark the top first), with a drop of CA or hot glue on each. Press the slide switch into its seat lever-down, stick the battery into its pocket with foam tape, and stand the XIAO in its cradle (USB-C down).',
  'Solder the wiring (list beside this). Test now: flash the firmware, switch on, and check both rings and the sensor before closing up.',
  'Deck: stick the optional MPU-6050 on the centre pad, pass the XIAO through its slot, and drop the deck onto the 3 column pins.',
  'Cap: stick the VL53L0X face-up in the pocket under the cap. Look through the window from above and centre the sensor\'s two tiny openings in the hole before pressing it down. Set the 3 lock spacers on the towers.',
  'Set the cap on the spacers with its key tab at 90°. Set the band on the base step. Lower the top body over everything; the tower lip captures the cap.',
- 'Drive 3 M3×10 countersunk screws up from underneath (snug, not tight: they cut their own thread). Roll the bumper onto the base and press the foot ring into its groove.'
+ 'Drive 3 M3×10 pan- or button-head screws up from underneath (snug, not tight: they cut their own thread). Roll the bumper onto the base and press the foot ring into its groove.'
 ];
 
 const CHECKS=[
@@ -220,9 +233,11 @@ const CHECKS=[
  '<b>Power.</b> The LEDs run straight off the battery (3.5–4.2 V), so there is no boost or level shifter. Cap the firmware at about 500 mA of LED current (FastLED setMaxPowerInVoltsAndMilliamps(4, 500)). That stays inside the slide switch\'s 0.5 A rating and gives roughly 2 hours of continuous light, longer in drills. Turn the LEDs off below 3.5 V.',
  '<b>Charging.</b> The switch sits between the battery and everything else, so switch the pod on to charge it through the XIAO\'s USB-C.',
  '<b>Sensor.</b> The VL53L0X measures distance, so it reacts the same to a dark shoe and a pale hand. Trigger at about 50 mm. It reads less reliably right at contact, so it should fire as the hand comes in. Leave the window open: a cover adds reflections. Test one pod in direct sun before printing four.',
- '<b>Battery size.</b> Buy 603450 (6 mm thick). 803450 and 103450 cells are too thick for the pocket.'
+ '<b>Battery size.</b> Buy 603450 (6 mm thick). 803450 and 103450 cells are too thick for the pocket.',
+ '<b>Magnets.</b> Nothing inside reacts to them (no compass on board). Six 10 × 3 mm discs give roughly 1.5–2 kg of pull on thick steel for a 0.23 kg pod, enough for vertical steel and even upside down. A disc should drop into its Ø10.3 pocket; if tight, ream by hand with a 10.5 mm drill. Keep loose magnets away from small children.'
 ];
 const WIRE=[
+ 'Cut the battery plug off <b>one wire at a time</b> and tape each bare end until it is soldered.',
  '<b>Battery +</b> → slide switch middle pin. Switch outer pin → XIAO <code>BAT+</code> pad (underside) and the <code>5V</code> pad of both strips.',
  '<b>Battery −</b> → XIAO <code>BAT−</code> pad, both strips <code>GND</code>, sensor <code>GND</code>.',
  'XIAO <code>3V3</code> → sensor <code>VIN</code>. XIAO <code>D4</code> → sensor <code>SDA</code>, <code>D5</code> → <code>SCL</code>.',

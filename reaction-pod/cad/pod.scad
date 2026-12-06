@@ -12,14 +12,16 @@
 //    band       translucent   side glowing band
 //    cap_push / cap_prox  black PETG  strike cap with V (pick one)
 //    deck       black PETG    hit-sensor deck: 3 switch towers / stops, IMU pad
-//    base       black PETG    floor, battery bay, XIAO cradle, USB-C + switch
+//    base       black PETG    floor, battery bay, XIAO cradle, USB-C + switch,
+//                             6 bottom-magnet pockets
 //    bumper     TPU 95A       side impact ring (snaps into base channel)
 //    foot       TPU 95A       bottom ring (dovetail groove)
 //    lock_spacer x3 (PETG)    only for the fixed / proximity cap
 //
 //  Bought parts are the Amazon-available set in README.md: XIAO ESP32-C3,
 //  WS2812B 144/m IP30 strip, 603450 1200 mAh LiPo, VL53L0X (GY-530) ToF
-//  sensor, SS12D00G3 slide switch. LEDs run straight off the LiPo (no boost,
+//  sensor, SS12D00G3 slide switch, 6 x 10 x 3 mm neodymium disc magnets,
+//  3 x M3 x 10 pan-head screws. LEDs run straight off the LiPo (no boost,
 //  no level shifter).
 // =====================================================================
 
@@ -38,9 +40,12 @@ v_font = "";
 v_depth = 1.0;   // deboss depth on the cap face
 
 /* [Hardware] */
-// false: M3 x 10 countersunk screws thread straight into 2.7 mm holes in the bosses.
+// false: M3 x 10 pan- or button-head screws thread straight into 2.7 mm holes in the bosses.
 // true:  M3 heat-set inserts (4.2 mm holes) for many open/close cycles.
 use_inserts = false;
+// Bottom magnets: 10 x 3 mm neodymium discs in pockets opened from the inside,
+// 0.6 mm floor skin underneath, so the pull of the steel seats them against plastic.
+use_magnets = true;
 
 /* [Resolution] */
 $fa = 2;
@@ -89,7 +94,9 @@ R_BEZEL    = 54.0;   // flat top bezel outer edge
 // ---------------------------------------------------------------- features
 BOSS_R     = 48;  BOSS_ANG = [30, 150, 270];  BOSS_D = 8;
 INSERT_D     = use_inserts ? 4.2 : 2.7;     // heat-set insert / self-tap pilot
-INSERT_DEPTH = use_inserts ? 6.5 : 9.0;
+INSERT_DEPTH = 10.0;                         // M3 x 10 under a pan head ends at z 12.9
+SCREW_CB_D   = 6.6;                          // counterbore: pan (<= 6.0), button (5.7) or flat head
+SCREW_CB_TOP = 2.9;                          // pan head (k <= 2.4) stays >= 0.5 above the ground
 KEY_ANG    = 90;  KEY_W = 3.0;  KEY_SLOT_W = 3.6;
 WIRE_ANG   = 128;                            // strip lead exits
 SW_R       = 28;  SW_ANG = [90, 210, 330];   // switch towers (push) / spacer seats (prox)
@@ -104,6 +111,11 @@ SLIDE_BODY = [8.6, 3.6, 3.5]; SLIDE_LEVER = 3.0; SLIDE_SEAT = 1.0;  // SS12D00G3
 PROX_C     = [0, 6];                             // proximity window, inside the V
 DECK_HOLES = [[15, 30], [-12, -31], [-33, 4]];   // wire pass-throughs
 NUB_D      = 7;   NUB_LEN = 1.0;                 // + M3 grub screw for fine adjust
+MAG_D      = 10;  MAG_H = 3;  MAG_SKIN = 0.6;   // 10 x 3 mm disc, 0.6 floor skin below
+MAG_POCKET = MAG_D + 0.3;  MAG_BOSS = MAG_D + 3;
+MAG_TOP    = Z_BASE_BOT + MAG_SKIN + MAG_H + 0.5;  // boss rim 0.5 above the magnet (glue well)
+MAG_POS    = [[42.9, 3], [-42.9, 3], [18.4, 39.4], [-18.4, 39.4],
+              [34.8, -25.8], [-34.8, -25.8]];    // clear of battery, XIAO, switch, columns, bosses
 
 E = 0.01;
 
@@ -278,6 +290,9 @@ module base() {
             at_xy(XIAO_C, Z_FLOOR - E) ccube([9, 22, 4], 0);
             // slide switch seat: holds the body lever-down, 1 mm above the floor
             at_xy(SLIDE_C, Z_FLOOR - E) ccube([SLIDE_BODY[0] + 3.6, SLIDE_BODY[1] + 3.6, SLIDE_SEAT + 2.0], 0);
+            // magnet bosses (the 3 mm discs stand 1.1 proud of the 2.5 mm floor)
+            if (use_magnets) for (p = MAG_POS) at_xy(p, Z_FLOOR - E)
+                cylinder(d = MAG_BOSS, h = MAG_TOP - Z_FLOOR + E, $fn = 48);
             // battery retention ribs
             at_xy(BAT_C, Z_FLOOR - E) {
                 for (s = [-1, 1]) translate([0, s*(BAT_POCKET[1]/2 + 0.5), 0]) ccube([36, 1, 3], 0);
@@ -290,12 +305,14 @@ module base() {
         rotate_extrude($fa = 1) polygon([[54.1, Z_BASE_BOT - 1], [58.9, Z_BASE_BOT - 1],
                                          [58.9, Z_BASE_BOT], [59.1, Z_BASE_BOT + 2.0],
                                          [53.9, Z_BASE_BOT + 2.0], [54.1, Z_BASE_BOT]]);
-        // countersunk M3 holes up into the top_body inserts
+        // M3 clearance holes up into the top_body bosses, counterbored for pan / button heads
         for (a = BOSS_ANG) rotate(a) translate([BOSS_R, 0, 0]) {
             cylinder(d = 3.4, h = 10, $fn = 24);
-            translate([0, 0, Z_BASE_BOT - E]) cylinder(d1 = 6.6, d2 = 3.4, h = 1.6, $fn = 32);
-            translate([0, 0, Z_BASE_BOT - 2]) cylinder(d = 6.6, h = 2, $fn = 32);
+            translate([0, 0, -1]) cylinder(d = SCREW_CB_D, h = SCREW_CB_TOP + 1, $fn = 32);
         }
+        // magnet pockets, open to the inside
+        if (use_magnets) for (p = MAG_POS) at_xy(p, Z_BASE_BOT + MAG_SKIN)
+            cylinder(d = MAG_POCKET, h = 10, $fn = 48);
         // XIAO slot + USB-C plug opening (charge with the pod upside down)
         at_xy(XIAO_C, Z_FLOOR) ccube([4.9, 17.9, 10], 0);
         at_xy(XIAO_C, 0) ccube([8.5, 13, 10], Z_BASE_BOT - 1);
@@ -329,9 +346,9 @@ module lock_spacer(a = 90) rotate(a) translate([SW_R, 0, 0]) difference() {
 // =================================================================== GHOSTS
 // Reserved envelopes of bought parts (for fit checking, not printed).
 GHOSTS_PUSH = ["battery", "foam", "xiao", "slide", "imu", "antenna",
-               "strip_side", "strip_top", "mx"];
+               "strip_side", "strip_top", "magnets", "screws", "mx"];
 GHOSTS_PROX = ["battery", "foam", "xiao", "slide", "imu", "antenna",
-               "strip_side", "strip_top", "prox"];
+               "strip_side", "strip_top", "magnets", "screws", "prox"];
 module ghost(g) {
     if (g == "battery") color("silver") at_xy(BAT_C, Z_FLOOR) ccube(BAT_SIZE, 0);      // 603450 1200 mAh LiPo
     if (g == "foam")    color("#3a3a3a") at_xy(BAT_C, Z_FLOOR + BAT_SIZE[2]) ccube([46, 30, 1.5], 0);
@@ -349,6 +366,12 @@ module ghost(g) {
         ccube([14, 14, 5.0], Z_PLATE_TOP - 5.0);      // housing below plate
         ccube([15.6, 15.6, 6.6], Z_PLATE_TOP);        // housing above plate
         ccube([6, 4, 3.6], Z_PLATE_TOP + 6.6);        // stem, top ~ plate + 10.2
+    }
+    if (g == "magnets") color("#8a8f96") for (p = MAG_POS)                              // 6 x 10 x 3 mm discs
+        at_xy(p, Z_BASE_BOT + MAG_SKIN) cylinder(d = MAG_D, h = MAG_H, $fn = 48);
+    if (g == "screws") color("#b8bec6") for (a = BOSS_ANG) rotate(a) translate([BOSS_R, 0, 0]) {
+        translate([0, 0, SCREW_CB_TOP - 2.4]) cylinder(d = 6.0, h = 2.4, $fn = 32);       // M3 pan head (worst case)
+        translate([0, 0, SCREW_CB_TOP]) cylinder(d = 2.6, h = 10, $fn = 16);             // M3 x 10 shank (minor dia)
     }
     if (g == "prox") color("#2dd1c4") at_xy(PROX_C, Z_CAP_BOT - 3.2) ccube([13.3, 10.5, 3.2], 0); // VL53L0X GY-530
 }
