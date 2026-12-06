@@ -36,6 +36,8 @@ Its own Ø117 × 42 mm dome instead of the pod on a plinth.
 
 ## Light Stick (about $22)
 
+> **Now build-ready, redesigned:** see [`stick/`](../stick/README.md). It's 30 cm tall, with 105 LEDs at 144/m and an 18650 cell. There's no proximity sensor: a slap tips it over or sets it swinging, and a motion sensor counts the hit. The mock-up below is kept for reference.
+
 A 43 cm stick: a Ø60 lit tube in two printed halves and a Ø64 head with a lit crown band.
 
 - **Ground:** slides over a ½ in rebar stake (or a ½ in dowel set in a board indoors) through the hole in its end cap.
