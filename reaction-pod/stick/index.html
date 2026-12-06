@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  a maker's build sheet with a product reveal: exact, calm, a little cinematic
-   IDEA   the stick you slap over: show it fall, swing, ignore a shaking bar, and come apart as a kit
-   PICTURE live 3D of the real CAD; ground or rig, slap, shake the bar, countdown, x-ray, kit
+   IDEA   the stick you slap over: show it fall, stand on grass, swing, ignore a shaking bar, come apart as a kit
+   PICTURE live 3D of the real CAD; ground, grass pad or rig, slap, shake the bar, countdown, x-ray, kit
    COLOUR night grid #05080c (fixed, Tron mood), cyan #2fd9ff, orange #ff8a1f, white text
    TYPE   Saira 300 titles / 400 body / 600 labels, tabular figures
    LAYOUT viewer band first with controls beside it (stacked below on phones), then the build in lists */
@@ -85,7 +85,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <body>
 <header class="band wrap">
   <h1>Light Stick: slap it over</h1>
-  <p class="lede">A 30 cm Tron light stick for kids of about 6–14, with no touch sensor. On the ground a slap knocks it over. On the rig it hangs upside down from a cord, and a slap sets it swinging. A motion sensor in the base counts the hit either way. This is the build-ready CAD for four. Press <b>Slap</b>, try <b>Shake the bar</b> on the rig, or open the <b>Kit</b> to see every part. Drag to orbit.</p>
+  <p class="lede">A 30 cm Tron light stick for kids of about 6–14, with no touch sensor. On the ground a slap knocks it over. On grass it stands on a staked pad that holds it with magnets. On the rig it hangs upside down from a cord, and a slap sets it swinging. A motion sensor in the base counts the hit every time. This is the build-ready CAD, with a buy list for two. Press <b>Slap</b>, try <b>Grass</b> or <b>Shake the bar</b> on the rig, or open the <b>Kit</b> to see every part. Drag to orbit.</p>
 </header>
 
 <section class="stage" aria-label="3D model">
@@ -94,8 +94,9 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <div id="tip"></div>
     <div class="hudtop">
       <div class="seg" role="group" aria-label="Mount">
-        <button type="button" data-mount="ground" aria-pressed="true">On the ground</button>
-        <button type="button" data-mount="rig" aria-pressed="false">On the rig</button>
+        <button type="button" data-mount="ground" aria-pressed="true">Ground</button>
+        <button type="button" data-mount="grass" aria-pressed="false">Grass</button>
+        <button type="button" data-mount="rig" aria-pressed="false">Rig</button>
       </div>
       <button class="btn" id="kit" type="button" aria-pressed="false">Kit</button>
     </div>
@@ -118,9 +119,10 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div class="facts">
     <div><b>30 cm</b><span>tall: a Ø44 lit tube on a 60 mm hex base</span></div>
     <div><b>105</b><span>LEDs: 3 strips of 35 at 144/m, all the way round</span></div>
-    <div><b>385 g</b><span>with an 18650 cell low in the PVC spine</span></div>
-    <div><b>11.6°</b><span>it tips past this: a light tap knocks it over</span></div>
-    <div><b>≈ $37</b><span>a stick, about $180 to buy for four</span></div>
+    <div><b>390 g</b><span>with an 18650 cell low in the PVC spine</span></div>
+    <div><b>11.7°</b><span>it tips past this: a light tap knocks it over</span></div>
+    <div><b>44 km/h</b><span>of wind to blow it off the grass pad (31 on its own)</span></div>
+    <div><b>≈ $140</b><span>to buy for two, about $40 of parts in each</span></div>
   </div>
 </section>
 
@@ -134,7 +136,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Use the gyro, not the accelerometer.</b> Jolts move the stick sideways without turning it. The accelerometer sees every jolt, but the gyro hardly does.</li>
       <li><b>Look for a sudden change.</b> A slap changes the spin rate within about 40 ms. A moving bar builds a swing slowly, over several swings, so a stick that's already swinging can still be hit.</li>
       <li><b>It only lights up when it's still.</b> If the rig keeps shaking, it raises its threshold to a few times the background level.</li>
-      <li><b>The other sticks veto the bar.</b> The sticks talk over ESP-NOW. If another stick on the same bar jumps within ±80 ms, it was the bar. A slap moves only one stick.</li>
+      <li><b>The other sticks veto the bar.</b> The sticks talk over ESP-NOW. If another stick on the same bar jumps within ±80 ms, it was the bar. A slap moves only one stick, so hang both sticks on the same bar.</li>
       <li><b>Check for a real swing.</b> A slap leaves it swinging more than about 8° within 0.3 s, and a jolt doesn't. The time still comes from the first spike.</li>
       <li><b>The usual guards:</b> only the lit stick counts, there's a 1 s lockout, and there are age profiles. Start at about 45°/s for ages 6–8, 70°/s for 9–14 and 100°/s for adults. Then tune it on your rig: log 10 slaps and a minute of kids using the rig, and set the threshold halfway between.</li>
     </ol>
@@ -142,16 +144,29 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>On the ground</h2>
     <ul>
-      <li><b>Hit:</b> it tilts past 30°. It can't recover from there, because it tips at 11.6°.</li>
+      <li><b>Hit:</b> it tilts past 30°. It can't recover from there, because it tips at 11.7°.</li>
       <li><b>Easy to knock over:</b> about 0.07 N·s at two-thirds height, so a hand moving 0.3 m/s. A moderate slap from a 6-year-old is 3–7 times that.</li>
       <li><b>Ready again</b> once someone stands it up and it stays still for 1 s. The drill only picks sticks that are standing.</li>
-      <li><b>Wind:</b> a steady 30 km/h (19 mph) blows it over. If it falls while it isn't lit, it blinks amber and doesn't count.</li>
+      <li><b>Where:</b> any firm, flat surface: floors, decks, patios, packed dirt and firm EVA mats. It needs no stake.</li>
+      <li><b>Wind:</b> a steady 31 km/h (19 mph) blows it over. If it falls while it isn't lit, it blinks amber and doesn't count.</li>
       <li><b>Mode:</b> the stick knows it's on the ground because it stands upright. Upside down means the rig.</li>
+    </ul>
+    <h2 style="margin-top:28px">On grass: use the pad</h2>
+    <ul>
+      <li><b>Why not straight on the grass:</b> soft, lumpy turf lets the small foot sink and lean. A 3° lean takes a quarter off the 11.7° margin, and outdoor gusts already beat 31 km/h.</li>
+      <li><b>The pad:</b> a 156 mm printed hex. Three 6 in landscape staples push through its corner slots and sit flush, so nothing sticks up to trip on.</li>
+      <li><b>It clicks into place:</b> the foot ring drops over a low centring disc. A steel washer sealed inside the pad pulls on 3 magnets in the base.</li>
+      <li><b>Wind:</b> it now takes about 44 km/h (27 mph) to blow it off, or about 48 with N52 magnets. That's still 41 on a 3° slope.</li>
+      <li><b>Still easy to hit:</b> about 0.09 N·s knocks it off, still a light tap. The magnets let go after a few millimetres, so it falls just as it does on the ground.</li>
+      <li><b>Tune it:</b> if your youngest can't knock it off, leave out the magnet that sits alone, opposite the other two. With 2 it takes 37 km/h.</li>
+      <li><b>Level check:</b> when it lights up, it checks it's within 4° of level. If it isn't, it blinks amber so someone presses the pad flat.</li>
+      <li><b>Outdoors:</b> dry grass only, and shade or dusk is best, because bright sun washes out the glow.</li>
     </ul>
     <h2 style="margin-top:28px">Sturdy enough?</h2>
     <ul>
       <li><b>Falling:</b> it lands at about 2.5 m/s, like a drop from 11 cm. It lands on the TPU crown and the hex base, which hold the tube 3–8 mm off the floor.</li>
       <li><b>Stepped on:</b> a 40 kg child on a lying stick puts about 25 MPa in the PVC (it yields at about 45). It puts about 32 MPa in the 2.5 mm tube (PETG yields at about 50), which bends 2.7 mm, still clear of the LEDs. The joint ring halfway up carries load to the spine. An adult may crack a tube, and tubes are cheap to reprint.</li>
+      <li><b>Magnets:</b> they sit under the screwed-on base, glued in, where no one can reach them. Keep the loose ones away from small children: swallowing two or more can be fatal.</li>
       <li><b>Yanked on the rig:</b> the cord bar and its 3 screws are sized for about 300 N. If kids might hang on it, add a breakaway lanyard clip so it pops off first.</li>
       <li><b>Dry use only:</b> IP30 strips and an open USB port.</li>
     </ul>
@@ -160,34 +175,39 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 
 <section class="band wrap cols">
   <div class="card">
-    <h2>Parts to buy for four</h2>
+    <h2>Parts to buy for two</h2>
     <ul>
-      <li><span class="price">$51</span> WS2812B 144/m, black PCB, IP30, 3 × 1 m reels. Each reel gives 4 strips of 35, so that's exactly 12. A 4th reel for spares is $17.</li>
-      <li><span class="price">$35</span> XIAO ESP32-C3, 2 × 3-packs (2 spare)</li>
-      <li><span class="price">$28–40</span> 18650 cells, 2600 mAh, <b>protected, with leads</b>, × 4. They must be Ø19 or less and 72 mm or less including the board.</li>
-      <li><span class="price">$10</span> GY-521 (MPU-6050), 5-pack</li>
+      <li><span class="price">$34</span> WS2812B 144/m, black PCB, IP30, 2 × 1 m reels. Each reel gives 4 strips of 35, so 8 strips: 6 used, 2 spare.</li>
+      <li><span class="price">$17.50</span> XIAO ESP32-C3 3-pack (1 spare)</li>
+      <li><span class="price">$15–20</span> 18650 cells, 2600 mAh, <b>protected, with leads</b>, × 2. They must be Ø19 or less and 72 mm or less including the board.</li>
+      <li><span class="price">$10</span> GY-521 (MPU-6050), 5-pack, so 2 more sticks need none</li>
       <li><span class="price">$7</span> 10 × 15 mm rocker switches (KCD11 type). They snap into a 13.5 × 9 mm hole.</li>
-      <li><span class="price">$7</span> ¾ in Schedule 40 PVC, 5 ft. 4 sticks use about 1 m.</li>
-      <li><span class="price">$6</span> M3 × 35 bolts and nuts. The M3 × 10 screws are the same as the pods'.</li>
-      <li><span class="price">$16</span> 550 paracord and a 10-pack of small carabiners</li>
+      <li><span class="price">$4</span> ¾ in Schedule 40 PVC, a 2 ft length. Two spines take 484 mm.</li>
+      <li><span class="price">$10</span> M3 × 35 socket-head bolts with nuts (2), and M3 × 10 pan-head screws (6)</li>
+      <li><span class="price">$8</span> 10 × 3 mm neodymium disc magnets, N52, 50-pack. 3 a stick, and the pods use the same ones.</li>
+      <li><span class="price">$6</span> 2 in × ½ in fender washers, <b>zinc-plated steel, not stainless</b>, about 2 mm thick. 1 per pad.</li>
+      <li><span class="price">$9</span> 6 in landscape (sod) staples, 11 gauge. 3 per pad.</li>
+      <li><span class="price">$16</span> 550 paracord and a 10-pack of small carabiners, for the rig</li>
       <li>330 Ω resistors (3 a stick), 26 and 22 AWG silicone wire, foam tape, epoxy and CA</li>
-      <li>Filament per stick: about 60 g black PETG, 140 g natural PETG and 20 g natural TPU. Natural TPU is about $22 a spool if you don't have it.</li>
+      <li>Filament for two: about 240 g black PETG (with the pads), 280 g natural PETG and 40 g natural TPU. Natural TPU is about $22 a spool if you don't have it.</li>
     </ul>
-    <p class="tot"><b>≈ $180</b>for four, plus any filament you don't have. That's about $37 of parts in each stick.</p>
+    <p class="tot"><b>≈ $140</b>for two, plus any filament you don't have. That's about $40 of parts in each stick. The packs leave spares.</p>
+    <p class="note"><b>Two more sticks later:</b> about $55–60 (1 reel, a XIAO 3-pack, 2 cells, 2 ft of PVC). Everything else is left over. <b>Going to the pod or bell instead:</b> the spare XIAO, the magnets, the screws, the wire and the resistors all carry over.</p>
   </div>
   <div class="card">
-    <h2>What to print (per stick)</h2>
+    <h2>What to print (per stick, so 2 of each)</h2>
     <ul>
       <li><b>Hex base:</b> black PETG. Print it top down, with 4 walls and 25 %.</li>
-      <li><b>Bottom plate:</b> black PETG. Print it flat at <b>100 %</b>, because it carries the cord bar.</li>
+      <li><b>Bottom plate:</b> black PETG. Print it flat at <b>100 %</b>, because it carries the cord bar. It has 3 magnet pockets.</li>
       <li><b>Tube × 2:</b> natural PETG. Print it upright at <b>100 %</b>, so no infill shows.</li>
       <li><b>Joint ring:</b> black PETG. Print it groove down at 100 %.</li>
       <li><b>Crown:</b> print it cap down at 100 %. Start in <b>black</b> and <b>swap to natural at 1.0 mm</b>, so the V shows natural and the strips light it from below.</li>
       <li><b>Battery spacer:</b> any PETG. Print it upright, with 3 walls and no infill.</li>
       <li><b>Crown band:</b> natural TPU 95A. Print it wide end down at 20 mm/s.</li>
       <li><b>Foot ring:</b> TPU. Print it flat.</li>
+      <li><b>Grass pad:</b> black PETG, 156 × 177 × 5.8. Print it flat side down, with 3 walls and 20 %. Add a <b>pause</b> before the first layer over the washer pocket (it starts 4.4 mm up), drop the washer in, and resume. The printer seals it in.</li>
     </ul>
-    <p class="note">No supports. That's about 215 g and 9 hours of printing per stick, most of it the tubes. Print a 20 mm slice of tube first and hold it over a lit strip to check the glow.</p>
+    <p class="note">No supports. That's about 215 g and 9 hours of printing per stick, most of it the tubes, plus about 60 g and 2–3 hours for each pad. Two sticks need 4 tubes. Print a 20 mm slice of tube first and hold it over a lit strip to check the glow.</p>
   </div>
 </section>
 
@@ -202,7 +222,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Optional battery gauge:</b> 2 × 220 kΩ, with the middle to <code>D1</code>.</li>
       <li><b>Optional USB sense:</b> 2 × 100 kΩ from <code>5V</code>, with the middle to <code>D6</code>, so it sleeps while charging.</li>
       <li><b>Leave free:</b> <code>D0</code>, <code>D8</code> and <code>D9</code>, because they affect start-up.</li>
-      <li><b>Current cap:</b> about 1.2 A. That gives about 2 hours lit flat out, or 5–7 hours of drills.</li>
+      <li><b>Current cap:</b> about 1.2 A. That gives about 2 hours lit flat out, or 3–5 hours of drills with two sticks.</li>
       <li><b>Charging:</b> switch it <b>on</b> to charge through the USB-C in the bottom plate. A flat cell charges overnight.</li>
     </ul>
   </div>
@@ -215,7 +235,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Slide on the light parts.</b> From the bolt end: the crown band, a tube, the joint ring (ribs between the strips), then the other tube.</li>
       <li><b>Load the battery.</b> Slide in the spacer, then the foam-wrapped 18650, leads last. Keep the crown on the bench from here on.</li>
       <li><b>Fit the base.</b> Feed the wires through the base and press it on. Fit the M3 × 35 bolt, with its nut in the trap.</li>
-      <li><b>Fill the plate.</b> The rocker snaps in, the XIAO stands USB-C down, and the GY-521 goes on the shelf.</li>
+      <li><b>Fill the plate.</b> Press the 3 magnets into their pockets (either way up) with a drop of CA. The rocker snaps in, the XIAO stands USB-C down, and the GY-521 goes on the shelf.</li>
       <li><b>Wire and test.</b> Wire it and test all 3 strips and the tilt readings.</li>
       <li><b>Close it up.</b> Fit 3 × M3 × 10, press in the foot ring, and tie the cord loop round the cord bar.</li>
     </ol>
@@ -251,16 +271,22 @@ const PARTS=[
  {id:'imu',name:'GY-521 motion sensor',kind:'ghost',c:'#2a6fd6',size:'MPU-6050',kit:'plate',ghost:1},
  {id:'rocker',name:'Rocker switch',kind:'ghost',c:'#4a5058',size:'10 × 15',kit:'plate',ghost:1},
  {id:'screws',name:'3 × M3 × 10 screws',kind:'metal',kit:'plate',ghost:1},
+ {id:'magnets',name:'3 magnets, 10 × 3 mm',kind:'metal',size:'in the plate',kit:'plate',ghost:1},
+ {id:'pad',name:'Grass pad',kind:'black',mat:'Black PETG',size:'156 × 177 × 5.8',kit:'pad',grass:1},
+ {id:'pad_washer',name:'2 in steel washer, sealed in',kind:'metal',size:'Ø50.8 × 2',kit:'washer',grass:1,ghost:1},
+ {id:'staples',name:'3 landscape staples',kind:'metal',size:'6 in, flush',grass:1,nokit:1},
  {id:'rig_cord',name:'Paracord loops',kind:'cord',mat:'4 mm paracord',rig:1},
  {id:'rig_carabiner',name:'Carabiner',kind:'metal',mat:'Aluminium',rig:1}];
-const KIT=['foot','plate','base','tlo','thi','joint','band','crown','spacer','pvc','battery'];
+const KIT=['foot','plate','base','tlo','thi','joint','band','crown','spacer','pvc','battery'],KIT2=['pad','washer'];   // KIT2: a second row in front
 const ZONES=[['tube','Tube'],['crown','Crown and V']];
 const NOTE={ground:'Stands on its foot ring and falls when it is slapped. It counts the hit at 30° of tilt. It lies on a hex flat and the TPU crown, so the tube stays off the floor.',
+  grass:'On grass it stands on a staked pad. Three landscape staples hold the pad flat, the foot ring drops over its centring disc, and a steel washer sealed inside pulls on 3 magnets in the base. Wind then needs about 44 km/h to knock it over, not 31. A slap still knocks it straight off.',
   rig:'Hangs upside down from a paracord loop and a carabiner, base up, crown down. A slap makes it swing. A shaking bar barely moves it.',
-  kit:'Every part laid out: printed parts first, then the PVC spine with its strips, the spacer and the 18650. The XIAO, the motion sensor and the rocker ride on the bottom plate.'};
+  kit:'Every part laid out: printed parts first, then the PVC spine with its strips, the spacer and the 18650. The XIAO, the motion sensor, the rocker and the 3 magnets ride on the bottom plate. In front: the grass pad and the washer that is sealed inside it.'};
 const ZCOL={blue:'#2fd9ff',orange:'#ff8a1f',green:'#46f28c',red:'#ff3355',white:'#e8f4ff',off:'off'};
 const KC={black:'#2a2f36',glow:'#5fe3ff',cap:'#3a4049',natural:'#d6dbd4',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#fff3c4',metal:'#9aa6b2'};
-const D2R=Math.PI/180, PIV=28.5, TH_F=91.12*D2R, LIFT=2.32, RIG_DROP=135, TUBE_TOP=275.5, TUBE_BOT=44.5;
+// lying down: ground, and on grass (base on the pad, crown on the grass): tools/check_stick.py geometry
+const D2R=Math.PI/180, PIV=28.5, TH_F=91.12*D2R, LIFT=2.32, TH_G=92.23*D2R, LIFT_G=3.14, PAD_T=5, RIG_DROP=135, TUBE_TOP=275.5, TUBE_BOT=44.5;
 
 const state={mount:'ground',kit:false,xray:false,iso:null,flash:0,dim:false,drain:-1,drainEnd:0,tip:0,swing:0,shakeY:0,kitK:0,col:{tube:'blue',crown:'blue'}};
 
@@ -272,7 +298,7 @@ function renderSide(){
   $('#kit').setAttribute('aria-pressed',state.kit);
   $('#shake').hidden=state.mount!=='rig'||state.kit;
   $('#slap').hidden=$('#count').hidden=state.kit;
-  $('#plist').innerHTML=PARTS.filter(p=>!p.nolist&&(!p.ghost||state.xray||state.kit)&&(!p.rig||(state.mount==='rig'&&!state.kit))).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${p.c||KC[p.kind]}"></i><span>${esc(p.name)}</span><small>${esc(p.size||p.mat||'')}</small></button>`).join('');
+  $('#plist').innerHTML=PARTS.filter(p=>!p.nolist&&visible(p)).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${p.c||KC[p.kind]}"></i><span>${esc(p.name)}</span><small>${esc(p.size||p.mat||'')}</small></button>`).join('');
 }
 renderSide();
 
@@ -300,6 +326,9 @@ scene.add(new THREE.HemisphereLight('#cfe6f5','#05080c',0.2));
 const key=new THREE.DirectionalLight('#ffffff',1.1);key.position.set(120,220,160);scene.add(key);
 const rim=new THREE.DirectionalLight('#9fdcff',0.6);rim.position.set(-200,90,-180);scene.add(rim);
 const grid=new THREE.GridHelper(6000,150,'#1d9fd0','#0c3346');grid.material.transparent=true;grid.material.opacity=0.55;scene.add(grid);
+const gridG=new THREE.GridHelper(6000,150,'#46f28c','#1f7a45');gridG.material.transparent=true;gridG.material.opacity=0.55;gridG.position.y=0.4;scene.add(gridG);
+const lawn=new THREE.Mesh(new THREE.CircleGeometry(3000,72),new THREE.MeshStandardMaterial({color:'#123d22',roughness:1,envMapIntensity:0.2}));   // hides the staple legs unless x-ray
+lawn.rotation.x=-Math.PI/2;lawn.position.y=-0.5;scene.add(lawn);gridG.visible=lawn.visible=false;
 const gc=document.createElement('canvas');gc.width=gc.height=128;{const g=gc.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(0,0,128,128)}
 const glow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.2}));
 glow.rotation.x=-Math.PI/2;glow.position.y=0.3;scene.add(glow);
@@ -310,8 +339,8 @@ const bloom=new api.UnrealBloomPass(new THREE.Vector2(256,256),0.5,0.2,0.62);com
 // CAD is Z-up: everything below lives in root.  move: the rig bar and everything hung on it (for the shake).
 // swing: turns about the bar axis.  hang: cord, carabiner and the upside-down stick.  S: the stick.
 const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
-const G={};for(const k of ['move','rig','swing','hang','S'])G[k]=new THREE.Group();
-root.add(G.move);G.move.add(G.rig);G.move.add(G.swing);G.swing.add(G.hang);root.add(G.S);
+const G={};for(const k of ['move','rig','swing','hang','S','pad'])G[k]=new THREE.Group();
+root.add(G.move);G.move.add(G.rig);G.move.add(G.swing);G.swing.add(G.hang);root.add(G.S);root.add(G.pad);   // pad: grass pad, staples
 
 const steel=new THREE.MeshStandardMaterial({color:'#3a4552',metalness:0.85,roughness:0.38,envMapIntensity:0.6});
 {const b=new THREE.Mesh(new THREE.CylinderGeometry(20.32,20.32,1640,64),steel);b.rotation.z=Math.PI/2;b.userData.part={name:'Rig bar, 1.6 in steel'};G.rig.add(b);
@@ -347,13 +376,14 @@ let bufs;
 try{bufs=await fetchAll(PARTS.map(p=>p.id))}catch(e){$('#load').textContent='Could not load the part meshes: '+e.message;throw e}
 const objs={};
 for(const p of PARTS){const g=geom(bufs[p.id]);g.computeBoundingBox();const o=new THREE.Mesh(g,mats[p.kind](p));o.userData.part=p;
-  (p.rig?G.hang:G.S).add(o);objs[p.id]=o;
+  (p.rig?G.hang:p.grass?G.pad:G.S).add(o);objs[p.id]=o;
   if(p.kind==='black'||p.kind==='cap'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55}));e.userData.edge=1;o.add(e)}}
 // kit layout: each group stands on the floor in a row, in build order
-const KOFF={};{
+const KOFF={};let KIT_HALF=400;{
   const box={};for(const p of PARTS){if(!p.kit)continue;(box[p.kit]??=new THREE.Box3()).union(objs[p.id].geometry.boundingBox)}
-  const gap=24,w=KIT.map(k=>box[k].max.x-box[k].min.x),tot=w.reduce((a,b)=>a+b,0)+gap*(KIT.length-1);let x=-tot/2;
-  KIT.forEach((k,i)=>{const b=box[k],c=b.getCenter(new THREE.Vector3());KOFF[k]=new THREE.Vector3(x+w[i]/2-c.x,-c.y,-b.min.z);x+=w[i]+gap});
+  const lay=(keys,y)=>{const gap=24,w=keys.map(k=>box[k].max.x-box[k].min.x),tot=w.reduce((a,b)=>a+b,0)+gap*(keys.length-1);let x=-tot/2;
+    keys.forEach((k,i)=>{const b=box[k],c=b.getCenter(new THREE.Vector3());KOFF[k]=new THREE.Vector3(x+w[i]/2-c.x,y-c.y,-b.min.z);x+=w[i]+gap});return tot/2};
+  KIT_HALF=lay(KIT,0);lay(KIT2,-210);   // CAD -y is towards the camera: the flat pad sits in front
 }
 // countdown: dark twins of the lit tubes, clipped from the other side
 const drainPlane=new THREE.Plane(),darkPlane=new THREE.Plane();
@@ -375,16 +405,20 @@ function applyColors(){
     else if(p.kind==='v'){if(c){m.emissive.copy(c);m.emissiveIntensity=0.45*boost}else{m.emissive.set('#000');m.emissiveIntensity=0}}
     else if(p.kind==='strip'){m.emissive.copy(c||new THREE.Color('#fff3c4'));m.emissiveIntensity=c?0.9:0.1}}
   const lead=zoneColor('tube')||zoneColor('crown');
-  glow.visible=state.mount==='ground'&&!state.kit;glow.material.color.copy(lead||new THREE.Color('#0a1520'));glow.material.opacity=lead?0.2:0.05;glow.scale.set(230,230,1);
+  glow.visible=state.mount!=='rig'&&!state.kit;glow.position.y=state.mount==='grass'?PAD_T+0.3:0.3;
+  glow.material.color.copy(lead||new THREE.Color('#0a1520'));glow.material.opacity=lead?0.2:0.05;glow.scale.set(230,230,1);
   pl.color.copy(lead||new THREE.Color('#000'));pl.intensity=lead&&!state.kit?900*boost:0;
 }
 function visible(p){
   if(p.rig)return state.mount==='rig'&&!state.kit;
+  if(p.grass){if(state.kit)return !p.nokit;if(state.mount!=='grass')return false}
   if(p.ghost&&!state.xray&&!state.kit)return false;
   return true;
 }
 function applyVis(){
   G.rig.visible=state.mount==='rig'&&!state.kit;
+  const onGrass=state.mount==='grass'&&!state.kit;grid.visible=!onGrass;gridG.visible=lawn.visible=onGrass;
+  const lt=state.xray;if(lawn.material.transparent!==lt){lawn.material.transparent=lt;lawn.material.depthWrite=!lt;lawn.material.needsUpdate=true}lawn.material.opacity=lt?0.45:1;
   for(const p of PARTS){const o=objs[p.id];o.visible=visible(p);
     const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='crown_skin');
     const shell=!p.ghost&&p.kind!=='strip'&&!p.rig;const xr=state.xray&&shell&&!state.kit;
@@ -396,6 +430,7 @@ function applyVis(){
       const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;n.material.depthWrite=edge?false:!(iso||xr||(op<1&&p.id==='pvc'));});}
   for(const t of TUBES)t.d.visible=state.drain>=0&&!state.drainEnd&&!state.kit;
 }
+const thFall=()=>state.mount==='grass'?TH_G:TH_F;
 const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 function pose(){
   const S=G.S;
@@ -404,18 +439,20 @@ function pose(){
     S.position.set(0,0,-RIG_DROP);S.rotation.set(Math.PI,0,0);
   }else{
     if(S.parent!==root)root.add(S);
-    const th=state.tip,L=LIFT*sstep(60*D2R,TH_F,th);
-    S.position.set(PIV-PIV*Math.cos(th),0,PIV*Math.sin(th)+L);S.rotation.set(0,th,0);
+    const g=state.mount==='grass'&&!state.kit,th=state.tip,L=(g?LIFT_G:LIFT)*sstep(60*D2R,thFall(),th);
+    S.position.set(PIV-PIV*Math.cos(th),0,PIV*Math.sin(th)+L+(g?PAD_T:0));S.rotation.set(0,th,0);
   }
+  G.pad.position.z=state.mount==='grass'&&!state.kit?PAD_T:0;
   G.swing.rotation.x=state.swing;G.move.position.y=state.shakeY;
   const k=state.kitK;for(const p of PARTS){if(!p.kit)continue;objs[p.id].position.copy(KOFF[p.kit]).multiplyScalar(k)}
   for(const t of TUBES)t.d.position.copy(t.o.position);
   grid.position.y=state.mount==='rig'&&!state.kit?RIG_FLOOR:0;
 }
 function camPreset(){
-  if(state.kit){const half=400,d=Math.max(900,half/Math.tan(cam.fov*D2R/2)/Math.min(cam.aspect,1.7));
-    return [[-0.08*d,0.3*d+100,0.95*d],[0,95,0],[d*0.8,d*3]]}
+  if(state.kit){const half=KIT_HALF,d=Math.max(900,half/Math.tan(cam.fov*D2R/2)/Math.min(cam.aspect,1.7));
+    return [[-0.08*d,0.3*d+100,0.95*d+80],[0,90,80],[d*0.8,d*3]]}
   if(state.mount==='rig')return [[-430,-40,900],[0,-215,0],[900,3600]];
+  if(state.mount==='grass')return [[-380,320,780],[55,125,0],[750,3200]];
   return [[-330,300,700],[60,140,0],[700,3000]];
 }
 function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
@@ -432,12 +469,12 @@ function hit(){hitT=performance.now()}
 function step(t){
   if(!anim)return;const d=(t-anim.t0)/1000;
   if(anim.type==='tip'){            // falls about the foot edge, lies there, then someone stands it up
-    const Tf=0.55;
-    if(d<Tf){state.tip=TH_F*Math.pow(d/Tf,2);const deg=state.tip/D2R;
+    const Tf=0.55,TF=thFall();
+    if(d<Tf){state.tip=TF*Math.pow(d/Tf,2);const deg=state.tip/D2R;
       if(deg>=30&&!anim.hit){anim.hit=1;hit();say('HIT: tilted past 30°','hit')}else if(!anim.hit)say(`Tilt ${deg.toFixed(0)}°`)}
-    else if(d<Tf+0.14){state.tip=TH_F-3*D2R*Math.sin(Math.PI*(d-Tf)/0.14)}
-    else if(d<Tf+2.2){state.tip=TH_F;if(state.flash===0&&!state.dim){state.dim=true;applyColors();say('Down: it waits to be stood up')}}
-    else if(d<Tf+3.1){state.tip=TH_F*(1-ease((d-Tf-2.2)/0.9));say('Stood up: ready when still for 1 s')}
+    else if(d<Tf+0.14){state.tip=TF-3*D2R*Math.sin(Math.PI*(d-Tf)/0.14)}
+    else if(d<Tf+2.2){state.tip=TF;if(state.flash===0&&!state.dim){state.dim=true;applyColors();say('Down: it waits to be stood up')}}
+    else if(d<Tf+3.1){state.tip=TF*(1-ease((d-Tf-2.2)/0.9));say('Stood up: ready when still for 1 s')}
     else{state.tip=0;state.dim=false;anim=null;applyColors();say('Ready')}
   }else if(anim.type==='swing'){    // slap: a sudden jump in spin, then a damped 0.93 Hz swing
     const w=2*Math.PI*0.93,A=32*D2R,tau=2.4,e=Math.exp(-d/tau);

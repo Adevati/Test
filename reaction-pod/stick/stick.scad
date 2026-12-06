@@ -19,10 +19,13 @@
 //    spacer    any PETG       keeps the battery down when the stick hangs
 //    band      natural TPU    crown bumper, glows
 //    foot      TPU            foot ring (dovetail groove)
+//    pad       black PETG     grass pad: staked flat, a steel washer sealed inside
+//                             holds the 3 magnets in the plate
 //
 //  Bought parts: 3/4 in Sch 40 PVC (242 mm), 18650 protected cell with
 //  leads, XIAO ESP32-C3, GY-521 (MPU-6050), 10 x 15 mm rocker, WS2812B
-//  144/m IP30 strip (3 x 35 LEDs), M3 x 35 bolt + nut, 3 x M3 x 10 screws.
+//  144/m IP30 strip (3 x 35 LEDs), M3 x 35 bolt + nut, 3 x M3 x 10 screws,
+//  3 x 10 x 3 mm disc magnets. Grass pad: 2 in fender washer, 3 landscape staples.
 // =====================================================================
 
 use <../cad/pod.scad>   // v_glyph()
@@ -74,6 +77,18 @@ USB_C   = [0, -18.6];                // centre of the USB-C receptacle
 SW_Y    = 17.5;                      // rocker
 POCKET_R = 10;                       // cord pocket in the plate
 V_SCALE = 0.55;
+MAG_A   = [35, 180, 325];            // 3 magnets in the plate, clear of the XIAO, rocker and screws
+MAG_R   = 18;
+MAG     = [10, 3];                   // 10 x 3 mm disc (the pods use the same discs)
+MAG_Z   = [PL_Z[0] + 0.4, PL_Z[0] + 0.4 + MAG[1]];   // face 2.4 mm off the floor
+// Grass pad (below the stick's floor: its top face is z 0)
+PAD_RI  = 78;  PAD_RC = 10;          // hex, 156 across flats, 180 across corners
+PAD_T   = 5;
+PAD_SKIN = 0.6;                      // plastic over the washer
+PAD_BOSS = [23.5, 0.8];              // centring disc: the foot ring drops over it (clears the screw heads)
+WASH    = [50.8, 13.5, 2.0];         // 2 in x 1/2 in fender washer, ZINC STEEL (not stainless): OD, ID, thickness
+STAPLE_A = [90, 210, 330];           // staples near three corners
+STAPLE_R = 70;  STAPLE_W = 25.4;     // 6 in landscape staple: 1 in across, 11 ga (3 mm) wire
 
 module hex2d(ri = HEX, rc = HEX_RC) rotate(30)
     offset(r = rc) offset(delta = -rc) circle(r = ri / cos(30), $fn = 6);
@@ -120,7 +135,10 @@ module plate() difference() {
         translate([-10.5, -4, PL_Z[0]]) cube([21, 8, 7]);                    // cord bar
         translate([0, XIAO_Y, 0]) ccube([20.3, 7.6, 8], PL_Z[1] - E);        // XIAO cradle
         translate([0, SW_Y, 0]) ccube([18.6, 13.6, 7.5 - PL_Z[0]], PL_Z[0]); // rocker frame
+        for (a = MAG_A) at_xy(polar(MAG_R, a), PL_Z[1] - E) cylinder(d = MAG[0] + 3, h = MAG_Z[1] - PL_Z[1] + 0.6);  // magnet collars
     }
+    // magnets: pressed in from above before the electronics, 0.4 mm skin underneath
+    for (a = MAG_A) at_xy(polar(MAG_R, a), MAG_Z[0]) cylinder(d = MAG[0] + 0.3, h = 10);
     // cord pocket, open underneath, the bar spans it
     difference() {
         translate([0, 0, PL_Z[0] - 1]) cylinder(r = POCKET_R, h = 16 - PL_Z[0] + 1);
@@ -212,6 +230,38 @@ module rocker() translate([0, SW_Y, 0]) {
     for (x = [-3.5, 3.5]) translate([x, 0, 0]) ccube([0.8, 4.8, 5], 18);
 }
 
+module magnets() for (a = MAG_A) at_xy(polar(MAG_R, a), MAG_Z[0]) cylinder(d = MAG[0], h = MAG[1]);
+
+// ===================================================================== GRASS PAD
+// The stick stands on it; the pad is what touches the grass. Three landscape
+// staples hold it flat. The washer sealed inside holds the plate's magnets.
+// Printed flat side down, with a pause to drop the washer in (see README).
+WASH_Z = [-PAD_SKIN - WASH[2] - 0.2, -PAD_SKIN];          // washer pocket
+module staple_c() for (a = STAPLE_A) rotate(a) translate([STAPLE_R, 0, 0]) children();
+module pad() difference() {
+    union() {
+        hull() {
+            translate([0, 0, -PAD_T]) linear_extrude(PAD_T - 1) hex2d(PAD_RI, PAD_RC);
+            translate([0, 0, -1 - E]) linear_extrude(1 + E) offset(delta = -1) hex2d(PAD_RI, PAD_RC);
+        }
+        translate([0, 0, -E]) cylinder(r1 = PAD_BOSS[0] + PAD_BOSS[1], r2 = PAD_BOSS[0], h = PAD_BOSS[1] + E);
+    }
+    translate([0, 0, WASH_Z[0]]) cylinder(d = WASH[0] + 0.8, h = WASH_Z[1] - WASH_Z[0]);   // sealed washer pocket
+    ring(31, 32.2, -0.6, 1);                                                                 // target ring
+    staple_c() {
+        ccube([3.6, STAPLE_W + 3.6, 3.2 + 1], -3.2);                                         // crown sits flush
+        for (y = [-1, 1]) translate([0, y * STAPLE_W / 2, -PAD_T - 1]) cylinder(d = 4, h = PAD_T + 2);
+    }
+}
+module pad_washer() translate([0, 0, WASH_Z[1] - WASH[2]]) difference() {
+    cylinder(d = WASH[0], h = WASH[2]);
+    translate([0, 0, -1]) cylinder(d = WASH[1], h = WASH[2] + 2);
+}
+module staples() staple_c() {
+    translate([-1.5, -STAPLE_W / 2 - 1.5, -3.1]) cube([3, STAPLE_W + 3, 3]);                // crown
+    for (y = [-1, 1]) translate([0, y * STAPLE_W / 2, -150]) cylinder(d = 3, h = 147);    // legs
+}
+
 // ===================================================================== RIG KIT
 // Bar coordinates: 1.6 in bar along X at y 0, z 0. The stick hangs upside
 // down: z_rig = -z_stick - RIG_DROP, so its foot is 135 mm under the bar axis.
@@ -247,13 +297,15 @@ module printable(p) {
     if (p == "spacer") { if (print_orient) drop(SPACER_Z[0]) spacer(); else spacer(); }
     if (p == "band")   { if (print_orient) flip(CROWN_TOP) band(); else band(); }
     if (p == "foot")   foot();
+    if (p == "pad")    { if (print_orient) drop(-PAD_T) pad(); else pad(); }
 }
 
 // ===================================================================== select
 if (part == "assembly") {
     base_part(); plate(); tubes(); joint(); crown(); spacer(); band(); foot();
-    %pvc(); %strip_set(); %battery(); %bolt(); %screws(); %xiao(); %imu(); %rocker();
+    %pvc(); %strip_set(); %battery(); %bolt(); %screws(); %xiao(); %imu(); %rocker(); %magnets();
 }
+if (part == "assembly_grass") { pad(); %pad_washer(); %staples(); }
 printable(part);
 if (part == "tube_lo")       tube(TUBE_Z[0]);
 if (part == "tube_hi")       tube(TUBE_Z[1]);
@@ -268,6 +320,9 @@ if (part == "screws")        screws();
 if (part == "xiao")          xiao();
 if (part == "imu")           imu();
 if (part == "rocker")        rocker();
+if (part == "magnets")       magnets();
+if (part == "pad_washer")    pad_washer();
+if (part == "staples")       staples();
 if (part == "rig_bar")       rig_bar();
 if (part == "rig_carabiner") rig_carabiner();
 if (part == "rig_cord")      rig_cord();
