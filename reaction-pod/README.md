@@ -149,7 +149,7 @@ Keep loose magnets away from small children: swallowing two or more can be fatal
 The timing gate (your other build) and the pods share very few *parts*, but they share most of the *tools and supplies*, and they work well together.
 
 **Buy once, use for both:**
-- **Tools:** the Pinecil iron, its USB-C charger, the stand, solder, strippers and multimeter.
+- **Tools:** a USB-C soldering iron (an FNIRSI HS-02A with C245 tips is a good choice), its USB-C charger, the stand, solder, strippers and multimeter.
 - **Supplies:** heat-shrink, double-sided foam tape, 22 AWG hook-up wire, zip ties and Velcro straps.
 - **M3 screw kit:** the gate uses 8–16 mm lengths, and the pods take 12 of its 10 mm screws. That's why the base is now counterbored for pan heads.
 - **USB-C cable:** both the XIAO and the gate's ESP32 board flash over USB-C.
