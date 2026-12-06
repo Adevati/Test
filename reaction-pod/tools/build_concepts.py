@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the touch-target mock-ups for concepts/index.html.
+"""Export the touch-target mock-ups (full and lean) for concepts/index.html.
 
   concepts/mesh/<part>.json      every part in concepts/concepts.scad
   concepts/mesh/pod_<part>.json  the pod parts the Touch Bell reuses (copied from mesh/)
@@ -22,7 +22,12 @@ PARTS = ["bell_plinth", "bell_ring", "bell_liner", "bell_strap", "bell_strip", "
          "gate_pvc", "gate_sleeves", "gate_collars", "gate_tpu", "gate_head", "gate_band",
          "gate_halo", "gate_cap", "gate_vinlay", "gate_strips", "gate_hstrips", "gate_battery",
          "gate_xiao", "gate_prox", "gate_usb", "gate_switch", "gate_foot", "gate_clamp",
-         "gate_cliner", "gate_strap", "gate_cmagnets"]
+         "gate_cliner", "gate_strap", "gate_cmagnets",
+         "lb_base", "lb_bumper", "lb_band", "lb_top", "lb_halo", "lb_cap", "lb_vinlay", "lb_sstrip",
+         "lb_tstrip", "lb_liner", "lb_strap", "lb_magnets", "lb_battery", "lb_xiao", "lb_prox", "lb_switch",
+         "ls_pvc", "ls_tube", "ls_joint", "ls_endcap", "ls_collar", "ls_crown", "ls_head", "ls_cap",
+         "ls_vinlay", "ls_strips", "ls_battery", "ls_xiao", "ls_prox", "ls_switch", "ls_rebar",
+         "ls_carabiner", "ls_cord"]
 POD = ["top_body", "halo", "band", "cap_prox", "v_inlay", "deck", "base", "bumper", "lock_spacer",
        "g_strip_side", "g_strip_top", "g_battery", "g_xiao", "g_prox"]
 

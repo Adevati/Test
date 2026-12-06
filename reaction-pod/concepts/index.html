@@ -64,6 +64,7 @@ p{margin:0 0 12px;max-width:70ch}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
 .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:clamp(16px,2vw,24px);display:flex;flex-direction:column}
 .card .tag{color:var(--mute);margin:0 0 14px}
+.card ul.note{margin:2px 0 0}.card ul.note li{margin:0 0 3px;display:flex;justify-content:space-between;gap:12px}
 .card .cost{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
 .card .cost b{font-size:26px;font-weight:300;white-space:nowrap;margin-right:8px}
 dl{margin:0 0 4px;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px}
@@ -86,7 +87,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <body>
 <header class="band wrap">
   <h1>Two touch targets for the rig and the ground</h1>
-  <p class="lede">Mock-ups, not final CAD. Both use the pod's electronics and proximity sensor, and both mount on a 1.6 in steel rig bar or stand on the ground. The <b>Touch Bell</b> replaces the bell at a touch point. The <b>Light Gate</b> is a glowing pole like a slalom gate. Pick a design and a mount, then press <b>Touch</b>. Drag to orbit.</p>
+  <p class="lede">Mock-ups, not final CAD. Each design comes in two versions. <b>Full</b> has all the light: the <b>Touch Bell</b> (the pod on a rig plinth) and the <b>Light Gate</b> (a 0.9 m pole). <b>Lean</b> is cut to about $20–22 a unit: the <b>Lean Bell</b>, a smaller dome of its own, and the <b>Light Stick</b>, a 43 cm pole. All four use the pod's electronics and sensor, mount on a 1.6 in steel rig bar and also work on the ground. Pick a version, a design and a mount, then press <b>Touch</b>. Drag to orbit.</p>
 </header>
 
 <section class="stage" aria-label="3D mock-ups">
@@ -94,9 +95,13 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <div id="load">Loading parts <span id="loadtxt">0 MB</span><b><i id="bar"></i></b></div>
     <div id="tip"></div>
     <div class="hudtop">
+      <div class="seg" role="group" aria-label="Version">
+        <button type="button" data-ver="full" aria-pressed="false">Full</button>
+        <button type="button" data-ver="lean" aria-pressed="true">Lean</button>
+      </div>
       <div class="seg" role="group" aria-label="Design">
-        <button type="button" data-design="bell" aria-pressed="true">Touch Bell</button>
-        <button type="button" data-design="gate" aria-pressed="false">Light Gate</button>
+        <button type="button" data-kind="bell" aria-pressed="true">Lean Bell</button>
+        <button type="button" data-kind="pole" aria-pressed="false">Light Stick</button>
       </div>
       <div class="seg" role="group" aria-label="Mount">
         <button type="button" data-mount="rig" aria-pressed="true">On the rig</button>
@@ -128,7 +133,81 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 </section>
 
 <section class="band wrap">
-  <h2>Side by side</h2>
+  <h2>Lean versions, about $20–22</h2>
+  <div class="pair">
+    <article class="card">
+      <h3>Lean Bell</h3>
+      <p class="tag">Its own small dome instead of the pod on a plinth. It does the same job: it replaces the bell at a touch point.</p>
+      <dl>
+        <dt>On the rig</dt><dd>It has the same 118° groove and TPU liner as the full bell, so it sits on top of the bar, on its side or underneath. 4 magnets and a 20 mm strap hold it.</dd>
+        <dt>On the ground</dt><dd>Sits flat on its base.</dd>
+        <dt>Light</dt><dd>28 LEDs in 2 zones: 12 under the top ring and 16 in the side band. The strip is 60 LEDs/m. There's no underglow.</dd>
+        <dt>Inside</dt><dd>XIAO, 1200 mAh LiPo, and the VL53L0X under the V. The XIAO stands on end, so its USB-C port and the switch are reached through the underside.</dd>
+        <dt>Gives up</dt><dd>4 times fewer LEDs than the full bell (28 instead of 124), so the glow is dimmer and you can see separate dots up close. No underglow. To charge it or switch it on, you take it off the bar or flip it over.</dd>
+      </dl>
+      <ul class="note">
+        <li>Electronics: XIAO, LiPo, sensor, switch <span class="price">$14.66</span></li>
+        <li>28 LEDs, 60/m strip <span class="price">$2.61</span></li>
+        <li>4 magnets <span class="price">$0.80</span></li>
+        <li>Strap <span class="price">$0.80</span></li>
+        <li>About 125 g of PETG and TPU <span class="price">$2.50</span></li>
+      </ul>
+      <p class="cost"><b>≈ $21.50</b>a unit, about $135 to buy for four</p>
+    </article>
+    <article class="card">
+      <h3>Light Stick</h3>
+      <p class="tag">A short Light Gate: a 43 cm glowing stick with a lit crown and a V to touch.</p>
+      <dl>
+        <dt>On the ground</dt><dd>Outdoors, it slides over a ½ in rebar stake like a slalom gate. Indoors, stand it on a ½ in dowel set in a board or the hole of a weight plate.</dd>
+        <dt>On the rig</dt><dd>It hangs head-down from a cord loop and a carabiner, with the head about 0.5 m below the bar. Tap the head as you swing past. When it's hit, it swings away.</dd>
+        <dt>Light</dt><dd>42 LEDs: 2 strips back to back on the PVC, each running up into the crown. The Ø60 translucent tube is printed in 2 halves. The countdown works here too.</dd>
+        <dt>Inside</dt><dd>XIAO, 1200 mAh LiPo and the sensor in the head. The spine is ¾ in PVC; the timing gate's spare covers it.</dd>
+        <dt>Gives up</dt><dd>Half the gate's height and a ninth of its LEDs. It's lit from 2 sides only, so the tube shows 2 brighter stripes. There's no weighted foot and no flex collar.</dd>
+      </dl>
+      <ul class="note">
+        <li>Electronics: XIAO, LiPo, sensor, switch <span class="price">$14.66</span></li>
+        <li>42 LEDs, 60/m strip <span class="price">$3.92</span></li>
+        <li>About 135 g of PETG <span class="price">$2.70</span></li>
+        <li>Cord and carabiner <span class="price">$0.60</span></li>
+        <li>PVC: from the timing gate's spare <span class="price">$0</span></li>
+      </ul>
+      <p class="cost"><b>≈ $22</b>a unit, about $125 to buy for four</p>
+    </article>
+  </div>
+  <div class="take"><p><b>Where the savings come from:</b> the electronics cost $14.66 a unit and can't shrink, so the lean versions save on the LEDs (fewer of them, on 60/m strip) and on plastic. You said not to skimp on LEDs. A Lean Bell with 144/m strip (67 LEDs) costs about $27. That's still about $20 less than the full bell.</p></div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Lean shopping list</h2>
+    <p class="note">For 4 Lean Bells and 2 Light Sticks. The XIAOs, sensors and switches are the ones already on the pod list.</p>
+    <ul>
+      <li>XIAO ESP32-C3, 2 × 3-pack <span class="price">$35</span></li>
+      <li>LiPo 603450, 1200 mAh: 2 JLJLUP 4-packs <span class="price">$46</span></li>
+      <li>VL53L0X, 6-pack <span class="price">$17</span></li>
+      <li>SS12D00G3 slide switches <span class="price">$5</span></li>
+      <li>BTF-LIGHTING WS2812B, 60 LEDs/m, one 5 m reel (instead of 144/m) <span class="price">$28</span></li>
+      <li>10 × 3 mm magnets: 16 for 4 bells <span class="price">$10</span></li>
+      <li>20 mm hook-and-loop cinch straps <span class="price">$8</span></li>
+      <li>4 mm paracord and 2 small climbing-style carabiners <span class="price">$6</span></li>
+      <li>About 0.8 kg of black and translucent PETG, plus a little TPU <span class="price">$15</span></li>
+      <li>¾ in PVC: the timing gate's spare <span class="price">$0</span></li>
+    </ul>
+    <p class="tot">About <b>$170</b> for all six. 4 Lean Bells alone cost about $135, and 4 Light Sticks alone about $125. Prices are estimates; check them before ordering.</p>
+  </div>
+  <div>
+    <h2>Lean: before you build</h2>
+    <ul>
+      <li><b>Switch:</b> with 28 to 42 LEDs, the SS12D00G3 (0.5 A) is fine if the firmware caps brightness at about 0.4 A. The full versions need a 2 A switch.</li>
+      <li><b>Diffusion:</b> 60/m strip makes dots. Print the band, ring and tube at 1–1.2 mm in natural PETG, and keep the strip at least 10 mm from the wall. Both mock-ups keep that gap.</li>
+      <li><b>Hanging stick:</b> it swings when hit, so hang it where it can't swing into a hold or a person's face. Keep the cord short.</li>
+      <li><b>Printing:</b> every part fits the 220 mm bed. The tube halves are 162 mm tall.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>Full versions, side by side</h2>
   <div class="pair">
     <article class="card">
       <h3>Touch Bell</h3>
@@ -273,13 +352,56 @@ const DESIGNS={
   {id:'gate_prox',name:'VL53L0X sensor',kind:'ghost',c:'#2dd1c4',grp:'pole',ghost:1},
   {id:'gate_usb',name:'USB-C port',kind:'ghost',c:'#d0d4da',grp:'pole',ghost:1},
   {id:'gate_switch',name:'Power switch, 2 A',kind:'ghost',c:'#9aa3ad',grp:'pole',ghost:1},
-  {id:'gate_cmagnets',name:'4 magnets, 10 × 3',kind:'ghost',c:'#aab0b8',grp:'clamp',mount:'rig',ghost:1}]}
+  {id:'gate_cmagnets',name:'4 magnets, 10 × 3',kind:'ghost',c:'#aab0b8',grp:'clamp',mount:'rig',ghost:1}]},
+ lbell:{zones:[['top','Top ring'],['side','Side band']],
+  facts:[['Ø117 × 42','mm, its own dome: no pod needed'],['28','LEDs in 2 zones, on 60/m strip'],['4','magnets in a 118° bar groove, plus a strap'],['Any angle','on the bar: top, side or underneath'],['≈ $21.50','a unit, about $135 to buy for four']],
+  note:{rig:'Seats on the 1.6 in bar at any angle, like the full bell. 4 magnets hold it and a 20 mm strap locks it.',ground:'Sits flat on its base. The USB-C port and the switch are underneath, so flip it over to charge or switch it on.'},
+  parts:[
+  {id:'lb_top',name:'Top shell',kind:'black',mat:'Black PETG',size:'Ø116 × 14'},
+  {id:'lb_halo',name:'Top ring',kind:'glow',zone:'top',mat:'Translucent PETG',size:'Ø88.4 / Ø72'},
+  {id:'lb_cap',name:'Touch cap with V',kind:'cap',mat:'Black PETG',size:'Ø71.6'},
+  {id:'lb_vinlay',name:'V colour layer',kind:'v',mat:'Filament swap',nolist:1},
+  {id:'lb_band',name:'Side band',kind:'glow',zone:'side',mat:'Translucent PETG',size:'Ø116 × 12'},
+  {id:'lb_base',name:'Base with bar groove',kind:'black',mat:'Black PETG',size:'Ø116 × 16'},
+  {id:'lb_bumper',name:'Bumper',kind:'tpu',mat:'TPU 95A',size:'Ø117 × 13'},
+  {id:'lb_liner',name:'Groove liner',kind:'tpu',mat:'TPU 95A',size:'1 mm'},
+  {id:'lb_strap',name:'Safety strap',kind:'strap',mat:'20 mm hook-and-loop',mount:'rig'},
+  {id:'lb_tstrip',name:'Top ring strip, 12 LEDs',kind:'strip',zone:'top',ghost:1},
+  {id:'lb_sstrip',name:'Side band strip, 16 LEDs',kind:'strip',zone:'side',ghost:1},
+  {id:'lb_battery',name:'LiPo 1200 mAh',kind:'ghost',c:'#c7ced6',ghost:1},
+  {id:'lb_xiao',name:'XIAO ESP32-C3, USB-C down',kind:'ghost',c:'#2fd16b',ghost:1},
+  {id:'lb_prox',name:'VL53L0X sensor',kind:'ghost',c:'#2dd1c4',ghost:1},
+  {id:'lb_magnets',name:'4 magnets, 10 × 3',kind:'ghost',c:'#aab0b8',ghost:1},
+  {id:'lb_switch',name:'Power switch, underneath',kind:'ghost',c:'#9aa3ad',ghost:1}]},
+ lstick:{zones:[['crown','Crown'],['pole','Tube']],
+  facts:[['43 cm','tall: a Ø60 lit tube and a Ø64 head'],['42','LEDs: 2 strips that run up into the crown'],['Rebar','stake on the ground; a cord and carabiner on the rig'],['Countdown','drains down the tube'],['≈ $22','a unit, about $125 to buy for four']],
+  note:{rig:'Hangs head-down from a cord loop and a carabiner, about 0.5 m below the bar. Tap the head as you swing past.',ground:'Slides over a ½ in rebar stake like a slalom gate. Indoors, stand it on a ½ in dowel set in a board.'},
+  parts:[
+  {id:'ls_head',name:'Head',kind:'black',mat:'Black PETG',size:'Ø64 × 39',grp:'ls'},
+  {id:'ls_crown',name:'Crown band',kind:'glow',zone:'crown',mat:'Translucent PETG',size:'Ø64 × 16',grp:'ls'},
+  {id:'ls_cap',name:'Touch cap with V',kind:'cap',mat:'Black PETG',size:'Ø51',grp:'ls'},
+  {id:'ls_vinlay',name:'V colour layer',kind:'v',mat:'Filament swap',grp:'ls',nolist:1},
+  {id:'ls_collar',name:'Head collar',kind:'black',mat:'Black PETG',size:'Ø64 × 22',grp:'ls'},
+  {id:'ls_tube',name:'Light tube, 2 halves',kind:'glow',zone:'pole',mat:'Translucent PETG',size:'Ø60 × 162',grp:'ls'},
+  {id:'ls_joint',name:'Joint ring',kind:'black',mat:'Black PETG',size:'Ø63 × 6',grp:'ls'},
+  {id:'ls_endcap',name:'End cap',kind:'black',mat:'Black PETG',size:'Ø63 × 34',grp:'ls'},
+  {id:'ls_cord',name:'Cord loop and bridle',kind:'strap',mat:'4 mm paracord',grp:'lsrig',mount:'rig'},
+  {id:'ls_carabiner',name:'Carabiner',kind:'metal',mat:'Aluminium',grp:'lsrig',mount:'rig'},
+  {id:'ls_pvc',name:'¾ in PVC spine',kind:'ghost',c:'#dfe5ea',size:'352 long',grp:'ls',ghost:1},
+  {id:'ls_strips',name:'2 strips, 42 LEDs',kind:'strip',zone:'pole',grp:'ls',ghost:1},
+  {id:'ls_battery',name:'LiPo 1200 mAh',kind:'ghost',c:'#c7ced6',grp:'ls',ghost:1},
+  {id:'ls_xiao',name:'XIAO ESP32-C3',kind:'ghost',c:'#2fd16b',grp:'ls',ghost:1},
+  {id:'ls_prox',name:'VL53L0X sensor',kind:'ghost',c:'#2dd1c4',grp:'ls',ghost:1},
+  {id:'ls_switch',name:'Power switch',kind:'ghost',c:'#9aa3ad',grp:'ls',ghost:1},
+  {id:'ls_rebar',name:'½ in rebar stake',kind:'ghost',c:'#8a5a44',grp:'ls',mount:'ground',ghost:1}]}
 };
+const DKEY={full:{bell:'bell',pole:'gate'},lean:{bell:'lbell',pole:'lstick'}};
+const KNAME={bell:'Touch Bell',gate:'Light Gate',lbell:'Lean Bell',lstick:'Light Stick'};
 const ZCOL={blue:'#2fd9ff',orange:'#ff8a1f',green:'#46f28c',red:'#ff3355',white:'#e8f4ff',off:'off'};
-const KC={black:'#2a2f36',glow:'#5fe3ff',cap:'#3a4049',dark:'#3a4049',tpu:'#111',v:'#c9d6e2',strap:'#3b424b',strip:'#fff3c4'};
-const BELL_BAR_Z=-32.82, P_BOT=-22, CL_BOT=-56, FOOT_BOT=-30;
+const KC={black:'#2a2f36',glow:'#5fe3ff',cap:'#3a4049',dark:'#3a4049',tpu:'#111',v:'#c9d6e2',strap:'#3b424b',strip:'#fff3c4',metal:'#9aa6b2'};
+const BELL_BAR_Z=-32.82, P_BOT=-22, CL_BOT=-56, FOOT_BOT=-30, LB_BAR_Z=-10.82, LS_HANG=-80, LS_BOT=-10;
 
-const state={design:'bell',mount:'rig',ang:0,xray:false,iso:null,flash:0,drain:-1,
+const state={ver:'lean',kind:'bell',design:'lbell',mount:'rig',ang:0,xray:false,iso:null,flash:0,drain:-1,
   col:{top:'blue',side:'blue',under:'blue',crown:'blue',pole:'blue'}};
 
 function renderSide(){
@@ -288,9 +410,10 @@ function renderSide(){
     Object.entries(ZCOL).map(([k,c])=>`<button type="button" class="sw" data-c="${k}" style="--c:${c==='off'?'#000':c}" aria-label="${esc(n)} ${k}" aria-pressed="${state.col[z]===k}"></button>`).join('')}</div></div>`).join('');
   $('#facts').innerHTML=D.facts.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('#mnote').textContent=D.note[state.mount];
-  $('#anglebox').hidden=!(state.design==='bell'&&state.mount==='rig');
-  $('#count').hidden=state.design!=='gate';
-  $$('[data-design]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.design===state.design));
+  $('#anglebox').hidden=!(state.kind==='bell'&&state.mount==='rig');
+  $('#count').hidden=state.kind!=='pole';
+  $$('[data-ver]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===state.ver));
+  $$('[data-kind]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kind===state.kind);b.textContent=KNAME[DKEY[state.ver][b.dataset.kind]]});
   $$('[data-mount]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mount===state.mount));
   $$('[data-ang]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ang===state.ang));
   $('#plist').innerHTML=D.parts.filter(p=>!p.nolist&&(!p.ghost||state.xray)&&(!p.mount||p.mount===state.mount)).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${p.c||KC[p.kind]}"></i><span>${esc(p.name)}${p.isNew?'<em>new</em>':''}</span><small>${esc(p.size||p.mat||'')}</small></button>`).join('');
@@ -331,8 +454,8 @@ const bloom=new api.UnrealBloomPass(new THREE.Vector2(256,256),0.5,0.2,0.62);com
 
 // CAD is Z-up: everything below lives in root
 const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
-const G={bellPivot:new THREE.Group(),bell:new THREE.Group(),pole:new THREE.Group(),foot:new THREE.Group(),clamp:new THREE.Group(),rig:new THREE.Group()};
-G.bellPivot.add(G.bell);for(const k of ['bellPivot','pole','foot','clamp','rig'])root.add(G[k]);
+const G={};for(const k of ['bellPivot','bell','pole','foot','clamp','rig','lbPivot','lb','ls','lsrig'])G[k]=new THREE.Group();
+G.bellPivot.add(G.bell);G.lbPivot.add(G.lb);for(const k of ['bellPivot','pole','foot','clamp','rig','lbPivot','ls','lsrig'])root.add(G[k]);
 
 // the rig: one 1.6 in bar on two uprights, floor 2.3 m below
 const steel=new THREE.MeshStandardMaterial({color:'#3a4552',metalness:0.85,roughness:0.38,envMapIntensity:0.6});
@@ -349,6 +472,7 @@ const mats={
  v:()=>new THREE.MeshStandardMaterial({color:'#c9d6e2',roughness:0.35,metalness:0.6}),
  glow:()=>new THREE.MeshStandardMaterial({color:'#2a3238',roughness:0.75,transparent:true,opacity:0.92,emissive:'#2fd9ff',emissiveIntensity:1.1}),
  strip:()=>new THREE.MeshStandardMaterial({color:'#fff3c4',roughness:0.6,emissive:'#fff3c4',emissiveIntensity:0.35}),
+ metal:()=>new THREE.MeshStandardMaterial({color:'#9aa6b2',metalness:0.85,roughness:0.3,envMapIntensity:1}),
  ghost:p=>new THREE.MeshStandardMaterial({color:p.c,roughness:0.6})
 };
 for(const k in mats){const f=mats[k];mats[k]=p=>{const m=f(p);m.side=THREE.DoubleSide;m.envMapIntensity=ENV;return m}}
@@ -364,7 +488,8 @@ async function fetchAll(ids){
     const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}bufs[id]=b.buffer;$('#bar').style.width=Math.round(100*++done/ids.length)+'%';}));
   return bufs;
 }
-const ALL=[...DESIGNS.bell.parts.map(p=>({...p,design:'bell',grp:'bell'})),...DESIGNS.gate.parts.map(p=>({...p,design:'gate'}))];
+const GRP={bell:'bell',lbell:'lb'};   // default scene group per design
+const ALL=Object.entries(DESIGNS).flatMap(([k,D])=>D.parts.map(p=>({...p,design:k,grp:GRP[k]||p.grp})));
 let bufs;
 try{bufs=await fetchAll(ALL.map(p=>p.id))}catch(e){$('#load').textContent='Could not load the part meshes: '+e.message;throw e}
 const objs={};
@@ -372,10 +497,12 @@ for(const p of ALL){const g=geom(bufs[p.id]);const mk=()=>{const m=new THREE.Mes
   let o;if(p.multi){o=new THREE.Group();for(const a of p.multi){const m=mk();m.rotation.z=a*Math.PI/180;o.add(m)}}else o=mk();
   o.userData.part=p;G[p.grp].add(o);objs[p.id]=o;
   if(p.kind==='black'||p.kind==='cap'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55}));e.userData.edge=1;o.add(e)}}
-// countdown: a dark twin of the sleeves, and a clip plane that moves along the pole
+// countdown: a dark twin of the lit tube, and a clip plane that moves along the pole (pole coordinates)
 const drainPlane=new THREE.Plane(),darkPlane=new THREE.Plane();
-const sleeveDark=new THREE.Mesh(objs.gate_sleeves.geometry,new THREE.MeshStandardMaterial({color:'#20282e',roughness:0.75,transparent:true,opacity:0.92,side:THREE.DoubleSide,clippingPlanes:[darkPlane]}));
-sleeveDark.visible=false;sleeveDark.userData.part=objs.gate_sleeves.userData.part;G.pole.add(sleeveDark);
+const DRAIN={gate:{id:'gate_sleeves',grp:'pole',s0:58,s1:808},lstick:{id:'ls_tube',grp:'ls',s0:20,s1:350}};
+for(const k in DRAIN){const d=DRAIN[k];d.obj=objs[d.id];
+  d.dark=new THREE.Mesh(d.obj.geometry,new THREE.MeshStandardMaterial({color:'#20282e',roughness:0.75,transparent:true,opacity:0.92,side:THREE.DoubleSide,clippingPlanes:[darkPlane]}));
+  d.dark.visible=false;d.dark.userData.part=d.obj.userData.part;G[d.grp].add(d.dark);}
 $('#load').remove();
 
 // ---------------- state -> scene -----------------
@@ -388,9 +515,9 @@ function applyColors(){
     o.traverse(n=>{if(!n.isMesh)return;const m=n.material;
       if(p.kind==='glow'){if(c){m.emissive.copy(c);m.emissiveIntensity=EMI(c)*boost;m.color.copy(c).multiplyScalar(0.45)}else{m.emissive.set('#000');m.emissiveIntensity=0;m.color.set('#4a555e')}}
       else if(p.kind==='strip'){m.emissive.copy(c||new THREE.Color('#fff3c4'));m.emissiveIntensity=c?0.6:0.1}});}
-  const D=DESIGNS[state.design];const lead=zoneColor(state.design==='bell'?'under':'pole')||zoneColor(D.zones[0][0]);
+  const D=DESIGNS[state.design];const lead=zoneColor({bell:'under',gate:'pole',lbell:'side',lstick:'pole'}[state.design])||zoneColor(D.zones[0][0]);
   glow.visible=state.mount==='ground';glow.material.color.copy(lead||new THREE.Color('#0a1520'));glow.material.opacity=lead?0.2:0.05;
-  const s=state.design==='bell'?260:420;glow.scale.set(s,s,1);
+  const s={bell:260,gate:420,lbell:220,lstick:300}[state.design];glow.scale.set(s,s,1);
   const uc=zoneColor('under');under.color.copy(uc||new THREE.Color('#000'));under.intensity=state.design==='bell'&&uc?2600*(f>0?1.6:1):0;
 }
 function visible(p){
@@ -402,20 +529,22 @@ function visible(p){
 function applyVis(){
   G.rig.visible=state.mount==='rig';
   for(const p of ALL){const o=objs[p.id];o.visible=visible(p);
-    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso.includes('cap'));
+    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&/(^|_)cap/.test(state.iso));
     const shell=!p.ghost&&p.kind!=='strip';
     o.traverse(n=>{if(!n.material)return;const edge=n.userData.edge;
       let op=n.isMesh?(p.kind==='glow'?0.92:1):0.55;
       if(state.xray&&shell)op=n.isMesh?(p.kind==='glow'?0.3:0.16):0.25;
       if(iso)op=n.isMesh?0.07:0;
       const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;n.material.depthWrite=edge?false:!(iso||(state.xray&&shell));});}
-  sleeveDark.visible=state.design==='gate'&&state.drain>=0;
+  for(const k in DRAIN)DRAIN[k].dark.visible=state.design===k&&state.drain>=0&&!state.drainEnd;
 }
 function layout(){
-  const rig=state.mount==='rig';
-  G.bellPivot.rotation.x=rig?state.ang*Math.PI/180:0;
+  const rig=state.mount==='rig',ang=rig?state.ang*Math.PI/180:0;
+  G.bellPivot.rotation.x=ang;G.lbPivot.rotation.x=ang;
   G.bell.position.z=rig?-BELL_BAR_Z:-P_BOT;
+  G.lb.position.z=rig?-LB_BAR_Z:0;
   G.pole.rotation.x=rig?Math.PI:0;G.pole.position.z=rig?CL_BOT:-FOOT_BOT;
+  G.ls.rotation.x=rig?Math.PI:0;G.ls.position.z=rig?LS_HANG:-LS_BOT;
   G.foot.position.z=-FOOT_BOT;
   grid.position.y=rig?RIG_FLOOR:0;
   // underglow light sits just under the plinth
@@ -423,12 +552,14 @@ function layout(){
 }
 function camPreset(){
   const rig=state.mount==='rig';
-  if(state.design==='bell'){
-    if(!rig)return [[-90,240,330],[0,24,0],[500,1500]];
-    const a=state.ang*Math.PI/180,c=[0,Math.cos(a)*45,Math.sin(a)*45];   // world: bell centre swings round the bar
+  if(state.kind==='bell'){
+    const lean=state.design==='lbell',k=lean?0.82:1;
+    if(!rig)return lean?[[-75,200,275],[0,18,0],[500,1500]]:[[-90,240,330],[0,24,0],[500,1500]];
+    const a=state.ang*Math.PI/180,r=lean?32:45,c=[0,Math.cos(a)*r,Math.sin(a)*r];   // world: bell centre swings round the bar
     const t=[0,c[1]*0.7,c[2]*0.7];
-    return [[t[0]-300,t[1]+170*Math.cos(a)+60*Math.sin(a),t[2]+340+60*Math.sin(a)],t,[600,1800]];
+    return [[t[0]-300*k,t[1]+(170*Math.cos(a)+60*Math.sin(a))*k,t[2]+(340+60*Math.sin(a))*k],t,[600,1800]];
   }
+  if(state.design==='lstick')return rig?[[-500,-120,1150],[0,-215,0],[1400,4000]]:[[-430,440,960],[0,205,0],[1300,3800]];
   if(!rig)return [[-700,820,1750],[0,430,0],[2300,6000]];
   return [[-760,180,1800],[0,-430,0],[2300,6000]];
 }
@@ -439,13 +570,16 @@ function sync(cam){renderSide();layout();applyColors();applyVis();if(cam)frameCa
 
 // ---------------- controls -----------------
 $('#zones').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;state.col[b.closest('.sws').dataset.zone]=b.dataset.c;sync();});
-$$('[data-design]').forEach(b=>b.addEventListener('click',()=>{if(state.design===b.dataset.design)return;stopDrain();state.design=b.dataset.design;state.iso=null;sync(true)}));
+function pickDesign(ver,kind){if(state.ver===ver&&state.kind===kind)return;stopDrain();state.ver=ver;state.kind=kind;state.design=DKEY[ver][kind];state.iso=null;sync(true)}
+$$('[data-ver]').forEach(b=>b.addEventListener('click',()=>pickDesign(b.dataset.ver,state.kind)));
+$$('[data-kind]').forEach(b=>b.addEventListener('click',()=>pickDesign(state.ver,b.dataset.kind)));
 $$('[data-mount]').forEach(b=>b.addEventListener('click',()=>{if(state.mount===b.dataset.mount)return;state.mount=b.dataset.mount;state.iso=null;sync(true)}));
 $$('[data-ang]').forEach(b=>b.addEventListener('click',()=>{state.ang=+b.dataset.ang;sync(true)}));
 $('#xray').addEventListener('change',e=>{state.xray=e.target.checked;sync()});
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.iso=state.iso===b.dataset.id?null:b.dataset.id;sync();});
 let hitT=-1,drainT=-1;
-function stopDrain(){drainT=-1;state.drain=-1;state.drainEnd=0;objs.gate_sleeves.material.clippingPlanes=[];sleeveDark.visible=false;objs.gate_sleeves.visible=visible(objs.gate_sleeves.userData.part);}
+function stopDrain(){drainT=-1;state.drain=-1;state.drainEnd=0;
+  for(const k in DRAIN){const d=DRAIN[k];d.obj.material.clippingPlanes=[];d.dark.visible=false;d.obj.visible=visible(d.obj.userData.part)}}
 $('#hit').addEventListener('click',()=>{stopDrain();applyVis();hitT=performance.now()});
 $('#count').addEventListener('click',()=>{drainT=performance.now();state.drain=0;state.drainEnd=0;hitT=-1;state.flash=0;applyVis()});
 
@@ -465,20 +599,22 @@ R.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX
 // ---------------- loop -----------------
 function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);bloom.setSize(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(view);size();
-const S0=58,S1=808;   // sleeve span, pole coordinates
 function setDrain(level){   // level 1 = full, 0 = empty
-  const z=S0+(S1-S0)*level,P=G.pole.localToWorld(new THREE.Vector3(0,0,z)),A=G.pole.localToWorld(new THREE.Vector3(0,0,z+1)).sub(P).normalize();
+  const dr=DRAIN[state.design],g=G[dr.grp];
+  const z=dr.s0+(dr.s1-dr.s0)*level,P=g.localToWorld(new THREE.Vector3(0,0,z)),A=g.localToWorld(new THREE.Vector3(0,0,z+1)).sub(P).normalize();
   drainPlane.setFromNormalAndCoplanarPoint(A.clone().negate(),P);darkPlane.setFromNormalAndCoplanarPoint(A,P);
-  objs.gate_sleeves.material.clippingPlanes=[drainPlane];
+  dr.obj.material.clippingPlanes=[drainPlane];
 }
 function frame(t){
   if(ct){const k=Math.min(1,(t-ct.s)/ct.d),e=ease(k);cam.position.lerpVectors(ct.p0,ct.p1,e);ctl.target.lerpVectors(ct.t0v,ct.t1,e);if(k>=1)ct=null}
   if(hitT>=0){const d=t-hitT;state.flash=d<900?1-d/900:0;if(d>900){hitT=-1;state.flash=0}applyColors()}
+  const dr=DRAIN[state.design];
+  if(drainT>=0&&!dr)stopDrain();
   if(drainT>=0){const d=t-drainT,D=3200;
     if(d<D){state.drain=1-d/D;setDrain(state.drain)}
-    else if(d<D+1100){state.drain=0;if(!state.drainEnd){state.drainEnd=1;objs.gate_sleeves.material.clippingPlanes=[];sleeveDark.visible=false;applyColors()}
-      objs.gate_sleeves.visible=Math.floor((d-D)/180)%2===0}
-    else{drainT=-1;state.drain=-1;state.drainEnd=0;objs.gate_sleeves.visible=visible(objs.gate_sleeves.userData.part);applyColors();applyVis()}
+    else if(d<D+1100){state.drain=0;if(!state.drainEnd){state.drainEnd=1;dr.obj.material.clippingPlanes=[];dr.dark.visible=false;applyColors()}
+      dr.obj.visible=Math.floor((d-D)/180)%2===0}
+    else{drainT=-1;state.drain=-1;state.drainEnd=0;dr.obj.visible=visible(dr.obj.userData.part);applyColors();applyVis()}
     if(d<D)applyVis();}
   ctl.update();comp.render();requestAnimationFrame(frame);
 }

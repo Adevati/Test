@@ -1,4 +1,4 @@
-// Ninja-rig touch targets: two mock-ups. Units mm, Z up.
+// Ninja-rig touch targets: two full mock-ups and two lean (about $20-22) ones. Units mm, Z up.
 //
 //   Touch Bell  The reaction pod on a magnetic plinth. A groove under the plinth
 //               seats on a 1.6 in steel rig bar (magnets + strap), and the flat
@@ -6,6 +6,8 @@
 //   Light Gate  A 0.9 m glowing pole with a lit head you touch. Stands in a
 //               weighted foot (or on a rebar stake), or hangs from the rig bar
 //               in a snap-on magnetic clamp.
+//   Lean Bell   A smaller standalone dome with its own groove, 4 magnets and a strap.
+//   Lean Stick  A 43 cm light stick on a rebar stake, or hung head-down from a cord.
 //
 // Mock-up level: outer shapes, mounts, light zones and where the parts go.
 // Render one part:  openscad -o out.stl -D 'part="bell_plinth"' concepts/concepts.scad
@@ -194,7 +196,184 @@ module gate_strap2d() {
 module gate_cmagnets() for (m = G_MAG) translate([m[0], 0, 0]) rotate([m[1], 0, 0])
     translate([0, 0, BORE_R + 0.2]) cylinder(d = MAG_D, h = MAG_H);
 
+// Strap round the bar (2D, y-z plane): up through two slots, across a tunnel at tz.
+module strap2d(slot, bot, barz, tz, t = 1.5) {
+    module H() hull() {
+        translate([0, barz]) circle(r = BAR_R);
+        for (s = [-1, 1]) translate([s * slot, bot]) circle(r = 0.05);
+    }
+    intersection() {
+        difference() { offset(r = t) H(); H(); }
+        translate([-100, bot - 100]) square([200, 100]);
+    }
+    for (s = [-1, 1]) translate([s > 0 ? slot : -slot - t, bot - E]) square([t, tz + t / 2 - bot]);
+    translate([-slot - t, tz - t / 2]) square([2 * slot + 2 * t, t]);
+}
+
+// =================================================================== LEAN TOUCH BELL
+// Its own small dome, no pod underneath: about $21.50. Base underside is z 0. Ø117 x 42.
+// 60/m strip: 16 LEDs in the side band, 12 under the top ring.
+LB_F     = 16;                           // top of the base = floor of the light space
+LB_GZ    = 10.5 - BORE_R;                // groove axis: same 118 deg wrap as the full bell
+LB_BAR_Z = LB_GZ + 0.3;
+LB_MAG   = [for (x = [-25, 25]) for (a = [-32, 32]) [x, a]];   // 4 magnets
+LB_SLOT  = 26.5;                         // 20 mm strap
+LB_XIAO  = [22, 22];  LB_SW = [-20, 24];  LB_BAT = [0, -8];
+LB_TOP   = [[32, 28], [58, 28], [58, 30.5], [52.5, 41.2], [52.5, 42], [44.2, 42], [44.2, 40.5],
+            [45.8, 40.5], [45.8, 29.8], [34, 29.8], [34, 39], [32, 39]];
+
+module lb_base() difference() {
+    union() {
+        rotate_extrude($fa = 1) polygon([[0, 0], [54, 0], [55.5, 1.5], [55.5, 14.5], [58, 14.5],
+                                         [58, LB_F], [0, LB_F]]);
+        ring(39.5, 41.5, LB_F - E, 28);                             // side strip land
+    }
+    along_x(BORE_R, 200, LB_GZ);                                    // bar groove
+    for (m = LB_MAG) translate([m[0], 0, LB_GZ]) rotate([m[1], 0, 0])
+        translate([0, 0, BORE_R - E]) cylinder(d = MAG_D + 0.3, h = MAG_H + 0.4);
+    for (s = [-1, 1]) translate([0, s * LB_SLOT, -1]) ccube([22, 3.5, 15], 0);   // strap slots
+    translate([0, 0, 11.5]) ccube([22, 2 * LB_SLOT + 3.5, 2.5], 0);            // strap tunnel
+    translate([LB_XIAO[0], LB_XIAO[1], 1]) ccube([18, 4.9, 16], 0);  // XIAO stands in a slot, USB-C down
+    translate([LB_XIAO[0], LB_XIAO[1], -1]) ccube([9.5, 4.5, 3], 0); // USB-C through the underside
+    translate([LB_SW[0], LB_SW[1], 1.5]) ccube([8.8, 3.8, 16], 0);  // switch pocket
+    translate([LB_SW[0], LB_SW[1], -1]) ccube([5, 2.4, 3], 0);      // recessed lever slot
+}
+module lb_bumper() difference() {
+    rotate_extrude($fa = 1) polygon([[55.5, 1.5], [58, 1.5], [58.5, 3], [58.5, 13], [58, 14.5], [55.5, 14.5]]);
+    along_x(BORE_R, 200, LB_GZ);
+}
+module lb_band() ring(56, 58, LB_F, 28);
+module lb_top() rotate_extrude($fa = 1) polygon(LB_TOP);
+module lb_halo() ring(36, 44.2, 40.5, 42);
+module lb_cap() difference() {
+    translate([0, 0, 39]) cylinder(r = 35.8, h = 3);
+    translate([0, 0, 41]) linear_extrude(2) scale(0.62) v_glyph();
+    translate([0, 3.7, 35]) cylinder(d = 7, h = 10);                // sensor window
+}
+module lb_vinlay() translate([0, 0, 41]) linear_extrude(0.3) scale(0.62) v_glyph();
+module lb_sstrip() ring(41.5, 43.5, 17, 27);                        // 16 LEDs
+module lb_tstrip() ring(34.1, 35.7, 31, 38);                        // 12 LEDs
+module lb_liner() intersection() {
+    bar_ring(BORE_R - LINER, BORE_R, 102, LB_GZ);
+    ccube([102, 100, 20], 0);
+}
+module lb_strap() yz_extrude(20) strap2d(LB_SLOT, 0, LB_BAR_Z, 12.75);
+module lb_magnets() for (m = LB_MAG) translate([m[0], 0, LB_GZ]) rotate([m[1], 0, 0])
+    translate([0, 0, BORE_R + 0.2]) cylinder(d = MAG_D, h = MAG_H);
+module lb_battery() translate([LB_BAT[0], LB_BAT[1], 0]) ccube([50, 34, 6], LB_F);   // 603450
+module lb_xiao() translate([LB_XIAO[0], LB_XIAO[1], 0]) ccube([17.5, 4.5, 21], 1);
+module lb_prox() translate([0, 3.7, 0]) ccube([13.3, 10.5, 2.8], 35.5);
+module lb_switch() translate([LB_SW[0], LB_SW[1], 0]) {
+    ccube([8.6, 3.6, 3.6], 1.6);
+    ccube([1.6, 1.5, 1.3], 0.3);                                    // lever, flush with the underside
+}
+
+// =================================================================== LEAN LIGHT STICK
+// A 43 cm light stick: about $22. Pole coordinates: the bottom of the PVC is z 0.
+// Two 60/m strips back to back on the PVC, each running up into the crown: 42 LEDs.
+LS_TOP  = 352;                                     // PVC length
+LS_T    = [[20, 182], [188, 350]];                 // two Ø60 translucent tube segments
+LS_HEAD = [[25.7, 382], [32, 382], [32, 418], [29.5, 421], [25.7, 421]];
+LS_XZ   = 408.6;                                   // XIAO lies flat on the battery
+LS_HANG = -80;                                     // on the rig it hangs head down, z 0 80 mm under the bar
+
+module ls_pvc() ring(PVC_ID / 2, PVC_OD / 2, 0, LS_TOP);
+module ls_tube() for (t = LS_T) ring(29, 30, t[0], t[1]);
+module ls_joint() {
+    ring(16.4, 31.5, 182, 188);
+    for (a = [90, 270]) rotate(a) translate([PVC_OD / 2, -2, 182]) cube([3.2, 4, 6]);
+}
+module ls_endcap() difference() {
+    rotate_extrude($fa = 1) polygon([[6.8, -10], [30.5, -10], [31.5, -9], [31.5, 24], [30.2, 24],
+                                     [30.2, 20], [13.45, 20], [13.45, 0], [6.8, 0]]);
+    translate([0, 0, -5]) rotate([90, 0, 0]) cylinder(d = 5, h = 80, center = true);   // cord hole
+}
+module ls_collar() {                                    // holds the tube top, plugs into the PVC
+    ring(30.2, 32, 344, 366);
+    ring(7, PVC_ID / 2 - 0.1, 330, LS_TOP);
+    translate([0, 0, LS_TOP]) cylinder(r = 12, h = 4);
+    for (a = [90, 270]) rotate(a) {
+        translate([10, -2, LS_TOP]) cube([20.5, 4, 4]);
+        translate([27, 0, LS_TOP + 4 - E]) cylinder(d = 4, h = 26 + E);   // posts up to the head
+    }
+}
+module ls_crown() ring(30, 32, 366, 382);
+module ls_head() difference() {
+    union() {
+        rotate_extrude($fa = 1) polygon(LS_HEAD);
+        ring(23.5, 25.7 + E, 415, 417);                             // cap seat
+    }
+    translate([0, 24.8, LS_XZ - 0.3]) ccube([18, 9.6, 4], 0);       // XIAO end
+    translate([0, 30.5, LS_XZ + 0.2]) ccube([9.5, 5, 3.6], 0);      // USB-C
+    translate([0, -28.85, 390]) ccube([8.8, 6.5, 4], 0);            // power switch
+}
+module ls_cap() difference() {
+    translate([0, 0, 417]) cylinder(r = 25.5, h = 4);
+    translate([0, 0, 420]) linear_extrude(2) scale(0.45) v_glyph();
+    translate([0, 2.7, 412]) cylinder(d = 6, h = 10);               // sensor window
+}
+module ls_vinlay() translate([0, 0, 420]) linear_extrude(0.3) scale(0.45) v_glyph();
+module ls_strips() for (a = [0, 180]) rotate(a) translate([PVC_OD / 2, -5, 25]) cube([2, 10, 359]);
+module ls_battery() ccube([6, 34, 50], 357);                       // 603450, on edge
+module ls_xiao() translate([0, 18.5, 0]) ccube([17.5, 21, 3.5], LS_XZ);
+module ls_prox() translate([0, 2.7, 0]) ccube([13.3, 10.5, 2.8], 413.8);
+module ls_switch() {
+    translate([0, -27.5, 390.2]) ccube([8.6, 3.6, 3.6], 0);
+    translate([0, -30.6, 391.2]) ccube([2, 2.6, 1.6], 0);
+}
+module ls_rebar() translate([0, 0, -10]) cylinder(d = 12.7, h = 210);
+
+// Rig hanging kit, bar coordinates (bar along X at y 0, z 0). The stick's end cap is at z -70.
+module ls_dring() hull() { translate([0, -41]) circle(r = 6); translate([0, -29]) circle(r = 4.5); }
+module ls_carabiner() rotate([90, 0, 0]) linear_extrude(3.6, center = true)
+    difference() { offset(r = 1.8) ls_dring(); ls_dring(); }
+module ls_cord() {
+    module H() hull() { circle(r = BAR_R); translate([0, -23.6]) circle(r = 2.3); }
+    yz_extrude(3) difference() { offset(r = 3) H(); H(); }          // loop round the bar
+    // bridle: through the end cap, up both sides, over the carabiner
+    hull() for (s = [-1, 1]) translate([0, s * 33, -75]) sphere(r = 1.5);
+    for (s = [-1, 1]) {
+        hull() { translate([0, s * 33, -75]) sphere(r = 1.5); translate([0, s * 33, -68.5]) sphere(r = 1.5); }
+        hull() { translate([0, s * 33, -68.5]) sphere(r = 1.5); translate([0, s * 3.7, -47.9]) sphere(r = 1.5); }
+    }
+    translate([0, 0, -47.9]) rotate([0, 90, 0]) rotate([0, 0, 90])
+        rotate_extrude(angle = 180) translate([3.7, 0]) circle(r = 1.5);
+}
+
 // =================================================================== select
+if (part == "lb_base")       lb_base();
+if (part == "lb_bumper")     lb_bumper();
+if (part == "lb_band")       lb_band();
+if (part == "lb_top")        lb_top();
+if (part == "lb_halo")       lb_halo();
+if (part == "lb_cap")        lb_cap();
+if (part == "lb_vinlay")     lb_vinlay();
+if (part == "lb_sstrip")     lb_sstrip();
+if (part == "lb_tstrip")     lb_tstrip();
+if (part == "lb_liner")      lb_liner();
+if (part == "lb_strap")      lb_strap();
+if (part == "lb_magnets")    lb_magnets();
+if (part == "lb_battery")    lb_battery();
+if (part == "lb_xiao")       lb_xiao();
+if (part == "lb_prox")       lb_prox();
+if (part == "lb_switch")     lb_switch();
+if (part == "ls_pvc")        ls_pvc();
+if (part == "ls_tube")       ls_tube();
+if (part == "ls_joint")      ls_joint();
+if (part == "ls_endcap")     ls_endcap();
+if (part == "ls_collar")     ls_collar();
+if (part == "ls_crown")      ls_crown();
+if (part == "ls_head")       ls_head();
+if (part == "ls_cap")        ls_cap();
+if (part == "ls_vinlay")     ls_vinlay();
+if (part == "ls_strips")     ls_strips();
+if (part == "ls_battery")    ls_battery();
+if (part == "ls_xiao")       ls_xiao();
+if (part == "ls_prox")       ls_prox();
+if (part == "ls_switch")     ls_switch();
+if (part == "ls_rebar")      ls_rebar();
+if (part == "ls_carabiner")  ls_carabiner();
+if (part == "ls_cord")       ls_cord();
 if (part == "bell_plinth")   bell_plinth();
 if (part == "bell_ring")     bell_ring();
 if (part == "bell_liner")    bell_liner();
