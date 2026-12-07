@@ -16,10 +16,11 @@ Each ring has its own LED strip and its own sealed light box, so the top and sid
   - An optional MPU-6050 accelerometer on the deck adds slap and kick detection at the cap's edge.
 - **Logo:** the V is debossed 1 mm into the cap. Swap filament at 1.0 mm (or paint it) to colour it.
 - **Electronics:** everything sits inside, all from Amazon. XIAO ESP32-C3, 1200 mAh LiPo (603450), VL53L0X sensor, slide switch. The LEDs run straight off the battery, so there is no boost or level shifter. USB-C charges from underneath.
-- **Magnetic base:** six 10 × 3 mm magnets in the floor let the pod stick to steel: posts, racks, fences with flat rails, a garage door or the timing gate's steel bars. Nothing inside the pod is affected by them (see [Magnets](#magnets)).
+- **Magnetic base:** six 10 × 3 mm magnets in the floor let the pod stick to steel: posts, racks, fences with flat rails or a garage door. Nothing inside the pod is affected by them (see [Magnets](#magnets)).
 
 **Also here:**
 - [`stick/`](stick/README.md), the build-ready **Light Stick**, a 30 cm slap-to-tip light stick for the ninja rig, the ground and grass (built for two), with its firmware, phone page and [shopping list](stick/SHOPPING.md)
+- [`gate/`](gate/README.md), the **timing gate**: a one-post finish line with a LiDAR beam and a 32 × 16 full-colour LED board, with its firmware and printed parts
 - [`concepts/`](concepts/README.md), the touch-target mock-ups
 
 Open `index.html` through a local web server (`python3 -m http.server` in this folder, then visit `localhost:8000`) to orbit the real CAD. The viewer has exploded and section views, both cap types, and colour swatches for each ring.
@@ -95,18 +96,18 @@ Prices are approximate (December 2026 snapshots) and change often. Prices move, 
 | [VL53L0X distance sensor, GY-530 board](https://www.amazon.com/dp/B0B4WCFB8L) | 5-pack | $15 | Pocket under the cap, looking up through the V |
 | [SS12D00G3 mini slide switch, 3 mm lever](https://www.amazon.com/dp/B0F83SHDK9) | 20-pack | $5 | Base seat, lever down into the finger recess |
 | [Neodymium disc magnets, 10 × 3 mm](https://www.amazon.com/s?k=10x3mm+neodymium+magnets) (N35 or stronger) | 1 pack of 50 or more, for all 4 pods | $10 | 6 per pod, in the base floor (about $2.50 a pod) |
-| M3 × 10 pan- or button-head screws | 12, from the timing gate's M3 kit (or a [small pack](https://www.amazon.com/s?k=m3+x+10mm+pan+head+phillips+screws), $6) | $0 | 3 per pod, from underneath |
+| M3 × 10 pan- or button-head screws | 12, from a hardware store's metric bins (or a [small pack](https://www.amazon.com/s?k=m3+x+10mm+pan+head+phillips+screws), $6) | $4 | 3 per pod, from underneath |
 | Reflector: white tape, aluminium foil tape or a strip of printer paper | whatever you have | $0 | Lines the top light box |
 | *Optional:* [MPU-6050 (GY-521)](https://www.amazon.com/s?k=GY-521+MPU-6050) | 5-pack | $10 | Deck pad, for kick and slap detection at the cap edge |
 
-**Total: about $139 for four, about $35 a pod** when you also build the timing gate and share its screws and tools. **Pods alone: about $145, about $36 a pod.** Add about $3–4 of filament per pod. Leftovers: 2 spare XIAO boards (handy if one dies while soldering), about 0.6 m of strip, 1 sensor, 16 switches and about 26 magnets.
+**Total: about $143 for four, about $36 a pod.** Add about $3–4 of filament per pod. Leftovers: 2 spare XIAO boards (handy if one dies while soldering), about 0.6 m of strip, 1 sensor, 16 switches and about 26 magnets.
 
 **What changed in this cost pass (same features, both strips kept):**
 - **Strip, kept as BTF-LIGHTING.** A generic 144/m strip would save about $18–21 for all three reels, about $5 a pod. It uses the same type of LED, but colour matching between reels and dead-LED rates are less predictable, and the strip is what makes the pods look good.
 - **Batteries, −$17:** a 4-pack at about $5.75 a cell instead of four singles at about $10. You solder the leads anyway, so any connector works.
-- **Screws, −$7 if you build the timing gate:** the base now takes pan- or button-head M3 × 10, the kind in the timing gate's M3 kit, instead of countersunk.
+- **Screws:** the base takes pan- or button-head M3 × 10, which every hardware store's metric bins have, instead of countersunk.
 - **Reflector, −$4:** anything white or shiny works.
-- **Magnets, +$10 for all four pods:** about $2.50 a pod. The 26 left over are useful on the timing gate.
+- **Magnets, +$10 for all four pods:** about $2.50 a pod. The 26 left over stick handy things to steel.
 
 **Not worth changing:**
 - **The XIAO:** two 3-packs cost about $11 more than a 3-pack plus a single, but a single takes a month to arrive and you get 2 spares. Its built-in battery charger saves a charger board, a second USB port and 4 more solder joints per pod. Cheaper ESP32-C3 boards save about $2 a pod but need all of that.
@@ -114,7 +115,7 @@ Prices are approximate (December 2026 snapshots) and change often. Prices move, 
 
 Tools and supplies (shared with the timing gate, so buy them once):
 - soldering iron, solder and flux
-- wire: the timing gate's 22 AWG hook-up wire, or the 3-wire leads that come on each strip reel
+- wire: 22 AWG silicone wire, or the 3-wire leads that come on each strip reel
 - double-sided foam tape and heat-shrink
 - a USB-C cable
 
@@ -148,32 +149,27 @@ Keep loose magnets away from small children: swallowing two or more can be fatal
 
 ## Sharing parts with the timing gate
 
-The timing gate (your other build) and the pods share very few *parts*, but they share most of the *tools and supplies*, and they work well together.
+The [timing gate](gate/README.md) runs on the same XIAO ESP32-C3 and the same kind of WS2812B LEDs, so the two builds share most of their tools and supplies.
 
 **Buy once, use for both:**
-- **Tools:** a USB-C soldering iron (an FNIRSI HS-02A with C245 tips is a good choice), its USB-C charger, the stand, solder, strippers and multimeter.
-- **Supplies:** heat-shrink, double-sided foam tape, 22 AWG hook-up wire, zip ties and Velcro straps.
-- **M3 screw kit:** the gate uses 8–16 mm lengths, and the pods take 12 of its 10 mm screws. That's why the base is now counterbored for pan heads.
-- **USB-C cable:** both the XIAO and the gate's ESP32 board flash over USB-C.
+- **Tools:** the soldering station, lead-free solder, flux pen, strippers and multimeter.
+- **Supplies:** heat-shrink, foam tape, 22 AWG silicone wire, the resistor kit, zip ties and Velcro straps.
+- **M3 pan-head screws:** the gate and the pods both take M3 × 10, from a hardware store's metric bins.
+- **USB-C cable:** both flash the XIAO over USB-C.
 - **Power bank:** it charges pods in the field through a USB-A to USB-C cable.
+- **Spare XIAO:** the pods' 3-packs leave 2 spares, and the gate needs one.
 
 **Leftovers that are useful:**
-- **Gate → pods:**
-  - **Steel bars and PVC:** pods stick straight onto the gate's steel bars. For a stand of their own, zip-tie a $2 steel mending plate to a leftover length of the gate's PVC pipe on a rebar stake. That gives a magnetic pod stand at chest height for hand drills.
-  - **Spare ESP32 board** (the gate comes in a 2-pack and uses one): it can run the phone page for the pods, plugged into the power bank, so no pod has to be the hub.
-- **Pods → gate:**
-  - **About 26 spare magnets:** hold the gate's sun visor or electronics box on its steel bars without zip ties.
-  - **About 0.6 m of spare strip:** an optional colour countdown light on the scoreboard. The gate's 74HCT245 has 8 channels and the panels use about 6, so a spare one can probably drive the strip at 5 V.
+- **Gate → pods:** a leftover length of the gate's ¾ in PVC on a rebar stake, with a $2 steel mending plate zip-tied to the top, makes a magnetic pod stand at chest height for hand drills.
+- **Pods → gate:** about 0.6 m of spare strip gives the one-LED signal booster that the gate's guide suggests if the panels flicker.
 
-**Use one pod as the gate's start line.** Both boards speak ESP-NOW, the ESP32's direct radio link, so a pod can talk to the gate with no Wi-Fi network. Firmware for both sides is still to write, but the hardware needs nothing extra.
-- **Wave to start.** Wave over the pod at the start line to start the countdown. That replaces the gate's optional $12 key-fob remote.
-- **Countdown at your feet.** The pod shows SET in orange and GO in green, right under a runner in a 3-point stance. That fixes the gate's "can't see the board while looking down" problem without the $6 buzzer.
+**Use one pod as the gate's start line.** Both run on the ESP32-C3, which speaks ESP-NOW, a direct radio link, so a pod can talk to the gate with no Wi-Fi network. The firmware for this isn't written yet, but the hardware needs nothing extra.
+- **Wave to start.** Wave over the pod at the start line to start the countdown.
+- **Countdown at your feet.** The pod shows SET in orange and GO in green, right under a runner in a 3-point stance.
 - **Touch-off start.** The runner holds a hand over the pod, and the clock starts when the hand leaves. That times from first movement, so reaction time is left out, like a touchpad start. The VL53L0X reads every 20–33 ms, so the start is good to about ±0.03 s.
-- **Scoreboard.** The gate's LED board can show the pods' drill results (hits, average reaction time) in big digits.
+- **Scoreboard.** The gate's LED board can show the pods' drill results (hits, average reaction time).
 
-**Not worth doing:**
-- **Running the gate on a XIAO.** It has just enough pins, but the gate's firmware and board layout are built for the 30-pin ESP32. It would save about $1.
-- **Using the pods' VL53L0X as the gate's sensor.** It only reaches about 1–2 m and loses range in sun. The gate needs the TF-Luna.
+**Not worth doing:** using the pods' VL53L0X as the gate's sensor. It only reaches about 1–2 m and loses range in sun. The gate needs the TF-Luna.
 
 ## Wiring
 

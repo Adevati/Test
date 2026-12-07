@@ -146,7 +146,7 @@ The stock 0.4 mm nozzle prints everything here. None of the parts need supports.
 
 ### Settings
 
-- **PETG** (black, natural and white): start from the slicer's **Generic PETG** profile.
+- **PETG** (black, clear and white): start from the slicer's **Generic PETG** profile.
   - nozzle 240 °C
   - bed 70 °C (80 °C if corners lift)
   - 0.2 mm layers
@@ -162,21 +162,21 @@ The stock 0.4 mm nozzle prints everything here. None of the parts need supports.
 
 The files are in `stl/print/`, already in print orientation. Print in this order:
 
-1. **Test ring first:** `tube_test.stl`, natural PETG, about 20 minutes.
+1. **Test ring first:** `tube_test.stl`, clear PETG, about 20 minutes.
    - It's a 20 mm slice of tube. Hold it over a lit LED strip to check the glow (see [Checks](#diffuser-check) below).
 2. **Black PETG plate:** 2 of each of these, on one bed. You need the base first, because it's the drilling jig.
    - `base.stl`: 4 walls, 25 % gyroid infill. It prints top down. The socket floor and the bay ceiling bridge, with no supports.
    - `plate.stl`: **100 % infill**, because the stick hangs from its cord bar. Flat side down.
    - `joint.stl`: 100 % infill, groove down.
    - `spacer.stl`: 3 walls, **0 % infill**. Any PETG colour works.
-3. **Tubes:** `tube.stl` × **4**, natural PETG.
+3. **Tubes:** `tube.stl` × **4**, clear PETG.
    - Set **6 walls** (wall loops) so the 2.5 mm wall prints solid and no infill pattern shows through.
    - All four fit on the bed. That's a long print, so run it overnight, or do 2 at a time.
-4. **Crowns:** `crown.stl` × 2, 100 % infill, cap face down. Start in **black**, and swap to **natural at 1.0 mm**.
-   - The V is cut through the black face, so the natural plastic behind it shows through, and the strips light it from underneath.
+4. **Crowns:** `crown.stl` × 2, 100 % infill, cap face down. Start in **black**, and swap to **clear at 1.0 mm**.
+   - The V is cut through the black face, so the clear plastic behind it shows through, and the strips light it from underneath.
    - In Orca: slice, then in the preview drag the layer slider to the **first layer above 1.0 mm** (labelled 1.2 mm at 0.2 mm layers). Right-click the **+** and choose **Add pause**.
    - **At the pause:**
-     1. Unload the black with the screen's filament controls, and load the natural.
+     1. Unload the black with the screen's filament controls, and load the clear.
      2. Let it run until it comes out clear.
      3. Pull the string off the nozzle with tweezers, not fingers: it's hot.
      4. Resume.
@@ -187,7 +187,7 @@ The files are in `stl/print/`, already in print orientation. Print in this order
    - **At the pause:** drop the washer into the pocket, flat, and press Resume. The printer prints the next layers over it.
    - **Don't pause any lower:** the nozzle would run into the washer.
 
-**Totals for two:** about 240 g of black PETG (including the pads), 280 g of natural PETG and 40 g of TPU. The shopping list has 1 kg of each, so there's plenty for reprints.
+**Totals for two:** about 240 g of black PETG (including the pads), 280 g of clear PETG and 40 g of TPU. The shopping list has 1 kg of each, so there's plenty for reprints.
 
 ### Diffuser check
 
@@ -195,7 +195,7 @@ Hold the test ring 4 mm from a lit strip (stick a short offcut of strip to the t
 - **Good:** the light spreads into a soft band about ±50° wide, with no sharp dots.
 - **If you see dots,** try one of these:
   - print slower, for clearer layers
-  - try a different natural PETG
+  - try a different clear PETG
   - roll a liner of drafting film or baking paper inside the tube
 
 ---

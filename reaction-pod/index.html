@@ -137,7 +137,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>Amazon shopping list, 4 pods</h2>
     <div class="scroll"><table class="stack buy" id="btable"><thead><tr><th>Item</th><th>Buy</th><th>≈ Price</th><th>Where it goes</th></tr></thead><tbody></tbody></table></div>
-    <p class="total">About <b>$139 for four, about $35 a pod</b>, when you share the timing gate's M3 screws and tools. Pods alone: about <b>$145, about $36 a pod</b>. Add about $3–4 of filament each. Prices are December 2026 snapshots and move often.</p>
+    <p class="total">About <b>$143 for four, about $36 a pod</b>. Add about $3–4 of filament each. Prices are December 2026 snapshots and move often.</p>
     <p class="note">Leftovers: about 0.6 m of strip, a sensor, 16 switches and about 26 magnets. Tools and supplies are shared with the timing gate: iron, solder, 22 AWG wire (or the leads that come on each strip reel), foam tape, heat-shrink, a USB-C cable.</p>
     <h2 style="margin-top:28px">Wiring</h2>
     <ul class="wire" id="wire"></ul>
@@ -150,12 +150,12 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 
 <section class="band wrap">
   <h2>Works with the timing gate</h2>
-  <p class="lede">The pods and the timing gate share tools, supplies and the M3 screw kit. Both boards speak ESP-NOW, so one pod can be the gate's start line. The firmware for that is still to write; the hardware needs nothing extra.</p>
+  <p class="lede">The pods and the timing gate share tools, supplies and the XIAO board. Both boards speak ESP-NOW, so one pod can be the gate's start line. The firmware for that is still to write; the hardware needs nothing extra.</p>
   <ul class="wire" style="margin-top:12px">
     <li><b>Wave to start.</b> Wave over the pod to start the countdown, with no key-fob remote.</li>
     <li><b>Countdown at your feet.</b> SET in orange, GO in green, right under a runner in a 3-point stance.</li>
     <li><b>Touch-off start.</b> Hold a hand over the pod; the clock starts when it leaves, so reaction time is left out (good to about ±0.03 s).</li>
-    <li><b>Magnetic stands.</b> Pods stick to the gate's steel bars, or to a $2 steel plate zip-tied to a leftover length of its PVC pipe.</li>
+    <li><b>Magnetic stands.</b> Pods stick to a $2 steel plate zip-tied to a leftover length of the gate's PVC pipe.</li>
   </ul>
 </section>
 
@@ -209,7 +209,7 @@ const BOUGHT=[ // name, url, buy, price, where
  ['VL53L0X distance sensor, GY-530 board','https://www.amazon.com/dp/B0B4WCFB8L','5-pack','$15','Pocket under the cap, looking up through the V'],
  ['SS12D00G3 mini slide switch (3 mm lever)','https://www.amazon.com/dp/B0F83SHDK9','20-pack','$5','Base seat, lever down into the finger recess'],
  ['Neodymium disc magnets, 10 × 3 mm (N35 or stronger)','https://www.amazon.com/s?k=10x3mm+neodymium+magnets','1 pack of 50+, for all 4 pods','$10','6 per pod, in the base floor (about $2.50 a pod)'],
- ['M3 × 10 pan- or button-head screws','https://www.amazon.com/s?k=m3+x+10mm+pan+head+phillips+screws','12 from the timing gate\'s M3 kit (or a $6 pack)','$0','3 per pod, from underneath'],
+ ['M3 × 10 pan- or button-head screws','https://www.amazon.com/s?k=m3+x+10mm+pan+head+phillips+screws','12 from a hardware store\'s metric bins (or a $6 pack)','$4','3 per pod, from underneath'],
  ['Reflector: white tape, foil tape or printer paper','https://www.amazon.com/s?k=white+electrical+tape','whatever you have','$0','Lines the top light box'],
  ['Optional: MPU-6050 (GY-521) accelerometer','https://www.amazon.com/s?k=GY-521+MPU-6050','5-pack','$10','Deck pad. Adds kick and slap detection at the cap edge.']
 ];
