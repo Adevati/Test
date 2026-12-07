@@ -73,9 +73,9 @@ The full list, with Amazon links, is in the [shopping list](../stick/SHOPPING.md
 - 2 × **BTF-LIGHTING WS2812B 16 × 16 panels** (the 2-pack)
 - **Benewake TF-Luna** with its cable
 - The spare **XIAO ESP32-C3** from the sticks' 3-pack
-- **1 × 30 mm arcade button**, Sanwa OBSF-30 or similar
+- **1 × 30 mm arcade button**, Sanwa OBSF-30 or similar. Not the 24 mm size: it won't fit the lid.
 - **BTF-LIGHTING 3-pin JST SM extension cable**, which plugs into the first panel
-- **USB-A to bare-wire cable, 22 AWG** (yours is 1 ft, which is enough)
+- **USB-A plug (male) to bare-wire cable, 22 AWG** (yours is 1 ft, which is enough)
 - 2 × **Wago 221-415** lever connectors
 - A **330 Ω resistor** from the sticks' resistor kit
 - **22 AWG silicone wire** from the sticks' wire

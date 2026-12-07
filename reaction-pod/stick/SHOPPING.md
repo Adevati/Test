@@ -41,6 +41,7 @@ This covers everything you need for two Light Sticks, the filament, the solderin
   - The body snaps into a **13.5 × 9 mm** hole in the printed plate. Some brands need 14 × 9 mm: if yours is tight, file the hole a little.
 - [ ] **Resistor kit:** KSOPUERT 600 pcs, [B0CN6N5DC4](https://www.amazon.com/dp/B0CN6N5DC4), about $8
   - You need 330 Ω (3 per stick, and 1 for the gate) and 220 kΩ (2 per stick).
+  - If your kit has no 220 kΩ, any two **equal** resistors from 100 kΩ to 470 kΩ work: the firmware only needs the two halves to match. For 330 Ω, anything from 220 Ω to 470 Ω works.
 
 ### Hardware
 
@@ -147,11 +148,13 @@ It also uses these, from the lists above:
   - Check the listing says **16 × 16, 256 LEDs, WS2812B, 5 V**. Each panel is 160 mm square, with the LEDs 10 mm apart.
 - [ ] **1 × Sanwa OBSF-30 arcade button:** [B005BZ421M](https://www.amazon.com/dp/B005BZ421M)
   - You need **one**. The switch is built in, so there's nothing else to buy: solder a wire to each of its 2 tabs.
+  - It must be the **30 mm** size. The 24 mm OBSF-24 won't fit the printed lid's hole.
   - Any 30 mm snap-in arcade button works, if it's cheaper. Genuine Sanwa buttons are about $3 at arcade-parts shops, but those won't ship in time.
 - [ ] **BTF-LIGHTING 3-pin JST SM extension cable, 1 m or 2 m** ([search](https://www.amazon.com/s?k=BTF-LIGHTING+3+pin+JST+SM+extension+cable+WS2812B)), about $8
   - It plugs into the first panel's input lead and carries power and data down to the box. You cut the plug off the far end.
   - Any 3-pin JST SM extension works: it has a plug on each end, so one end will fit the panel.
 - [ ] **USB-A to bare-wire cable, 22 AWG, 1 ft:** your pick
+  - It must have a **male** USB-A plug, because it plugs into the bank. On the Jienk listing, choose the **Male** size, not Female.
   - 1 ft is enough: the power bank straps to the pole right under the box.
   - Check it's **22 AWG or thicker** (20 AWG is fine).
 - [ ] **Wago 221-415 lever connectors:** 25-pack, [B0107SYYGU](https://www.amazon.com/dp/B0107SYYGU)

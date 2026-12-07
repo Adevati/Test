@@ -89,7 +89,7 @@ const SECTIONS=[
   {n:'XINLANTECH 18650 2600 mAh with leads, 2-pack',u:AZ('B0CZY4BDN6'),p:'$15–20',d:'<b>Protected, with wire leads.</b> On arrival it must slide into the PVC by hand and be 72 mm or less, board included.',b:[['singles',AZ('B0D1NHXSFR')]],chk:1},
   {n:'HiLetgo GY-521 (MPU-6050), 3-pack',u:AZ('B078SS8NQV'),p:'$6',b:[['another 3-pack',AZ('B0HDTWF4XQ')]]},
   {n:'KCD11 mini rocker switches, 10-pack',u:AZ('B0FG2KGFJF'),p:'$7',d:'Check for a <b>15 × 10 mm face</b> (21 × 15 is the bigger KCD1, which won\'t fit) and 2 pins. It snaps into a 13.5 × 9 mm hole: file it if tight.',b:[['another KCD11 pack',AZ('B0HDC94R5V')]],chk:1},
-  {n:'Resistor kit, 600 pcs',u:AZ('B0CN6N5DC4'),p:'$8',d:'330 Ω (3 a stick, 1 for the gate) and 220 kΩ (2 a stick).',sh:1}]},
+  {n:'Resistor kit, 600 pcs',u:AZ('B0CN6N5DC4'),p:'$8',d:'330 Ω (3 a stick, 1 for the gate) and 220 kΩ (2 a stick). No 220 kΩ? Any two <b>equal</b> values from 100 to 470 kΩ work.',sh:1}]},
  {id:'hw',t:'Stick hardware',sub:'Screws, nuts and washers are in the hardware store section.',items:[
   {n:'10 × 3 mm N52 magnets, 60-pack',u:AZ('B0GF7RLFXR'),p:'$9',d:'3 a stick.',b:[['any 10x3 N52 pack shipping from Amazon',S('10x3mm N52 neodymium disc magnets')]]},
   {n:'6 in 11-gauge landscape staples, 16-pack',u:AZ('B09SYY7992'),p:'$6.50',d:'3 per pad.',b:[['HOOPLE 100-pack',AZ('B07G3J6GRL')],['any garden centre',null]]}]},
@@ -114,9 +114,9 @@ const SECTIONS=[
  {id:'gate',t:'Timing gate',sub:'One post, a beam sensor in a box, and a 32 × 16 full-colour board. Build guide: <code>gate/README.md</code>. It also uses the third XIAO, a 330 Ω resistor, wire, heat-shrink and foam tape from above.',items:[
   {n:'Benewake TF-Luna LiDAR',u:AZ('B086MJQSLR'),p:'$27',d:'Check it includes its 6-wire cable. You cut the ends off, so their type doesn\'t matter.',b:[['youyeetoo kit',AZ('B088BBJ9SQ')]],chk:1},
   {n:'BTF-LIGHTING WS2812B 16 × 16 panels, 2-pack',u:AZ('B09XWQTZZN'),p:'$45–55',d:'Check: <b>16 × 16, 256 LEDs, WS2812B, 5 V</b>. 160 mm square each.',b:[['2 singles',AZ('B088BTYJH6')]],chk:1},
-  {n:'1 × Sanwa OBSF-30 arcade button',u:AZ('B005BZ421M'),p:'',d:'Just <b>one</b>. The switch is built in: solder a wire to each tab. No cables needed. Any 30 mm snap-in button works.'},
+  {n:'1 × Sanwa OBSF-30 arcade button',u:AZ('B005BZ421M'),p:'',d:'Just <b>one</b>, and it must be <b>30 mm</b>: a 24 mm OBSF-24 won\'t fit the lid. The switch is built in: solder a wire to each tab. No cables needed.'},
   {n:'3-pin JST SM extension cable, 1–2 m',u:S('BTF-LIGHTING 3 pin JST SM extension cable WS2812B'),p:'$8',d:'Plugs into panel 1\'s input lead. Cut the far plug off. Any 3-pin JST SM extension fits: it has a plug on each end.'},
-  {n:'USB-A to bare wire, 1 ft (your pick)',u:null,p:'',d:'Long enough: the bank straps to the pole right under the box. Check it\'s 22 AWG or thicker.'},
+  {n:'USB-A to bare wire, 1 ft (your pick)',u:null,p:'',d:'Must be a <b>male</b> USB-A plug (choose Male, not Female, on the Jienk listing). 1 ft is long enough: the bank straps under the box.',chk:1},
   {n:'Wago 221-415 lever connectors',u:AZ('B0107SYYGU'),p:'$18',d:'You need <b>2</b>. A smaller 221 assortment is fine if it has two 221-415s.',b:[['Wago 221 assortment',S('wago 221 assortment')]]},
   {n:'20,000 mAh power bank, USB-A 5 V ⎓ 3 A',u:S('INIU Carry P512 power bank'),p:'$25',d:'For example the INIU Carry P512. The <b>USB-A port</b> must say <b>5 V ⎓ 3 A</b>. A 2.4 A port works at lower brightness.',chk:1},
   {n:'1N4001 diodes',u:S('1N4001 diode'),p:'$6',d:'Only if the panels flicker (gate guide, Troubleshooting). Cheap insurance: ordering later takes a week.',opt:1},
