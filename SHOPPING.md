@@ -1,0 +1,96 @@
+# Timing gate shopping list
+
+A start gate and a finish gate, and an old tablet that shows the result.
+Nothing gets cut or soldered: every part plugs in, so anything that fails can go back.
+The gate boxes and the tablet hood get printed later.
+
+Tick-off version: `docs/shopping.html` (also published as a private page).
+
+**Before you pay:**
+
+- These links come from search results only, not from Amazon's own pages.
+- Check each item marked **check listing** against its notes.
+- Check each item says "Ships from Amazon" and has a delivery date you're happy with.
+- Make sure returns are allowed. Keep the boxes until the first bench test passes.
+- Prices are approximate.
+
+**Roughly $175 in all**, or about $155 if your Bosch tripod holds one gate.
+
+## Both gates
+
+The start gate and the finish gate use the same parts.
+
+| Item | Qty | ≈ Cost | Check |
+|---|---|---|---|
+| [Benewake TF-Luna LiDAR](https://www.amazon.com/dp/B086MJQSLR) (backup: [youyeetoo kit](https://www.amazon.com/dp/B088BBJ9SQ)) | 2 | $27 each | **Check listing.** Your stick cart already has one: change it to 2. In the photos, the cable's loose end must be **6 separate black sockets** (female Dupont). They push straight onto the ESP32's pins. |
+| [ESP32 dev boards, 3-pack](https://www.amazon.com/s?k=ESP32+WROOM-32+development+board+USB-C+30+pin+soldered+3+pack) (backup: [ShillehTek pre-soldered, CP2102, USB-C](https://shillehtek.com/products/esp32-wroom-dev-board-cp2102-usb-c-presoldered)) | 1 pack | $16–20 | **Check listing.** It must say **ESP32-WROOM-32** (not S2, S3 or C3), **pins already soldered**, and USB-C. 30-pin or 38-pin both work. One per gate, plus a spare. |
+| [Anker 321 Power Bank (PowerCore 5K)](https://www.amazon.com/s?k=Anker+321+Power+Bank+PowerCore+5K+A1112) | 2 | $14–18 each | **Check listing.** Model **A1112**: 97 × 46 × 22 mm, 5,200 mAh, with a USB-A port. Not "Fusion" or "MagGo". The gate boxes will be sized to it. |
+| [Short USB-A to USB-C cables, 3-pack](https://www.amazon.com/s?k=short+USB+A+to+USB+C+cable+1+ft+data+sync+3+pack) | 1 pack | $8–10 | Must say **data** or **sync**. Use these, not C-to-C: some of these boards don't power up from a C-to-C cable. |
+
+## Cheap insurance
+
+| Item | ≈ Cost | Why |
+|---|---|---|
+| [Dupont jumper wire kit (M-F, M-M, F-F)](https://www.amazon.com/s?k=ELEGOO+120pcs+dupont+jumper+wire) | $7 | It rescues a TF-Luna cable that ends in pins or is too short. |
+| [JST GH 1.25 mm 6-pin to female Dupont cable](https://www.amazon.com/s?k=JST+GH+1.25mm+6+pin+to+dupont+female+cable) | $7–9 | It rescues a TF-Luna that comes without the right cable. Skip it if both TF-Luna listings clearly show the socket cable. |
+| [USB-C to USB-A adapter](https://www.amazon.com/s?k=USB+C+male+to+USB+A+female+adapter) | $5 | Only if your computer has nothing but USB-C ports. |
+
+## Stands
+
+[Amazon Basics 50-inch lightweight tripod](https://www.amazon.com/s?k=Amazon+Basics+50+inch+lightweight+tripod): 2 at about $20–25 each.
+
+- With the legs closed, it stands about 16 in tall, so the beam sits at 18–24 in (shin to knee). That works best on grass.
+- A 6 in tabletop tripod puts the beam too close to the grass.
+- Your Bosch tripod can hold one gate if it goes down to about 2 ft. Then buy one tripod and a 5/8"-11 nut.
+
+## Hardware store and printing
+
+| Item | ≈ Cost | Notes |
+|---|---|---|
+| 3 × ¼"-20 hex nuts | $1 | One locks into each gate box so it screws onto a tripod, plus a spare. |
+| 8 × M3 × 10 mm Phillips pan-head screws | $2 | Four per box lid. |
+| 1 × 5/8"-11 hex nut | $1 | Only if a gate goes on the Bosch tripod. |
+| White PETG | — | About 150 g for both boxes. The white PETG in your stick cart covers it. No PLA: it sags in a hot car. |
+
+## Changes to your stick cart
+
+These apply if you're still building the sticks. If you're not, empty that cart except the TF-Luna and the white PETG.
+
+- **Change:** the TF-Luna to 2.
+- **Remove** these gate parts:
+  - 16 × 16 LED panels
+  - Sanwa arcade button
+  - 3-pin JST SM extension
+  - USB-A to bare-wire cable
+  - Wago 221-415 connectors
+  - 20,000 mAh power bank
+  - 1N4001 diodes
+- **Hardware store:**
+  - Skip the rebar stake and the 10 ft pipe. The sticks need only about 20 in of ¾ in PVC, so a 2 ft length is enough.
+  - Buy 2 M3 × 35 screws and 2 nuts instead of 8.
+- **Keep everything else.** The third XIAO becomes a spare. The soldering kit is now for the sticks only.
+
+## From this chat's first design
+
+Remove any of these you added to a cart. The one-post scoreboard is replaced.
+
+- P10 LED modules
+- 74HCT245 chip and socket, prototype boards, headers, shrouded box headers and ribbon cable
+- 30 mm arcade buttons
+- Steel flat bars, PVC pipe and rebar
+- USB-A bare-wire cable, Wagos and solid-core wire
+- Pinecil, USB-C charger, iron stand and solder
+
+## Later, not now
+
+- **Tablet hood and stand:** printed once you've picked the tablet. It will take a ¼"-20 nut, so it can go on a tripod or sit on a chair.
+- **LED result board:** an Adafruit Sparkle Motion (about $25) plus BTF 16 × 16 panels ($45–55 for two), with screw terminals and no soldering. It listens to the same radio messages as the tablet.
+- **More gates:** a split gate is one more TF-Luna, power bank, cable and tripod, about $65–70. The spare ESP32 covers the first one.
+
+**You already have:**
+
+- the old tablets
+- a computer to load the gate software over USB
+- the 3D printer
+- USB chargers
+- a small Phillips screwdriver

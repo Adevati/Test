@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing gate shopping list</title>
+<meta name="claude:search" content="A tick-off shopping list for a two-gate, no-solder sprint timing system: laser distance sensors, ESP32 boards, small power banks, USB cables and short tripods, with an old tablet as the result screen. Each item shows a price, what to check in the listing and a backup. A black result board with red dot-matrix digits counts down the dollars left to buy above one column of checkboxes. It also lists cart items to remove and add-ons for later.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&family=Doto:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a pick list for a parent shopping on a phone: short, exact, nothing to decode
+   IDEA    the result board at a track meet: what's left to buy reads like the finish clock
+   PICTURE the list itself, under a black board with red dot-matrix dollars left and items ticked
+   COLOUR  white (night: near-black), plain ink, one scoreboard red for the board, ticks and "check" tags
+   TYPE    Barlow Semi Condensed 400/600, Doto for the board digits; LAYOUT one calm column, sticky section chips */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0f12);--panel:light-dark(#f4f5f7,#161a1f);--line:light-dark(#e2e5e9,#262b32);--ink:light-dark(#121417,#eef1f4);--mute:light-dark(#59616a,#9aa3ad);--red:light-dark(#c8121a,#ff4a3d);--led:#ff3b30}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow Semi Condensed",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 64px}
+h1{font-weight:600;font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-weight:600;font-size:24px;line-height:1.15;margin:0}
+p{margin:0 0 12px}
+a{color:var(--red);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.lede{color:var(--mute);max-width:64ch}
+.board{background:#0b0c0e;border-radius:14px;padding:18px clamp(16px,3vw,24px);display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;margin:20px 0 8px;box-shadow:inset 0 0 0 1px #000,0 10px 30px -18px rgba(0,0,0,.6)}
+.digits{font-family:Doto,ui-monospace,monospace;font-weight:800;color:var(--led);line-height:.9;white-space:nowrap;text-shadow:0 0 16px rgba(255,59,48,.5)}
+.digits.big{font-size:clamp(52px,14vw,92px)}
+.digits.small{font-size:clamp(30px,7vw,44px);text-align:right}
+.board small{display:block;color:#a3aab3;font-size:14px;margin-top:8px}
+.board .r small{text-align:right}
+.pop{animation:pop .7s ease-out}
+@keyframes pop{0%{filter:brightness(2.2)}100%{filter:none}}
+.warn{border:1px solid var(--line);border-left:4px solid var(--red);background:var(--panel);border-radius:10px;padding:12px 14px;margin:16px 0 4px}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.chips{position:sticky;top:0;z-index:2;background:linear-gradient(var(--bg) 80%,transparent);display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px}
+.chips a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px}
+.chips a span{color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
+button.on{border-color:var(--red);color:var(--red)}
+section{margin-top:30px;scroll-margin-top:72px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.head small{color:var(--mute);white-space:nowrap;font-size:15px}
+.sub{color:var(--mute);font-size:16px;margin:2px 0 10px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 6px;border-top:1px solid var(--line);padding:12px 0}
+.item input{width:26px;height:26px;margin:1px 0 0 4px;accent-color:var(--red)}
+.item label{display:contents}
+.name{font-weight:600}
+.price{white-space:nowrap;color:var(--mute)}
+.meta{grid-column:2;font-size:16px;color:var(--mute)}
+.meta ul{margin:4px 0 0;padding-left:18px}
+.meta b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--mute);white-space:nowrap}
+.tag.chk{border-color:var(--red);color:var(--red)}
+.item.done .name,.item.done .name a{color:var(--mute);text-decoration:line-through}
+.hide-done .item.done{display:none}
+.empty{display:none;color:var(--mute);font-size:16px;padding:10px 0;border-top:1px solid var(--line)}
+.hide-done section.all .empty{display:block}
+.later{margin:0;padding:0;list-style:none}
+.later li{border-top:1px solid var(--line);padding:12px 0 12px 50px}
+.later b{display:block}
+.later span{color:var(--mute);font-size:16px}
+footer{margin-top:40px;color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+@media (max-width:420px){.board .r,.board .r small{text-align:left}.digits.small{text-align:left}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Timing gate shopping list</h1>
+  <p class="lede">A start gate and a finish gate, and an old tablet that shows the result. Nothing gets cut or soldered: every part plugs in, so anything that fails can go back. The gate boxes and the tablet hood get printed later.</p>
+
+  <div class="board" role="group" aria-label="Tally">
+    <div><div class="digits big" id="left">$0</div><small>left to buy, roughly</small></div>
+    <div class="r"><div class="digits small" id="count">0/0</div><small>ticked</small></div>
+  </div>
+
+  <div class="warn">
+    <b>Before you pay,</b> I could only see search results, not Amazon's pages. Check each item marked <span class="tag chk">check listing</span> against its notes, and look for:
+    <ul><li><b>"Ships from Amazon"</b> and a delivery date you're happy with</li><li>returns allowed (keep the boxes until the first test passes)</li></ul>
+    Prices are approximate.
+  </div>
+
+  <nav class="chips" id="chips" aria-label="Sections"></nav>
+  <div class="tools">
+    <button type="button" id="hide" aria-pressed="false">Hide ticked</button>
+    <button type="button" id="copy">Copy what's left</button>
+    <button type="button" id="reset">Untick all</button>
+  </div>
+  <p class="sub" id="note" role="status" aria-live="polite"></p>
+
+  <div id="list"></div>
+
+  <section id="later">
+    <div class="head"><h2>Later, not now</h2></div>
+    <p class="sub">Nothing below changes what you buy today.</p>
+    <ul class="later" id="laterlist"></ul>
+  </section>
+
+  <footer>
+    <p><b>You already have:</b> the old tablets, a computer to load the gate software over USB, the 3D printer, USB chargers and a small Phillips screwdriver.</p>
+    <p>The same list is in <code>SHOPPING.md</code> in the project. Ticks are saved in this browser only.</p>
+  </footer>
+</main>
+<script>
+{
+const AZ=a=>'https://www.amazon.com/dp/'+a, S=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q);
+const SECTIONS=[
+ {id:'gates',t:'Both gates',sub:'The start gate and the finish gate use the same parts.',items:[
+  {k:'luna',n:'Benewake TF-Luna LiDAR × 2',u:AZ('B086MJQSLR'),p:'$27 each',c:54,chk:1,d:'Your stick cart already has one: change it to <b>2</b>. In the photos, the loose end of the cable must be <b>6 separate black sockets</b> (female Dupont). They push straight onto the ESP32\'s pins. If it shows bare wires or a second small plug, also get the GH cable under "Cheap insurance".',b:[['youyeetoo TF-Luna kit',AZ('B088BBJ9SQ')]]},
+  {k:'esp',n:'ESP32 dev boards, 3-pack',u:S('ESP32 WROOM-32 development board USB-C 30 pin soldered 3 pack'),p:'$16–20',c:18,chk:1,d:'Must say <b>ESP32-WROOM-32</b> (not S2, S3 or C3), <b>pins already soldered</b>, and USB-C. 30-pin or 38-pin both work. One per gate, plus a spare for a dud or a third gate. Already ordered the ESP32 2-pack from this chat\'s first list? Then skip this.',b:[['ShillehTek pre-soldered ESP32 (CP2102, USB-C), 2 singles','https://shillehtek.com/products/esp32-wroom-dev-board-cp2102-usb-c-presoldered']]},
+  {k:'bank',n:'Anker 321 Power Bank (PowerCore 5K) × 2',u:S('Anker 321 Power Bank PowerCore 5K A1112'),p:'$14–18 each',c:32,chk:1,d:'Model <b>A1112</b>: 97 × 46 × 22 mm, 5,200 mAh, with a USB-A port. Not the "Fusion" or "MagGo" versions. The gate boxes will be sized to it, so if you pick a different bank, send me its size. My estimate is 12 hours or more per charge.'},
+  {k:'usb',n:'Short USB-A to USB-C cables, 3-pack',u:S('short USB A to USB C cable 1 ft data sync 3 pack'),p:'$8–10',c:9,d:'One per gate, and one to load the software from your computer. The listing must say <b>data</b> or <b>sync</b>, not just charging. Use these, not USB-C to USB-C: some of these boards don\'t power up from a C-to-C cable.'}]},
+ {id:'ins',t:'Cheap insurance',sub:'Each one turns a possible week of waiting into a five-minute fix.',items:[
+  {k:'jump',n:'Dupont jumper wire kit (M-F, M-M, F-F)',u:S('ELEGOO 120pcs dupont jumper wire'),p:'$7',c:7,d:'Saves you if a TF-Luna cable ends in pins instead of sockets, or is too short.'},
+  {k:'gh',n:'JST GH 1.25 mm 6-pin to female Dupont cable',u:S('JST GH 1.25mm 6 pin to dupont female cable'),p:'$7–9',c:8,chk:1,d:'Saves you if a TF-Luna comes without the right cable. Check the photos for <b>1.25 mm</b>, <b>6 pins</b> and <b>female</b> Dupont ends. Skip it if both TF-Luna listings clearly show the socket cable.'},
+  {k:'adp',n:'USB-C to USB-A adapter',u:S('USB C male to USB A female adapter'),p:'$5',c:0,opt:1,d:'Only if your computer has nothing but USB-C ports. The USB-A cable plugs into it.'}]},
+ {id:'stand',t:'Stands',items:[
+  {k:'tri',n:'Amazon Basics 50-inch lightweight tripod × 2',u:S('Amazon Basics 50 inch lightweight tripod'),p:'$20–25 each',c:44,d:'Legs closed, it stands about 16 in tall, so the beam sits at 18–24 in, shin to knee height. That works best on grass; a 6 in tabletop tripod puts the beam too close to it. Your Bosch tripod can hold one gate if it goes down to about 2 ft: then buy one tripod and the 5/8 in nut below.'}]},
+ {id:'store',t:'Hardware store and printing',items:[
+  {k:'nut',n:'3 × ¼"-20 hex nuts',p:'$1',c:1,d:'One locks into each gate box so it screws onto a tripod. One spare.'},
+  {k:'m3',n:'8 × M3 × 10 mm Phillips pan-head screws',p:'$2',c:2,d:'Four per box lid. Your stick list already has M3 × 10s: add 8 to that.'},
+  {k:'n58',n:'1 × 5/8"-11 hex nut',p:'$1',c:0,opt:1,d:'Only if a gate goes on the Bosch tripod.'},
+  {k:'petg',n:'White PETG',p:'in your stick cart',c:0,d:'Both gate boxes use about 150 g. The Sunlu white PETG in your stick cart covers them and the tablet hood. Not building the sticks? Buy one 1 kg spool ($15–20). No PLA: it sags in a hot car.'}]},
+ {id:'cart',t:'Changes to your stick cart',sub:'If you\'re still building the sticks. Not building them? Empty that cart except the TF-Luna and the white PETG.',items:[
+  {k:'x-panel',n:'Remove the 16 × 16 LED panels (2-pack)',p:'−$45–55',x:1,d:'The LED board is a later add-on. Buy them then.'},
+  {k:'x-btn',n:'Remove the Sanwa arcade button',x:1},
+  {k:'x-jst',n:'Remove the 3-pin JST SM extension cable',p:'−$8',x:1},
+  {k:'x-usb',n:'Remove the USB-A to bare-wire cable',x:1},
+  {k:'x-wago',n:'Remove the Wago 221-415 connectors',p:'−$18',x:1},
+  {k:'x-bank',n:'Remove the 20,000 mAh power bank',p:'−$25',x:1,d:'Each gate now carries its own small bank.'},
+  {k:'x-diode',n:'Remove the 1N4001 diodes',p:'−$6',x:1},
+  {k:'x-store',n:'Hardware store: skip the rebar stake and the 10 ft pipe',x:1,d:'The sticks need only about 20 in of ¾ in PVC, so a 2 ft length is enough. Buy <b>2</b> M3 × 35 screws and 2 nuts instead of 8: the gate\'s pole clamps are gone.'},
+  {k:'x-keep',n:'Keep everything else',x:1,d:'The third XIAO becomes a spare. The soldering kit and the black PETG are now for the sticks only: the gates need no soldering.'}]},
+ {id:'old',t:'From this chat\'s first design',sub:'Only if you added any of it to a cart. The one-post scoreboard is replaced, so remove:',items:[
+  {k:'o-p10',n:'P10 red LED modules',x:1},
+  {k:'o-245',n:'74HCT245 chip and socket, prototype boards, header pins, shrouded box headers, ribbon cable',x:1},
+  {k:'o-btn',n:'30 mm arcade buttons',x:1},
+  {k:'o-post',n:'Steel flat bars, PVC pipe and rebar stake',x:1},
+  {k:'o-wire',n:'USB-A bare-wire cable, Wago connectors and solid-core wire',x:1},
+  {k:'o-iron',n:'Pinecil iron, USB-C charger, iron stand and 63/37 solder',x:1,d:'Your stick cart has its own soldering station.'}]}
+];
+const LATER=[
+ ['Tablet hood and stand','Once you\'ve picked the tablet, send me its model (Settings, then About) and I\'ll design a printed sun hood for it. It will take a ¼"-20 nut, so it can go on a third tripod, or it can just sit on a chair.'],
+ ['LED result board','An Adafruit Sparkle Motion (about $25) and the BTF 16 × 16 panels (2-pack, $45–55), connected with screw terminals, no soldering. It listens to the same radio messages as the tablet, so nothing you buy now changes.'],
+ ['More gates','A split gate (say at 10 yd) is one more TF-Luna, power bank, cable and tripod: about $65–70. The spare ESP32 covers the first one.']
+];
+const KEY='tg-shop-v1';let ticked={};
+try{ticked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ticked={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticked))}catch(e){}};
+const link=(t,u)=>u?`<a href="${u}">${t}</a>`:t;
+function itemHTML(it){
+  const k=it.k,tags=(it.chk?'<span class="tag chk">check listing</span>':'')+(it.opt?'<span class="tag">only if needed</span>':'')+(it.x?'<span class="tag">cart edit</span>':'');
+  const backs=(it.b||[]).map(([t,u])=>`<li>Backup: ${link(t,u)}</li>`).join('');
+  return `<div class="item${ticked[k]?' done':''}" data-k="${k}"><label><input type="checkbox" id="c-${k}"${ticked[k]?' checked':''} aria-label="${it.n.replace(/"/g,'&quot;')}">
+  <div><span class="name">${link(it.n,it.u)}</span> ${it.p?`<span class="price">${it.p}</span>`:''}${tags}</div></label>
+  ${it.d||backs?`<div class="meta">${it.d||''}${backs?`<ul>${backs}</ul>`:''}</div>`:''}</div>`;
+}
+const $=id=>document.getElementById(id);
+const $list=$('list'),$left=$('left'),$count=$('count'),$chips=$('chips'),$note=$('note');
+function render(){
+  $list.innerHTML=SECTIONS.map(s=>`<section id="${s.id}"><div class="head"><h2>${s.t}</h2><small id="n-${s.id}"></small></div>
+  ${s.sub?`<p class="sub">${s.sub}</p>`:''}${s.items.map(itemHTML).join('')}<div class="empty">All ticked.</div></section>`).join('');
+  $('laterlist').innerHTML=LATER.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('');
+  tally(false);
+}
+function tally(flash){
+  let all=0,done=0,left=0;
+  for(const s of SECTIONS){let d=0;for(const it of s.items){all++;if(ticked[it.k]){d++;done++}else if(!it.opt)left+=it.c||0}
+    const n=$('n-'+s.id);if(n)n.textContent=d+' / '+s.items.length;
+    const sec=$(s.id);if(sec)sec.classList.toggle('all',d===s.items.length);}
+  $left.textContent='$'+left;$count.textContent=done+'/'+all;
+  if(flash){$left.classList.remove('pop');void $left.offsetWidth;$left.classList.add('pop')}
+  $chips.innerHTML=SECTIONS.map(s=>{const d=s.items.filter(it=>ticked[it.k]).length;return `<a href="#${s.id}">${s.t}<span>${d}/${s.items.length}</span></a>`}).join('')+'<a href="#later">Later</a>';
+}
+$list.addEventListener('change',e=>{const box=e.target.closest('input[type=checkbox]');if(!box)return;const row=box.closest('.item'),k=row.dataset.k;
+  if(box.checked)ticked[k]=1;else delete ticked[k];row.classList.toggle('done',box.checked);save();tally(true);});
+const $hide=$('hide');
+$hide.addEventListener('click',()=>{const on=document.body.classList.toggle('hide-done');$hide.classList.toggle('on',on);$hide.setAttribute('aria-pressed',on);$hide.textContent=on?'Show ticked':'Hide ticked';});
+$('reset').addEventListener('click',()=>{const b=$('reset');
+  if(b.dataset.arm){ticked={};save();render();b.textContent='Untick all';delete b.dataset.arm;$note.textContent='All unticked.';return}
+  b.dataset.arm=1;b.textContent='Tap again to untick all';setTimeout(()=>{delete b.dataset.arm;b.textContent='Untick all'},4000);});
+$('copy').addEventListener('click',async()=>{
+  const lines=[];for(const s of SECTIONS){const left=s.items.filter(it=>!ticked[it.k]);if(!left.length)continue;lines.push(s.t+':');
+    for(const it of left)lines.push('- '+it.n+(it.p?' ('+it.p+')':'')+(it.u?' '+it.u:''));lines.push('');}
+  const txt=lines.join('\n')||'Everything is ticked.';
+  try{await navigator.clipboard.writeText(txt);$note.textContent='Copied what\'s left.'}catch(e){$note.textContent='Copy was blocked here.'}});
+render();
+}
+</script>
+</body>
+</html>
