@@ -104,12 +104,13 @@ You have only PLA, and PLA softens in a hot car or in summer sun, so none of the
 
 You need these once. The gate uses the same ones.
 
-- [ ] **YIHUA 926 LED III soldering station** ([search](https://www.amazon.com/s?k=YIHUA+926+LED+III+soldering+station)), about $40–50
-  - 60 W, temperature controlled, and the **stand with brass-wool tip cleaner is included**.
-  - Backup: the WEP 926LED-III ([search](https://www.amazon.com/s?k=WEP+926LED-III+soldering+station)). It's the same station under another name.
-  - Check the listing includes the stand and says 110 V (US plug).
-- [ ] **Lead-free rosin-core solder, 0.8 mm, about 100 g:** Sn99.3 Cu0.7 or SAC305 ([search](https://www.amazon.com/s?k=lead+free+solder+0.8mm+rosin+core+SAC305)), about $10–15
+- [ ] **WEP 926LED V3 soldering station kit:** your pick, [B0BX2N258S](https://www.amazon.com/dp/B0BX2N258S)
+  - Temperature controlled, with a stand, a tip cleaner, 5 spare tips and a small spool of lead-free solder.
+  - Backup: the YIHUA 926 LED III ([search](https://www.amazon.com/s?k=YIHUA+926+LED+III+soldering+station)), which is the same station under another name.
+- [ ] **Lead-free rosin-core solder, 0.8 mm, 50–100 g:** Sn99.3 Cu0.7 or SAC305 ([search](https://www.amazon.com/s?k=lead+free+solder+0.8mm+rosin+core+SAC305)), about $8–12
+  - The kit's spool probably isn't enough. Its weight isn't listed, and kit spools are usually small. Both builds need about 10–15 g, plus some for practice joints.
   - Set the iron to **350–370 °C**.
+  - Keep the tip tinned, and let the station sleep between joints. Lead-free solder wears tips faster when they sit hot and dry.
   - Lead-free melts about 35 °C hotter than leaded solder and flows less easily. That's what the flux pen is for.
 - [ ] **No-clean flux pen:** MG Chemicals 835 or 836, or Kester 951 ([search](https://www.amazon.com/s?k=no+clean+flux+pen+MG+Chemicals)), about $8–12
   - With lead-free solder, it's worth it. Wipe it on the strip pads and the XIAO pads before soldering, and the solder flows onto them instead of balling up.
