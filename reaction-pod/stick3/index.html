@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Stick v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a maker's build sheet with a product reveal: exact, calm, a little cinematic
+   IDEA   a light column you plug together: show the real light patterns on the real CAD
+   PICTURE live 3D; the 144 LEDs run the firmware's own looks (idle, countdown, target, hit, miss)
+   COLOUR night grid #05080c (fixed, Tron mood), cyan #2fd9ff, orange #ff8a1f, white text
+   TYPE   Saira 300 titles / 400 body / 600 labels, tabular figures
+   LAYOUT viewer band first with controls beside it (stacked below on phones), then the build in lists */
+:root{color-scheme:dark;--bg:#05080c;--panel:#0b1118;--line:#1a2633;--ink:#e9f1f8;--mute:#8ea0b2;--blue:#2fd9ff;--orange:#ff8a1f;--good:#46f28c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-weight:400;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--mute);max-width:74ch}
+.wrap{max-width:1240px;margin:0 auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-block:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,#0a1520 0%,var(--bg) 70%)}
+.view{position:relative;height:min(74vh,700px);min-height:400px}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;text-align:center}
+#load b{display:block;width:220px;height:3px;background:var(--line);margin:10px auto 0;position:relative;overflow:hidden}
+#load b i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+#tip{position:absolute;z-index:3;pointer-events:none;padding:4px 10px;border:1px solid var(--line);background:#0b1118e6;border-radius:6px;font-size:13px;display:none;white-space:nowrap}
+.hud{position:absolute;z-index:2;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hudtop{position:absolute;z-index:2;left:14px;top:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+.hudtop>*{pointer-events:auto}
+#stat{pointer-events:none;margin-left:auto;padding:6px 12px;border-radius:8px;background:#0b1118d9;border:1px solid var(--line);font-size:14px;font-weight:600;min-height:20px}
+#stat:empty{display:none}
+#stat.hit{border-color:var(--good);color:var(--good);box-shadow:0 0 14px #46f28c55}
+#stat.ign{border-color:#ffb35c;color:#ffcf96}
+#stat.miss{border-color:#ff5a6e;color:#ff9aa6}
+.side{border-left:1px solid var(--line);background:#070c12cc;padding:16px;display:flex;flex-direction:column;gap:14px;max-height:min(74vh,700px);overflow:auto}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.mnote{font-size:14px;color:var(--ink);border-left:2px solid var(--blue);padding:2px 0 2px 10px;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1118}
+.seg button{all:unset;cursor:pointer;padding:0 14px;min-height:42px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#14212e;color:var(--ink);box-shadow:inset 0 -2px 0 var(--blue)}
+.seg button:focus-visible,.sw:focus-visible,.btn:focus-visible,.plist button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;border:2px solid #0000;display:grid;place-items:center}
+.sw::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.sw[data-c="5"]::after{background:conic-gradient(#2fd9ff,#2850ff,#a032ff,#ff28c8,#e8f4ff,#2fd9ff);box-shadow:none}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.swn{font-size:13px;color:var(--mute);margin-top:4px}
+.btn{all:unset;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;background:#0b1118;border:1px solid var(--line)}
+.btn.hit{background:var(--blue);color:#001018;border-color:var(--blue);box-shadow:0 0 18px #2fd9ff88}
+.btn[aria-pressed=true]{background:#14212e;box-shadow:inset 0 -2px 0 var(--blue)}
+.btn[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.plist{display:flex;flex-direction:column;gap:2px}
+.plist button{all:unset;cursor:pointer;display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;font-size:14px}
+.plist button:hover,.plist button[aria-pressed=true]{background:#132030}
+.plist i{width:12px;height:12px;border-radius:3px;background:var(--c);border:1px solid #ffffff30}
+.plist small{color:var(--mute);font-size:13px;text-align:right}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--bg);padding:14px 16px}
+.facts b{display:block;font-size:clamp(24px,2.4vw,30px);font-weight:300;line-height:1.1;white-space:nowrap}
+.facts span{color:var(--mute);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:clamp(16px,2vw,24px)}
+ul,ol{padding-left:1.3em;margin:0}li{margin:0 0 9px;max-width:72ch}
+ol.steps>li::marker{color:var(--blue);font-weight:600}
+.price{white-space:nowrap;font-weight:600}
+a{color:var(--blue);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.note{color:var(--mute);font-size:14px}
+.tot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.tot b{font-size:26px;font-weight:300;margin-right:8px;white-space:nowrap}
+code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:.35em;background:var(--c);box-shadow:0 0 8px var(--c)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line);max-height:none}.view{height:66vh}}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}#stat{margin-left:0}}
+@media(max-width:600px){.hud .btn{padding:0 13px}.seg button{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>Light Stick v3: plug it together</h1>
+  <p class="lede">A 22 cm Tron light stick for kids of about 6–14. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round the power bank in a spiral, under a clear tube. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick a colour, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
+</header>
+
+<section class="stage" aria-label="3D model">
+  <div class="view" id="view">
+    <div id="load">Loading parts <span id="loadtxt">0 MB</span><b><i id="bar"></i></b></div>
+    <div id="tip"></div>
+    <div class="hudtop">
+      <div class="seg" role="group" aria-label="Where it stands">
+        <button type="button" data-mount="ground" aria-pressed="true">Ground</button>
+        <button type="button" data-mount="grass" aria-pressed="false">Grass</button>
+        <button type="button" data-mount="rig" aria-pressed="false">Rig</button>
+      </div>
+      <button class="btn" id="kit" type="button" aria-pressed="false">Kit</button>
+    </div>
+    <div class="hud">
+      <button class="btn hit" id="count" type="button">▶ Countdown</button>
+      <button class="btn" id="slap" type="button">Slap</button>
+      <button class="btn" id="shake" type="button" hidden>Shake the bar</button>
+      <span id="stat" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <aside class="side">
+    <p class="mnote" id="mnote"></p>
+    <div><div class="lbl">Target colour (set from the phone page)</div><div class="sws" id="cols"></div><div class="swn" id="colname"></div></div>
+    <label class="chk"><input type="checkbox" id="xray"> X-ray: see the power bank, board and wiring</label>
+    <div><div class="lbl">Parts (tap to isolate)</div><div class="plist" id="plist"></div></div>
+  </aside>
+</section>
+
+<section class="band wrap" aria-label="Key figures">
+  <div class="facts">
+    <div><b>21.75 cm</b><span>tall: a Ø84 glowing tube on an 88 mm hex base</span></div>
+    <div><b>144</b><span>LEDs: one uncut 1 m strip in 5.7 turns</span></div>
+    <div><b>≈ 540 g</b><span>with its 5000 mAh power bank</span></div>
+    <div><b>16°</b><span>it tips past this: a light slap knocks it over</span></div>
+    <div><b>38 km/h</b><span>of wind to blow it over (52 on the grass pad)</span></div>
+    <div><b>≈ 13 h</b><span>idle, or about 3.5 h of drills, per charge</span></div>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>What it shows</h2>
+    <ul>
+      <li><b>Idle:</b> the top turn of the spiral breathes a dim cyan, so you can see it's on.</li>
+      <li><b>Countdown:</b> 3, 2, 1 in orange. The whole spiral, then the lower two thirds, then the lower third.</li>
+      <li><b>Target:</b> the whole spiral lights in the target colour. It drains from the top as the time runs out, and the top turn stays lit to the end.</li>
+      <li><b>Colours:</b> pick <span class="dot" style="--c:#2fd9ff"></span>cyan, <span class="dot" style="--c:#2850ff"></span>blue, <span class="dot" style="--c:#a032ff"></span>purple, <span class="dot" style="--c:#ff28c8"></span>pink, <span class="dot" style="--c:#e8f4ff"></span>white or <b>mix</b> on the phone page. Mix picks a new colour each time and never repeats one twice in a row. None of them looks like hit green, miss red or countdown orange.</li>
+      <li><b>Hit:</b> the whole spiral flashes green.</li>
+      <li><b>Miss:</b> red blinks when the time runs out.</li>
+      <li><b>Stand me up:</b> amber blinks while it lies on its side. After 30 s lying still, it drops to a small blip every 4 s.</li>
+      <li><b>No sensor:</b> magenta blinks. Check the sensor cable.</li>
+    </ul>
+    <p class="note">The viewer runs the same light patterns as the firmware (<code>looks.h</code>), shown brighter so the dim ones are visible. The real stick limits the strip to 1.5 A, so a lit target runs at about a third of full brightness. That is still bright indoors.</p>
+    <h2 style="margin-top:28px">A glow, not a row of dots</h2>
+    <ul>
+      <li><b>Distance does most of the work.</b> The diffuser sits 9.8 mm in front of the LEDs. Makers find that about 9 mm of air hides the dots whatever the material, and closer than that each LED shows as a bright spot.</li>
+      <li><b>Printed clear PETG is frosted,</b> not glass-clear: the layer lines scatter the light. You won't see the strip as a crisp object.</li>
+      <li><b>A parchment paper liner</b> evens it out further. Lightsaber builders use the same trick.</li>
+      <li><b>Test before the long print:</b> clip a piece of strip into <code>clip_test</code>, drop <code>glow_test</code> over it and run the bench test. Try it with and without the paper.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>How it counts a hit</h2>
+    <ul>
+      <li><b>On the ground:</b> a slap knocks it over, and it counts the hit as it tilts past 30°. The time is taken from when it <b>starts</b> to tip.</li>
+      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 52 km/h to blow it off. A slap still knocks it straight off.</li>
+      <li><b>On the rig:</b> it hangs upside down from a cord and swings at 1 Hz. A slap is a sudden jump in its swing rate. A shaking bar barely moves it, and the other stick on the bar vetoes it.</li>
+      <li><b>The same detection as v2:</b> v3 keeps the tested v2 code, the phone page (Wi-Fi <b>LightSticks</b>, <b>192.168.4.1</b>), the drills, the age settings and the rig tuning.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div class="card">
+    <h2>Parts to buy for two</h2>
+    <p class="note">Prices are estimates. Adafruit only takes back unopened items, so open one board and one sensor for the bench test and keep the second set sealed until it passes.</p>
+    <ul>
+      <li><span class="price">$50</span> 2 × <a href="https://www.adafruit.com/product/6100">Adafruit Sparkle Motion</a> (6100): an ESP32 board made for LED strips, with screw terminals and a 5 V data signal.</li>
+      <li><span class="price">$26</span> 2 × <a href="https://www.adafruit.com/product/3886">Adafruit MPU-6050, STEMMA QT</a> (3886): the motion sensor.</li>
+      <li><span class="price">$2</span> 2 × STEMMA QT cable, 100 mm (search Adafruit for "STEMMA QT cable 100mm"), and about $10 shipping.</li>
+      <li><span class="price">$34–44</span> 2 × <a href="https://www.amazon.com/dp/B01CDTEJR0">BTF-Lighting WS2812B</a>, 1 m, 144/m, IP30, 5 V. Don't cut it.</li>
+      <li><span class="price">$32–40</span> 2 × <a href="https://www.amazon.com/s?k=Anker+321+PowerCore+5K">Anker 321 PowerCore 5K</a> power bank.</li>
+      <li><span class="price">$7–9</span> <a href="https://www.amazon.com/s?k=usb+a+extension+on+off+switch+short">short USB-A extension with an on/off switch</a>, 2-pack. 30 cm or shorter is tidiest.</li>
+      <li><span class="price">$8</span> <a href="https://www.amazon.com/s?k=short+usb+a+to+usb+c+cable+6+inch">short USB-A to USB-C cable</a>, 2-pack, about 15 cm. A right-angle USB-C end fits best.</li>
+      <li><span class="price">$7–8</span> <a href="https://www.amazon.com/s?k=BTF-LIGHTING+JST+SM+3+pin+pigtail">JST SM 3-pin pigtails</a>: the plug that clicks into the strip.</li>
+      <li><span class="price">$15</span> 10 × 3 mm magnets, 6 in landscape staples, 6 × M3 × 10 pan-head screws and small zip ties. Skip any you already have from the v2 list.</li>
+    </ul>
+    <p class="tot"><b>≈ $190–210</b>for both sticks. Filament is extra: about 360 g of black PETG (and 120 g more for two grass pads), 320 g of clear PETG and a little TPU. Add a roll of parchment (baking) paper for the diffusers.</p>
+  </div>
+  <div class="card">
+    <h2>What to print on the Adventurer 5M</h2>
+    <p class="note">The stock 0.4 mm nozzle prints it all. No supports. PETG at 240 °C, bed 70 °C, 0.2 mm layers, with glue stick on the plate.</p>
+    <ul>
+      <li><b>First, three test pieces:</b> <code>clip_test.stl</code> in black (a ring of the core: the strip should click into its channel), <code>glow_test.stl</code> in clear (a ring of the diffuser that sits over it: check the glow), and <code>lock_test.stl</code> in black (the crown should twist on and click).</li>
+      <li><b>Body:</b> black PETG, upright, 3 walls, 20 % infill. About 9 hours each.</li>
+      <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar.</li>
+      <li><b>Diffuser:</b> clear PETG, upright, <b>5 walls</b> so it is solid. Printed clear PETG comes out frosted, not see-through. Line it with a sheet of parchment paper for an even glow (see the glow test).</li>
+      <li><b>Crown:</b> clear PETG, cap down, 100 %. <b>Keeper:</b> black PETG, ring down.</li>
+      <li><b>Foot ring:</b> TPU 95A at 20–25 mm/s. The <b>grass pad</b> is the v2 pad, unchanged.</li>
+    </ul>
+    <p class="note">The STLs are in <code>stick3/stl/print</code>, and the CAD is <code>stick3/stick3.scad</code>.</p>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Wiring: no soldering</h2>
+    <ul>
+      <li><b>Strip:</b> the pigtail clicks into the strip's input plug. Its 3 wires go into the board's screw terminals: red to <code>+</code>, green to <code>21</code>, white to <code>GND</code>. Tape off the strip's spare red and white wires separately.</li>
+      <li><b>Sensor:</b> STEMMA QT cable from the sensor to the board's STEMMA QT socket.</li>
+      <li><b>Power:</b> power bank USB-A → switch cable → USB-A to USB-C cable → board. <b>Use only the bank's USB-A port,</b> and set the board's power switch to <b>5V</b>.</li>
+      <li><b>Firmware:</b> Arduino IDE, "esp32 by Espressif", the Adafruit NeoPixel library, board "Adafruit Sparkle Motion". Run <code>BenchTest</code> on the table first, then load <code>LightStick3</code>.</li>
+      <li><b>Charging:</b> twist the crown off, lift out the keeper, and plug a phone charger into the bank. Leave the stick switched off.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Build it</h2>
+    <ol class="steps">
+      <li><b>Bench test</b> one set on the table before printing: every LED, the sensor and the Boot button.</li>
+      <li><b>Wind the strip.</b> Feed its input wires in through the bottom slot, then click the strip into the spiral channel turn by turn, backing left on. Tuck the far end into the top slot.</li>
+      <li><b>Fill the dish.</b> Press in the 3 magnets. Snap the board onto its 4 corner posts, with its USB-C end away from the strip's wires. Zip-tie the sensor (chip up) and the switch box (button facing out).</li>
+      <li><b>Close the base.</b> Wire it all up. Fit the body over the dish with its window over the switch, fix it with 3 × M3 × 10 screws, and press on the foot ring.</li>
+      <li><b>Load the power.</b> Plug the switch cable into the bank, lower the bank into the core with its ports up, and add the keeper. Slide on the diffuser, lined with parchment paper, and twist on the crown.</li>
+    </ol>
+    <p class="note">The full guide is in <code>stick3/README.md</code>.</p>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------- content -----------------
+// Stick parts are in stick coordinates (floor z 0); rig parts in bar coordinates. kit: group in the laid-out view.
+const PARTS=[
+ {id:'crown',name:'Crown, twist lock',kind:'crown',mat:'Clear PETG',size:'Ø88 × 12.7',kit:'crown'},
+ {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'crown'},
+ {id:'diffuser',name:'Diffuser tube',kind:'diffuser',mat:'Clear PETG, 5 walls',size:'Ø84 × 157',kit:'diffuser'},
+ {id:'keeper',name:'Keeper',kind:'black',mat:'Black PETG',size:'holds the bank down',kit:'keeper'},
+ {id:'body',name:'Body and core',kind:'black',mat:'Black PETG',size:'88 × 100 × 195',kit:'body'},
+ {id:'dish',name:'Dish',kind:'black',mat:'Black PETG, 100 %',size:'88 × 100 × 29',kit:'dish'},
+ {id:'foot',name:'Foot ring',kind:'tpu',mat:'TPU 95A',size:'Ø57.8 × 3',kit:'foot'},
+ {id:'strip',name:'LED strip, 144 LEDs',kind:'strip',size:'1 m, uncut',kit:'body',ghost:1},
+ {id:'leds',name:'LEDs',kind:'leds',nolist:1,kit:'body',ghost:1},
+ {id:'bank',name:'Anker 321 power bank',kind:'ghost',c:'#c9cfd6',size:'97 × 46 × 22',kit:'bank',ghost:1},
+ {id:'plug',name:'Switch cable, USB-A plug',kind:'ghost',c:'#5b6470',kit:'bank',ghost:1},
+ {id:'board',name:'Adafruit Sparkle Motion',kind:'ghost',c:'#2a3340',size:'45 × 33',kit:'dish',ghost:1},
+ {id:'usb_plug',name:'USB-C plug',kind:'ghost',c:'#5b6470',kit:'dish',ghost:1},
+ {id:'usb_joint',name:'USB-A to USB-C cable joint',kind:'ghost',c:'#5b6470',kit:'dish',ghost:1},
+ {id:'imu',name:'MPU-6050 motion sensor',kind:'ghost',c:'#2a6fd6',size:'26 × 18',kit:'dish',ghost:1},
+ {id:'switchbox',name:'On/off switch',kind:'ghost',c:'#d04a4a',size:'in its window',kit:'dish',ghost:1},
+ {id:'screws',name:'3 × M3 × 10 screws',kind:'metal',kit:'dish',ghost:1},
+ {id:'magnets',name:'3 magnets, 10 × 3 mm',kind:'metal',size:'in the dish',kit:'dish',ghost:1},
+ {id:'pad',name:'Grass pad (v2)',kind:'black',mat:'Black PETG',size:'156 × 177 × 5.8',kit:'pad',grass:1},
+ {id:'pad_washer',name:'2 in steel washer, sealed in',kind:'metal',size:'Ø50.8 × 2',kit:'washer',grass:1,ghost:1},
+ {id:'staples',name:'3 landscape staples',kind:'metal',size:'6 in, flush',grass:1,nokit:1},
+ {id:'rig_cord',name:'Paracord loops',kind:'cord',mat:'4 mm paracord',rig:1},
+ {id:'rig_carabiner',name:'Carabiner',kind:'metal',mat:'Aluminium',rig:1}];
+const KIT=['foot','dish','body','bank','keeper','diffuser','crown'],KIT2=['pad','washer'];
+const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it counts the hit at 30° of tilt. It lands on a flat of the hex base and the rim of the crown, so the tube stays off the floor.',
+  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 52 km/h to blow it over, not 38. A slap still knocks it straight off.',
+  rig:'Hangs upside down from a paracord loop and a carabiner, base up, crown down. A slap makes it swing at about 1 Hz. A shaking bar barely moves it.',
+  kit:'Every part laid out: foot ring, dish with the board, sensor, switch and magnets, the body with the strip wound on, the power bank and its plug, the keeper, the diffuser and the crown. In front: the grass pad and its washer.'};
+// the firmware's colours (looks.h)
+const C={CYAN:[47,217,255],GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31],AMBER:[255,120,0],WHITE:[232,244,255],MAGENTA:[255,0,200]};
+const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['White',[232,244,255]]];
+const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
+const KC={black:'#2a2f36',crown:'#5fe3ff',diffuser:'#5fe3ff',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
+// geometry from stick3.scad (part "info") and tools/check_stick3.py
+const N=144,CROWN=26,HEL={r:29.4,a0:240,turns:5.68578,z0:69,z1:190,len:1020};
+const D2R=Math.PI/180,PIV=28.5,PAD_T=5,RIG_DROP=135,TH_F=90.01*D2R,TH_G=91.43*D2R;
+const HULL=[[28.5,0,0],[31,2,0],[44,15,0],[43.98,216.5,1]];   // outline on the falling side: r, z, beyond the pad?
+const DIFF={r:41,z0:55.2,z1:212.5};
+
+const state={mount:'ground',kit:false,xray:false,iso:null,choice:0,last:-1,tip:0,swing:0,shakeY:0,kitK:0,
+  look:'idle',lookT0:0,target:TARGETS[0][1],targetName:'Cyan',drill:false,fallen:false,fallT:0};
+
+function renderSide(){
+  $('#cols').innerHTML=[0,1,2,3,4,5].map(i=>`<button type="button" class="sw" data-c="${i}" style="--c:${SWC[i]||'#fff'}" aria-label="${i<5?TARGETS[i][0]:'Mix'}" aria-pressed="${state.choice===i}"></button>`).join('');
+  $('#colname').textContent=state.choice<5?TARGETS[state.choice][0]:'Mix: a new colour each time';
+  $('#mnote').textContent=NOTE[state.kit?'kit':state.mount];
+  $$('[data-mount]').forEach(b=>b.setAttribute('aria-pressed',!state.kit&&b.dataset.mount===state.mount));
+  $('#kit').setAttribute('aria-pressed',state.kit);
+  $('#shake').hidden=state.mount!=='rig'||state.kit;
+  $('#slap').hidden=$('#count').hidden=state.kit;
+  $('#plist').innerHTML=PARTS.filter(p=>!p.nolist&&visible(p)).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${p.c||KC[p.kind]}"></i><span>${esc(p.name)}</span><small>${esc(p.size||p.mat||'')}</small></button>`).join('');
+}
+function visible(p){
+  if(p.rig)return state.mount==='rig'&&!state.kit;
+  if(p.grass){if(state.kit)return !p.nokit;if(state.mount!=='grass')return false}
+  if(p.ghost&&!state.xray&&!state.kit&&p.id!=='strip'&&p.id!=='leds')return false;
+  return true;
+}
+renderSide();
+
+// ---------------- the firmware's looks (a port of looks.h render) -----------------
+const LED=new Float32Array(N*3);   // 0..1 per channel, before the display boost
+const pulse=(t,p)=>0.5-0.5*Math.cos(2*Math.PI*(t%p)/p);
+function setLed(i,c,k){LED[i*3]=c[0]/255*k;LED[i*3+1]=c[1]/255*k;LED[i*3+2]=c[2]/255*k}
+function range(a,b,c,k){for(let i=a;i<b;i++)setLed(i,c,k)}
+const LOOK_MS={hit:450,miss:700,countdown:3000,show:1200};
+const TARGET_MS=4000;   // the viewer gives you 4 s to slap (the phone page sets the real time)
+function render(now){
+  LED.fill(0);const t=now-state.lookT0,body=N-CROWN;
+  switch(state.look){
+  case 'target':{const left=Math.max(0,1-t/TARGET_MS);range(0,Math.ceil(body*left),state.target,1);range(body,N,state.target,1);break}
+  case 'hit':range(0,N,C.GREEN,1-0.5*Math.min(1,t/450));break;
+  case 'miss':if(Math.floor(t/140)%2===0)range(0,N,C.RED,1);break;
+  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),top=N-Math.floor(s*N/3),ms=t%1000;range(0,top,C.ORANGE,ms<600?1-ms/600:0);break}
+  case 'show':range(0,N,state.target,0.8);break;
+  default:
+    if(state.fallen){const still=now-state.fallT;
+      if(!state.drill&&still>30000){if(now%4000<200)setLed(N-1,C.AMBER,0.1)}
+      else if(Math.floor(now/400)%2)range(0,N,C.AMBER,0.25)}
+    else if(state.drill)range(body,N,C.CYAN,0.06);
+    else range(body,N,C.CYAN,0.02+0.06*pulse(now,3000));
+  }
+}
+function pickColor(){
+  if(state.choice<5)return state.choice;
+  if(state.last<0)return Math.floor(Math.random()*5);
+  const k=Math.floor(Math.random()*4);return k>=state.last?k+1:k;
+}
+function setLook(l,now){state.look=l;state.lookT0=now}
+
+// ---------------- 3D -----------------
+const view=$('#view');
+let THREE,api;
+try{
+  THREE=await import('three');
+  const [{OrbitControls},BGU,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RoomEnvironment}]=await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),import('three/addons/utils/BufferGeometryUtils.js'),
+    import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/environments/RoomEnvironment.js')]);
+  api={OrbitControls,BGU,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment};
+}catch(e){$('#load').textContent='3D viewer could not load (no network access to the three.js CDN). The text below is complete.';throw e}
+
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.85;
+view.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#05080c');scene.fog=new THREE.Fog('#05080c',500,1500);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new api.RoomEnvironment(),0.04).texture;const ENV=0.28;
+const cam=new THREE.PerspectiveCamera(32,1,1,9000);
+const ctl=new api.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=60;ctl.maxDistance=5000;
+scene.add(new THREE.HemisphereLight('#cfe6f5','#05080c',0.2));
+const key=new THREE.DirectionalLight('#ffffff',1.1);key.position.set(120,220,160);scene.add(key);
+const rim=new THREE.DirectionalLight('#9fdcff',0.6);rim.position.set(-200,90,-180);scene.add(rim);
+const grid=new THREE.GridHelper(6000,150,'#1d9fd0','#0c3346');grid.material.transparent=true;grid.material.opacity=0.55;scene.add(grid);
+const gridG=new THREE.GridHelper(6000,150,'#46f28c','#1f7a45');gridG.material.transparent=true;gridG.material.opacity=0.55;gridG.position.y=0.4;scene.add(gridG);
+const lawn=new THREE.Mesh(new THREE.CircleGeometry(3000,72),new THREE.MeshStandardMaterial({color:'#123d22',roughness:1,envMapIntensity:0.2}));
+lawn.rotation.x=-Math.PI/2;lawn.position.y=-0.5;scene.add(lawn);gridG.visible=lawn.visible=false;
+const gc=document.createElement('canvas');gc.width=gc.height=128;{const g=gc.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.2}));
+glow.rotation.x=-Math.PI/2;glow.position.y=0.3;scene.add(glow);
+
+const comp=new api.EffectComposer(R);comp.addPass(new api.RenderPass(scene,cam));
+const bloom=new api.UnrealBloomPass(new THREE.Vector2(256,256),0.55,0.25,0.6);comp.addPass(bloom);comp.addPass(new api.OutputPass());
+
+// CAD is Z-up: everything below lives in root.  move: the rig bar and everything hung on it (for the shake).
+// swing: turns about the bar axis.  hang: cord, carabiner and the upside-down stick.  S: the stick.
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const G={};for(const k of ['move','rig','swing','hang','S','pad'])G[k]=new THREE.Group();
+root.add(G.move);G.move.add(G.rig);G.move.add(G.swing);G.swing.add(G.hang);root.add(G.S);root.add(G.pad);
+
+const steel=new THREE.MeshStandardMaterial({color:'#3a4552',metalness:0.85,roughness:0.38,envMapIntensity:0.6});
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(20.32,20.32,1640,64),steel);b.rotation.z=Math.PI/2;b.userData.part={name:'Rig bar, 1.6 in steel'};G.rig.add(b);
+ for(const x of [-820,820]){const u=new THREE.Mesh(new THREE.BoxGeometry(60,60,2370),steel);u.position.set(x,0,-1150);G.rig.add(u)}}
+const RIG_FLOOR=-2300;
+
+const mats={
+ black:()=>new THREE.MeshPhysicalMaterial({color:'#121418',roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5}),
+ tpu:()=>new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:0.9}),
+ cord:()=>new THREE.MeshStandardMaterial({color:'#2a3038',roughness:0.95}),
+ crown:()=>new THREE.MeshStandardMaterial({color:'#8a969e',roughness:0.35,transparent:true,opacity:0.9,emissive:'#000'}),
+ v:()=>new THREE.MeshStandardMaterial({color:'#c9d6e2',roughness:0.5,emissive:'#000'}),
+ diffuser:()=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.88,depthWrite:false}),
+ strip:()=>new THREE.MeshStandardMaterial({color:'#15181c',roughness:0.6}),   // black PCB
+ leds:()=>new THREE.MeshBasicMaterial({vertexColors:true}),
+ metal:()=>new THREE.MeshStandardMaterial({color:'#9aa6b2',metalness:0.85,roughness:0.3,envMapIntensity:1}),
+ ghost:p=>new THREE.MeshStandardMaterial({color:p.c,roughness:0.6})
+};
+for(const k in mats){const f=mats[k];mats[k]=p=>{const m=f(p);m.side=THREE.DoubleSide;if('envMapIntensity' in m)m.envMapIntensity=ENV;return m}}
+
+const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
+function geom(buf){const d=JSON.parse(new TextDecoder().decode(buf));const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b64(d.v)),3));g.setIndex(new THREE.BufferAttribute(d.w===16?new Uint16Array(b64(d.i)):new Uint32Array(b64(d.i)),1));
+  return api.BGU.toCreasedNormals(g,Math.PI/7);}
+async function fetchAll(ids){
+  let got=0,done=0;const bufs={};
+  await Promise.all(ids.map(async id=>{const r=await fetch(`mesh/${id}.json`);if(!r.ok)throw new Error(id+' '+r.status);
+    const rd=r.body.getReader();const parts=[];let n=0;for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);n+=value.length;got+=value.length;$('#loadtxt').textContent=(got/1048576).toFixed(1)+' MB';}
+    const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}bufs[id]=b.buffer;$('#bar').style.width=Math.round(100*++done/ids.length)+'%';}));
+  return bufs;
+}
+let bufs;
+try{bufs=await fetchAll(PARTS.map(p=>p.id))}catch(e){$('#load').textContent='Could not load the part meshes: '+e.message;throw e}
+
+// LED centres along the spiral (stick3.scad: leds())
+const LC=[];for(let i=0;i<N;i++){const u=(3.47+6.944*i)/HEL.len,a=(HEL.a0+360*HEL.turns*u)*D2R;LC.push([HEL.r*Math.cos(a),HEL.r*Math.sin(a),HEL.z0+(HEL.z1-HEL.z0)*u,a])}
+// the diffuser: a fine tube whose vertex colours are worked out from the LEDs behind it
+function diffuserGeom(){
+  const g=new THREE.CylinderGeometry(DIFF.r,DIFF.r,DIFF.z1-DIFF.z0,180,110,true);g.rotateX(Math.PI/2);g.translate(0,0,(DIFF.z0+DIFF.z1)/2);
+  const p=g.attributes.position,n=p.count,W=[],S=5.5;
+  for(let v=0;v<n;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v),a=Math.atan2(y,x),list=[];
+    for(let i=0;i<N;i++){const dz=z-LC[i][2];if(Math.abs(dz)>3*S)continue;let da=a-LC[i][3];da=Math.atan2(Math.sin(da),Math.cos(da));const ds=da*DIFF.r;
+      if(Math.abs(ds)>3*S)continue;const w=Math.exp(-(dz*dz+ds*ds)/(2*S*S));if(w>0.03)list.push(i,w)}
+    W.push(list)}
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));g.userData.W=W;return g;
+}
+const objs={};
+for(const p of PARTS){let g=p.id==='diffuser'?diffuserGeom():geom(bufs[p.id]);g.computeBoundingBox();
+  if(p.id==='leds'){const pos=g.attributes.position,col=new Float32Array(pos.count*3),idx=new Uint16Array(pos.count);
+    for(let v=0;v<pos.count;v++){let best=0,bd=1e9;for(let i=0;i<N;i++){const d=(pos.getX(v)-LC[i][0])**2+(pos.getY(v)-LC[i][1])**2+(pos.getZ(v)-LC[i][2])**2;if(d<bd){bd=d;best=i}}idx[v]=best}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));g.userData.idx=idx}
+  const o=new THREE.Mesh(g,mats[p.kind](p));o.userData.part=p;
+  if(p.id==='diffuser')o.renderOrder=2;
+  (p.rig?G.hang:p.grass?G.pad:G.S).add(o);objs[p.id]=o;
+  if(p.kind==='black'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55}));e.userData.edge=1;o.add(e)}}
+// kit layout: each group stands on the floor in a row, in build order
+const KOFF={};let KIT_HALF=400;{
+  const box={};for(const p of PARTS){if(!p.kit)continue;(box[p.kit]??=new THREE.Box3()).union(objs[p.id].geometry.boundingBox)}
+  const lay=(keys,y)=>{const gap=30,w=keys.map(k=>box[k].max.x-box[k].min.x),tot=w.reduce((a,b)=>a+b,0)+gap*(keys.length-1);let x=-tot/2;
+    keys.forEach((k,i)=>{const b=box[k],c=b.getCenter(new THREE.Vector3());KOFF[k]=new THREE.Vector3(x+w[i]/2-c.x,y-c.y,-b.min.z);x+=w[i]+gap});return tot/2};
+  KIT_HALF=lay(KIT,0);lay(KIT2,-200);
+}
+const pl=new THREE.PointLight('#2fd9ff',0,420,2);G.S.add(pl);pl.position.set(0,0,140);
+$('#load').remove();
+
+// ---------------- LEDs -> scene -----------------
+const SHOW=k=>Math.pow(Math.min(1,k),0.6);   // display boost: the dim idle glow stays visible
+const BASE=[0.07,0.085,0.095];               // the unlit diffuser
+function applyLight(){
+  const xr=state.xray&&!state.kit;
+  // LED chips
+  const lg=objs.leds.geometry,li=lg.userData.idx,lc=lg.attributes.color;
+  for(let v=0;v<li.length;v++){const i=li[v]*3;const on=LED[i]+LED[i+1]+LED[i+2]>0;
+    lc.array[v*3]=on?SHOW(LED[i]):0.25;lc.array[v*3+1]=on?SHOW(LED[i+1]):0.24;lc.array[v*3+2]=on?SHOW(LED[i+2]):0.22}
+  lc.needsUpdate=true;
+  // diffuser
+  const dg=objs.diffuser.geometry,W=dg.userData.W,dc=dg.attributes.color.array,gain=xr?0.35:0.75;
+  for(let v=0;v<W.length;v++){const l=W[v];let r=0,g=0,b=0;
+    for(let j=0;j<l.length;j+=2){const i=l[j]*3,w=l[j+1];r+=w*SHOW(LED[i]);g+=w*SHOW(LED[i+1]);b+=w*SHOW(LED[i+2])}
+    dc[v*3]=Math.min(1,BASE[0]+gain*r);dc[v*3+1]=Math.min(1,BASE[1]+gain*g);dc[v*3+2]=Math.min(1,BASE[2]+gain*b)}
+  dg.attributes.color.needsUpdate=true;
+  // crown and V: lit by the top turn
+  let cr=0,cg=0,cb=0;for(let i=N-CROWN;i<N;i++){cr+=SHOW(LED[i*3]);cg+=SHOW(LED[i*3+1]);cb+=SHOW(LED[i*3+2])}
+  cr/=CROWN;cg/=CROWN;cb/=CROWN;objs.crown.material.emissive.setRGB(cr*0.55,cg*0.55,cb*0.55);objs.v_mark.material.emissive.setRGB(cr*1.4,cg*1.4,cb*1.4);
+  // the light it throws
+  let ar=0,ag=0,ab=0;for(let i=0;i<N*3;i+=3){ar+=LED[i];ag+=LED[i+1];ab+=LED[i+2]}
+  const s=Math.max(ar,ag,ab)/N;
+  if(s>0.002){pl.color.setRGB(ar/N/s,ag/N/s,ab/N/s);glow.material.color.copy(pl.color)}
+  pl.intensity=state.kit?0:2600*Math.min(1,SHOW(s));
+  glow.visible=state.mount!=='rig'&&!state.kit;glow.position.y=state.mount==='grass'?PAD_T+0.3:0.3;glow.material.opacity=0.28*SHOW(s);glow.scale.set(260,260,1);
+}
+
+function applyVis(){
+  G.rig.visible=state.mount==='rig'&&!state.kit;
+  const onGrass=state.mount==='grass'&&!state.kit;grid.visible=!onGrass;gridG.visible=lawn.visible=onGrass;
+  const lt=state.xray;if(lawn.material.transparent!==lt){lawn.material.transparent=lt;lawn.material.depthWrite=!lt;lawn.material.needsUpdate=true}lawn.material.opacity=lt?0.45:1;
+  for(const p of PARTS){const o=objs[p.id];o.visible=visible(p);
+    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='crown')&&!(p.id==='leds'&&state.iso==='strip');
+    const shell=!p.ghost&&!p.rig&&p.kind!=='v';const xr=state.xray&&shell&&!state.kit;
+    o.traverse(n=>{if(!n.material)return;const edge=n.userData.edge;
+      let op=n.isMesh?(p.kind==='diffuser'?0.88:p.kind==='crown'?0.9:1):0.55;
+      if(xr)op=n.isMesh?(p.kind==='diffuser'?0.35:0.14):0.22;
+      if(iso)op=n.isMesh?0.07:0;
+      const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;
+      n.material.depthWrite=edge||p.kind==='diffuser'?false:!(iso||xr);});}
+}
+const thFall=()=>state.mount==='grass'?TH_G:TH_F;
+// how far the stick must rise, turned th about its foot edge, so no part of it goes through the floor
+function lift(th,grass){let L=0;for(const [x,z,far] of HULL){const t=(x-PIV)*Math.sin(th)-z*Math.cos(th)-(grass&&far?PAD_T:0);if(t>L)L=t}return L}
+function pose(){
+  const S=G.S;
+  if(state.mount==='rig'&&!state.kit){
+    if(S.parent!==G.hang)G.hang.add(S);
+    S.position.set(0,0,-RIG_DROP);S.rotation.set(Math.PI,0,0);
+  }else{
+    if(S.parent!==root)root.add(S);
+    const g=state.mount==='grass'&&!state.kit,th=state.tip,L=lift(th,g);
+    S.position.set(PIV-PIV*Math.cos(th),0,PIV*Math.sin(th)+L+(g?PAD_T:0));S.rotation.set(0,th,0);
+  }
+  G.pad.position.z=state.mount==='grass'&&!state.kit?PAD_T:0;
+  G.swing.rotation.x=state.swing;G.move.position.y=state.shakeY;
+  const k=state.kitK;for(const p of PARTS){if(!p.kit)continue;objs[p.id].position.copy(KOFF[p.kit]).multiplyScalar(k)}
+  grid.position.y=state.mount==='rig'&&!state.kit?RIG_FLOOR:0;
+}
+function camPreset(){
+  if(state.kit){const half=KIT_HALF,d=Math.max(700,half/Math.tan(cam.fov*D2R/2)/Math.min(cam.aspect,1.7));
+    return [[-0.08*d,0.3*d+80,0.95*d+60],[0,70,60],[d*0.8,d*3]]}
+  if(state.mount==='rig')return [[-400,-60,820],[0,-250,0],[800,3400]];
+  if(state.mount==='grass')return [[-330,280,640],[50,95,0],[650,3000]];
+  return [[-290,250,560],[50,100,0],[600,2800]];
+}
+function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
+let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function sync(c){renderSide();pose();applyVis();if(c)frameCam();}
+
+// ---------------- animations -----------------
+let anim=null;
+const stat=$('#stat');function say(t,cls=''){stat.textContent=t;stat.className=cls}
+function reset(now){anim=null;state.tip=0;state.swing=0;state.shakeY=0;state.fallen=false;state.drill=false;setLook('idle',now);say('')}
+function step(now){
+  // the firmware's look timers
+  const lt=now-state.lookT0;
+  if(state.look==='countdown'&&lt>=LOOK_MS.countdown){setLook('target',now);say(`Target lit in ${state.targetName.toLowerCase()}: slap it before the light runs out`)}
+  else if(state.look==='target'&&lt>=TARGET_MS){setLook('miss',now);say('Miss: the time ran out','miss')}
+  else if(state.look==='hit'&&lt>=LOOK_MS.hit){setLook('idle',now)}
+  else if(state.look==='miss'&&lt>=LOOK_MS.miss){setLook('idle',now);state.drill=false;if(!anim)say('')}
+  else if(state.look==='show'&&lt>=LOOK_MS.show){setLook('idle',now)}
+  if(!anim)return;const d=(now-anim.t0)/1000;
+  if(anim.type==='tip'){            // falls about the foot edge, lies there, then someone stands it up
+    const Tf=0.6,TF=thFall();
+    if(d<Tf){state.tip=TF*Math.pow(d/Tf,2);const deg=state.tip/D2R;
+      if(deg>=30&&!anim.hit){anim.hit=1;anim.lit?(setLook('hit',now),say('HIT: tilted past 30°','hit')):say('Knocked over, but it wasn\'t lit: no hit','ign')}}
+    else if(d<Tf+0.14){state.tip=TF-2.5*D2R*Math.sin(Math.PI*(d-Tf)/0.14)}
+    else if(d<Tf+3.0){state.tip=TF;if(!state.fallen){state.fallen=true;state.fallT=now;state.drill=false;say('Down: it blinks amber until someone stands it up')}}
+    else if(d<Tf+3.9){state.tip=TF*(1-ease((d-Tf-3.0)/0.9));state.fallen=false;say('Stood up: ready when it is still for 1 s')}
+    else{state.tip=0;anim=null;say('Ready')}
+  }else if(anim.type==='swing'){    // slap: a sudden jump in spin, then a damped 1 Hz swing
+    const w=2*Math.PI*1.03,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
+    state.swing=A*e*Math.sin(w*d);const rate=Math.abs(A*e*(w*Math.cos(w*d)-Math.sin(w*d)/tau))/D2R;
+    if(!anim.hit&&d>0.04){anim.hit=1;anim.lit?(setLook('hit',now),say(`HIT: spin jumped to ${Math.round(A*w/D2R)}°/s`,'hit')):say('Swinging, but it wasn\'t lit: no hit','ign')}
+    else if(anim.hit&&d>1.2&&anim.lit)say(`Swinging ${rate.toFixed(0)}°/s: already counted`);
+    if(d>6.5){state.swing=0;anim=null;say('Ready')}
+  }else if(anim.type==='shake'){    // bar rattles at 6 Hz; the slow pendulum barely follows
+    const e=Math.exp(-d/0.7),w=2*Math.PI*1.03;
+    state.shakeY=7*e*Math.sin(2*Math.PI*6*d);state.swing=2.2*D2R*Math.exp(-d/2.2)*Math.sin(w*d);
+    anim.peak=Math.max(anim.peak||0,Math.abs(2.2*w*Math.exp(-d/2.2)*Math.cos(w*d)));
+    if(d<3.2)say(`Bar shake: the stick peaks at ${anim.peak.toFixed(0)}°/s. Ignored: a hit needs 70°/s.`,'ign');
+    if(d>4){state.shakeY=0;state.swing=0;anim=null;say('')}
+  }
+}
+
+// ---------------- controls -----------------
+const now=()=>performance.now();
+$('#cols').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;state.choice=+b.dataset.c;
+  if(state.choice<5){state.target=TARGETS[state.choice][1];state.targetName=TARGETS[state.choice][0];if(state.look==='idle'&&!state.fallen)setLook('show',now())}
+  renderSide();});
+$$('[data-mount]').forEach(b=>b.addEventListener('click',()=>{if(state.mount===b.dataset.mount&&!state.kit)return;reset(now());state.mount=b.dataset.mount;state.kit=false;state.kitK=0;state.iso=null;sync(true)}));
+$('#kit').addEventListener('click',()=>{reset(now());state.kit=!state.kit;state.iso=null;anim={type:'kit',t0:now(),from:state.kitK,to:state.kit?1:0};sync(true)});
+$('#xray').addEventListener('change',e=>{state.xray=e.target.checked;sync()});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.iso=state.iso===b.dataset.id?null:b.dataset.id;sync();});
+$('#count').addEventListener('click',()=>{const t=now();reset(t);pose();const k=pickColor();state.last=k;state.target=TARGETS[k][1];state.targetName=TARGETS[k][0];
+  state.drill=true;setLook('countdown',t);say('Countdown: 3, 2, 1')});
+$('#slap').addEventListener('click',()=>{const t=now(),lit=state.look==='target';if(anim&&anim.type!=='kit')return;
+  if(!lit&&state.look!=='idle'&&state.look!=='show')return;
+  anim={type:state.mount==='rig'?'swing':'tip',t0:t,lit}});
+$('#shake').addEventListener('click',()=>{if(anim)return;anim={type:'shake',t0:now()}});
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let downAt=null;
+function pick(ev){const r=R.domElement.getBoundingClientRect();ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,cam);
+  const pool=[...Object.values(objs).filter(o=>o.visible),...(G.rig.visible?G.rig.children:[])];
+  const hits=ray.intersectObjects(pool,true).filter(h=>h.object.isMesh&&h.object.material.opacity>0.2);
+  const o=hits[0]?.object;return o?(o.userData.part||o.parent.userData.part):null}
+R.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'||ev.buttons)return tip.style.display='none';const p=pick(ev);
+  if(!p){tip.style.display='none';return}const r=view.getBoundingClientRect();tip.textContent=p.name+(p.size?'  ·  '+p.size:'');tip.style.display='block';
+  tip.style.left=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-r.top+14)+'px';});
+R.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+R.domElement.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]});
+R.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])>5)return;const p=pick(ev);
+  if(p&&p.id){state.iso=state.iso===p.id?null:p.id;sync()}else if(!p&&state.iso){state.iso=null;sync()}});
+
+// ---------------- loop -----------------
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);bloom.setSize(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(()=>{size();if(state.kit&&!ct)frameCam()});ro.observe(view);size();
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+window.__ls3={state,setLook,now};   // for scripted screenshots
+function frame(t){
+  if(ct){const k=Math.min(1,(t-ct.s)/ct.d),e=ease(k);cam.position.lerpVectors(ct.p0,ct.p1,e);ctl.target.lerpVectors(ct.t0v,ct.t1,e);if(k>=1)ct=null}
+  if(anim?.type==='kit'){const k=reduce?1:Math.min(1,(t-anim.t0)/1100);state.kitK=anim.from+(anim.to-anim.from)*ease(k);if(k>=1)anim=null;pose()}
+  else{step(t);pose()}
+  render(t);applyLight();
+  ctl.update();comp.render();requestAnimationFrame(frame);
+}
+sync(true);ct=null;{const [p,t,f]=camPreset();cam.position.set(...p);ctl.target.set(...t);scene.fog.near=f[0];scene.fog.far=f[1];}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

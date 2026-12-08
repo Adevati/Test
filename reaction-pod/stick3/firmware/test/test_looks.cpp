@@ -1,0 +1,258 @@
+// Unit tests for looks.h (what the strip shows) with the v3 settings, run on a PC:
+//   g++ -std=c++17 -O1 -Wall -Wextra -I../LightStick3 test_looks.cpp -o test_looks && ./test_looks
+#include <cstdio>
+#include <cstdlib>
+#include <cmath>
+
+#include "config.h"
+#include "stick_core.h"
+#include "looks.h"
+
+using namespace ls;
+
+static int failures = 0, checks = 0;
+#define CHECK(cond, ...)                                                   \
+    do {                                                                   \
+        checks++;                                                          \
+        if (!(cond)) {                                                     \
+            failures++;                                                    \
+            printf("  FAIL %s:%d: %s  ", __FILE__, __LINE__, #cond);       \
+            printf(__VA_ARGS__);                                           \
+            printf("\n");                                                  \
+        }                                                                  \
+    } while (0)
+
+static const int N = NUM_LEDS, CR = CROWN_LEDS;
+static uint8_t buf[N * 3];
+static Frame f(buf, N, CR);
+
+static bool lit(int i) { return buf[i * 3] || buf[i * 3 + 1] || buf[i * 3 + 2]; }
+static int countLit(int a = 0, int b = N) {
+    int k = 0;
+    for (int i = a; i < b; i++) k += lit(i);
+    return k;
+}
+static bool is(int i, Rgb c, float k) {
+    const uint8_t *p = buf + i * 3;
+    return p[0] == (uint8_t)(c.r * k) && p[1] == (uint8_t)(c.g * k) && p[2] == (uint8_t)(c.b * k);
+}
+// current after the firmware's cap, as the sketch sends it
+static float cappedMa() {
+    float k = powerScale(buf, N, LED_MAX_MA, LED_MA_PER_CH, LED_IDLE_MA);
+    static uint8_t out[N * 3];
+    for (int i = 0; i < N * 3; i++) out[i] = (uint8_t)(buf[i] * k);
+    return frameMilliamps(out, N, LED_MA_PER_CH, LED_IDLE_MA);
+}
+
+static View base(Look l, uint32_t t) {
+    View v;
+    v.look = l;
+    v.t = t;
+    v.now = 100000 + t;
+    return v;
+}
+
+static void testLayout() {
+    printf("layout\n");
+    CHECK(N == 144, "one 1 m strip of 144/m");
+    CHECK(CR >= 24 && CR <= 30, "the crown is the top turn: %d LEDs", CR);
+    // idle lights only the top turn
+    View v = base(L_IDLE, 0);
+    for (uint32_t now = 0; now < 6000; now += 50) {
+        v.now = now;
+        render(f, v);
+        CHECK(countLit(0, N - CR) == 0, "idle: nothing below the crown at %u ms", now);
+    }
+}
+
+static void testTarget() {
+    printf("target\n");
+    Rgb c = TARGETS[2].c;
+    View v = base(L_TARGET, 0);
+    v.target = c;
+    v.left = 1;
+    render(f, v);
+    CHECK(countLit() == N, "full time left: every LED lit (%d)", countLit());
+    CHECK(is(0, c, 1) && is(N - 1, c, 1), "in the target colour");
+    v.left = 0.5f;
+    render(f, v);
+    int body = N - CR;
+    CHECK(countLit(0, body) == (body + 1) / 2, "half the time: lower half of the spiral (%d of %d)", countLit(0, body), body);
+    CHECK(countLit(N - CR, N) == CR, "half the time: crown still lit");
+    v.left = 0;
+    render(f, v);
+    CHECK(countLit(0, body) == 0 && countLit(N - CR, N) == CR, "no time left: only the crown");
+    v.left = -0.3f;
+    render(f, v);
+    CHECK(countLit(0, body) == 0, "overdue: clamps");
+    // it shrinks steadily: never grows as the time runs out
+    int prev = N + 1;
+    for (float l = 1; l >= 0; l -= 0.01f) {
+        v.left = l;
+        render(f, v);
+        int k = countLit();
+        CHECK(k <= prev, "drains, never grows (%d after %d)", k, prev);
+        prev = k;
+    }
+}
+
+static void testCountdown() {
+    printf("countdown\n");
+    int tops[3];
+    for (int s = 0; s < 3; s++) {
+        View v = base(L_COUNTDOWN, s * 1000 + 50);
+        render(f, v);
+        tops[s] = countLit();
+        CHECK(countLit(tops[s], N) == 0, "second %d: a solid bar from the bottom", s + 1);
+        CHECK(is(0, ORANGE, 1.0f - 50 / 600.0f), "second %d: orange, bright at the start", s + 1);
+        View d = base(L_COUNTDOWN, s * 1000 + 700);
+        render(f, d);
+        CHECK(countLit() == 0, "second %d: dark gap before the next count", s + 1);
+    }
+    CHECK(tops[0] == N && tops[1] == N - N / 3 && tops[2] == N - 2 * N / 3, "3, 2, 1: %d, %d, %d LEDs", tops[0], tops[1],
+          tops[2]);
+    CHECK(expire(L_COUNTDOWN, 2999, false) == L_COUNTDOWN && expire(L_COUNTDOWN, 3001, false) == L_IDLE,
+          "lasts 3 s");
+}
+
+static void testFlashes() {
+    printf("hit, miss and the rest\n");
+    View v = base(L_HIT, 0);
+    render(f, v);
+    CHECK(countLit() == N && is(0, GREEN, 1), "hit: whole spiral green");
+    CHECK(expire(L_HIT, 451, false) == L_IDLE, "hit ends after 450 ms");
+    CHECK(expire(L_HIT, 451, true) == L_TARGET, "back to the target if one is lit");
+    v = base(L_MISS, 0);
+    render(f, v);
+    CHECK(countLit() == N && is(0, RED, 1), "miss: red");
+    v.t = 150;
+    render(f, v);
+    CHECK(countLit() == 0, "miss: blinks");
+    v = base(L_SHOW, 100);
+    v.target = TARGETS[3].c;
+    render(f, v);
+    CHECK(countLit() == N && is(0, TARGETS[3].c, 0.8f), "colour preview shows the picked colour");
+    CHECK(expire(L_SHOW, 1201, false) == L_IDLE, "preview ends");
+    v = base(L_IDLE, 0);
+    v.imuOk = false;
+    v.now = 301;
+    render(f, v);
+    CHECK(countLit() == N && is(0, MAGENTA, 0.15f), "no sensor: magenta blink");
+    v.now = 0;
+    v.look = L_TARGET;
+    render(f, v);
+    CHECK(countLit() == 0, "no sensor overrides any look");
+}
+
+static void testStates() {
+    printf("standing states\n");
+    View v = base(L_IDLE, 0);
+    v.fallen = true;
+    v.now = 400;
+    render(f, v);
+    CHECK(countLit() == N && is(0, AMBER, 0.25f), "fallen: amber blink");
+    v.stillFor = 31000;
+    v.now = 6000;
+    render(f, v);
+    CHECK(countLit() == 0, "fallen and still for 30 s: dark...");
+    v.now = 8100;
+    render(f, v);
+    CHECK(countLit() == 1 && lit(N - 1), "...but for a blip every 4 s");
+    v.drill = true;
+    v.now = 400;
+    render(f, v);
+    CHECK(countLit() == N, "in a drill it keeps asking to be stood up");
+    v = base(L_IDLE, 0);
+    v.moving = true;
+    render(f, v);
+    CHECK(countLit(0, N - CR) == 0 && countLit(N - CR, N) == CR, "moving: dim crown only");
+    v = base(L_IDLE, 0);
+    v.leaning = true;
+    v.now = 700;
+    render(f, v);
+    CHECK(countLit() == N && is(0, AMBER, 0.2f), "leaning: amber blink");
+}
+
+static void testColors() {
+    printf("target colours\n");
+    for (int i = 0; i < NTARGETS; i++) {
+        Rgb c = TARGETS[i].c;
+        // far from the hit green and the miss red
+        auto dist = [](Rgb a, Rgb b) {
+            return std::sqrt(float((a.r - b.r) * (a.r - b.r) + (a.g - b.g) * (a.g - b.g) + (a.b - b.b) * (a.b - b.b)));
+        };
+        CHECK(dist(c, GREEN) > 120, "%s isn't hit green (%.0f)", TARGETS[i].name, dist(c, GREEN));
+        CHECK(dist(c, RED) > 120, "%s isn't miss red (%.0f)", TARGETS[i].name, dist(c, RED));
+        CHECK(dist(c, ORANGE) > 120, "%s isn't countdown orange (%.0f)", TARGETS[i].name, dist(c, ORANGE));
+        CHECK(pickColor(i, 3, 12345) == i, "a fixed choice sticks");
+    }
+    int counts[NTARGETS] = {0};
+    int last = -1;
+    uint32_t r = 1;
+    CHECK(MIX == NTARGETS && DEFAULT_COLOR >= 0 && DEFAULT_COLOR <= MIX, "colour settings in range");
+    for (int i = 0; i < 5000; i++) {
+        r = r * 1664525u + 1013904223u;
+        int k = pickColor(MIX, last, r >> 8);
+        CHECK(k >= 0 && k < NTARGETS, "mix gives a real colour (%d)", k);
+        CHECK(k != last, "mix never repeats (%d)", k);
+        counts[k]++;
+        last = k;
+    }
+    for (int i = 0; i < NTARGETS; i++) CHECK(counts[i] > 700, "mix uses %s (%d times)", TARGETS[i].name, counts[i]);
+}
+
+static void testPower() {
+    printf("power\n");
+    // every look, at every moment: the strip stays under the cap
+    const Look looks[] = {L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW};
+    float worst = 0;
+    for (Look l : looks)
+        for (int ci = 0; ci < NTARGETS; ci++)
+            for (uint32_t t = 0; t < 3000; t += 37) {
+                View v = base(l, t);
+                v.target = TARGETS[ci].c;
+                v.left = 1;
+                render(f, v);
+                float ma = cappedMa();
+                if (ma > worst) worst = ma;
+                CHECK(ma <= LED_MAX_MA + 1, "look %d colour %d t %u: %.0f mA", l, ci, t, ma);
+            }
+    printf("  brightest frame after the cap: %.0f mA (cap %d)\n", worst, LED_MAX_MA);
+    // the full cap: a lit target really is bright (not dimmed for nothing)
+    View v = base(L_TARGET, 0);
+    v.target = CYAN;
+    render(f, v);
+    float k = powerScale(buf, N, LED_MAX_MA, LED_MA_PER_CH, LED_IDLE_MA);
+    CHECK(cappedMa() > LED_MAX_MA * 0.97f, "a lit target uses the whole budget (%.0f mA)", cappedMa());
+    printf("  a lit cyan target runs at %.0f %% brightness\n", k * 100);
+    // idle, averaged over a breath: small next to the radio's ~100 mA
+    double sum = 0;
+    int n = 0;
+    for (uint32_t now = 0; now < 3000; now += 10, n++) {
+        View w = base(L_IDLE, 0);
+        w.now = now;
+        render(f, w);
+        sum += frameMilliamps(buf, N, LED_MA_PER_CH, LED_IDLE_MA);
+    }
+    float idle = (float)(sum / n);
+    printf("  idle strip: %.0f mA average (%.0f mA of it the LEDs' own standby)\n", idle, N * LED_IDLE_MA);
+    CHECK(idle < 150, "idle strip under 150 mA (%.0f)", idle);
+    // bank: 5000 mAh at 3.7 V, about 85 % to 5 V
+    float bankMah = 5000 * 3.7f / 5 * 0.85f;
+    float board = 110;   // ESP32 with the radio on, board LED, sensor
+    printf("  power bank (about %.0f mAh at 5 V): idle %.1f h; drills (lit half the time) %.1f h\n", bankMah,
+           bankMah / (idle + board), bankMah / (0.5f * LED_MAX_MA + 0.5f * idle + board));
+    CHECK(bankMah / (idle + board) > 10, "idles for 10 h or more");
+}
+
+int main() {
+    testLayout();
+    testTarget();
+    testCountdown();
+    testFlashes();
+    testStates();
+    testColors();
+    testPower();
+    printf("\n%d checks, %d failed\n", checks, failures);
+    return failures ? 1 : 0;
+}
