@@ -30,7 +30,7 @@ This covers everything you need for two Light Sticks, the filament, the solderin
 - [ ] **18650 cells with a protection board and plug leads, 2-pack:** XINLANTECH 2600 mAh, [B0CZY4BDN6](https://www.amazon.com/dp/B0CZY4BDN6), about $15–20
   - Backup: 2 singles, [B0D1NHXSFR](https://www.amazon.com/dp/B0D1NHXSFR).
   - The cell must be **protected** and must have **wire leads**. Never solder to a bare cell.
-  - **Optional, for up to 35 % more run time:** a 3000–3500 mAh protected cell with wire leads instead. It costs a few dollars more, but it must pass the same checks below.
+  - **Optional, if you find one, for up to 35 % more run time:** a 3000–3500 mAh protected cell with wire leads instead. 2600 mAh is fine. It costs a few dollars more, but it must pass the same checks below.
   - When it arrives, check that it slides through a PVC offcut by hand, and that it's **72 mm or less** long, including the board (see the [battery check](README.md#3-check-the-parts-when-they-arrive)).
 - [ ] **GY-521 (MPU-6050) motion sensor, 3-pack:** HiLetgo [B078SS8NQV](https://www.amazon.com/dp/B078SS8NQV), about $6
   - Backup: [B0HDTWF4XQ](https://www.amazon.com/dp/B0HDTWF4XQ).
@@ -46,9 +46,10 @@ This covers everything you need for two Light Sticks, the filament, the solderin
 
 ### Hardware
 
-- [ ] **10 × 3 mm N52 disc magnets, 60-pack:** AplysiaTech [B0GF7RLFXR](https://www.amazon.com/dp/B0GF7RLFXR), about $9
+- [ ] **10 × 3 mm neodymium disc magnets, 50-pack:** your pick (VSKIZ), about $8
   - You need 3 per stick.
-  - Backup: any "10x3mm N52" 50-pack that ships from Amazon ([search](https://www.amazon.com/s?k=10x3mm+N52+neodymium+disc+magnets)).
+  - **Any grade works** (N35, N42 or N52). The size must be exactly **10 × 3 mm**.
+  - The wind figures assume ordinary N35-strength magnets: the stick holds in about 44 km/h (27 mph) of wind. N52 only raises that to about 48 km/h.
 - [ ] **6 in landscape staples, 11 gauge, 16-pack:** AAGUT [B09SYY7992](https://www.amazon.com/dp/B09SYY7992), about $6.50
   - You need 3 per pad.
   - Backup: HOOPLE 100-pack, [B07G3J6GRL](https://www.amazon.com/dp/B07G3J6GRL), or any garden centre.
