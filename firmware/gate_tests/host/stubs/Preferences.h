@@ -1,0 +1,33 @@
+#pragma once
+#include <map>
+#include <string>
+#include <vector>
+#include "Arduino.h"
+class Preferences {
+ public:
+  bool begin(const char*, bool = false) { return true; }
+  bool isKey(const char* k) { return m_.count(k) > 0; }
+  size_t putBytes(const char* k, const void* v, size_t n) { m_[k].assign((const uint8_t*)v, (const uint8_t*)v + n); return n; }
+  size_t getBytesLength(const char* k) { return m_.count(k) ? m_[k].size() : 0; }
+  size_t getBytes(const char* k, void* v, size_t n) {
+    if (!m_.count(k)) return 0;
+    size_t c = m_[k].size() < n ? m_[k].size() : n;
+    memcpy(v, m_[k].data(), c);
+    return c;
+  }
+  size_t putUChar(const char* k, uint8_t v) { return putBytes(k, &v, 1); }
+  uint8_t getUChar(const char* k, uint8_t d = 0) { uint8_t v = d; getBytes(k, &v, 1); return v; }
+  size_t putUShort(const char* k, uint16_t v) { return putBytes(k, &v, 2); }
+  uint16_t getUShort(const char* k, uint16_t d = 0) { uint16_t v = d; getBytes(k, &v, 2); return v; }
+  size_t putBool(const char* k, bool v) { return putUChar(k, v); }
+  bool getBool(const char* k, bool d = false) { return getUChar(k, d) != 0; }
+  size_t putString(const char* k, const char* v) { return putBytes(k, v, strlen(v) + 1); }
+  size_t getString(const char* k, char* v, size_t n) {
+    if (!m_.count(k) || n == 0) return 0;
+    size_t c = getBytes(k, v, n);
+    v[n - 1] = 0;
+    return c;
+  }
+ private:
+  std::map<std::string, std::vector<uint8_t>> m_;
+};

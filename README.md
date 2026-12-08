@@ -1,5 +1,13 @@
 # DIY Sunlight-Proof Finish Timer + Red LED Scoreboard
 
+> **The design has changed.** The current build is **two identical gates** (start and finish) plus an **old tablet** as the scoreboard, with no soldering:
+>
+> - **Shopping list:** [`SHOPPING.md`](SHOPPING.md)
+> - **Software, wiring, tablet setup and a bench test:** [`firmware/README.md`](firmware/README.md)
+> - **Gate boxes and tablet hood:** to come.
+>
+> Everything below describes the earlier one-post scoreboard build. It's kept for reference until the new build guide replaces it.
+
 This is a **one-post finish timer** for sprints, shuttle runs and obstacle courses, for backyard use and small competitions.
 * **How a run works.** The scoreboard counts the runner down (**3 – 2 – 1 – SET – GO**) and the clock starts at GO. An eye-safe LiDAR "beam" at the finish line stops it.
 * **One post does everything.** The LiDAR sensor sits **inside the scoreboard's electronics box** and looks across the lane. There's no second post, no long cable and no reflector to line up.
