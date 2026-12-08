@@ -107,7 +107,9 @@ You need these once. The gate uses the same ones.
 - [ ] **WEP 926LED V3 soldering station kit:** your pick, [B0BX2N258S](https://www.amazon.com/dp/B0BX2N258S)
   - Temperature controlled, with a stand, a tip cleaner, 5 spare tips and a small spool of lead-free solder.
   - Backup: the YIHUA 926 LED III ([search](https://www.amazon.com/s?k=YIHUA+926+LED+III+soldering+station)), which is the same station under another name.
-- [ ] **Lead-free rosin-core solder, 0.8 mm, 50–100 g:** Sn99.3 Cu0.7 or SAC305 ([search](https://www.amazon.com/s?k=lead+free+solder+0.8mm+rosin+core+SAC305)), about $8–12
+- [ ] **Lead-free rosin-core solder, 0.8 mm, 60 g:** your pick, HUAREW HR990307 (Sn99 Ag0.3 Cu0.7), [B08CRNHLKV](https://www.amazon.com/dp/B08CRNHLKV)
+  - Choose the **0.8 mm** option. 0.6 mm works but is slower, and 1.0 mm is too thick for the XIAO's small pads.
+  - 60 g is about 4 times what both builds need.
   - The kit's spool probably isn't enough. Its weight isn't listed, and kit spools are usually small. Both builds need about 10–15 g, plus some for practice joints.
   - Set the iron to **350–370 °C**.
   - Keep the tip tinned, and let the station sleep between joints. Lead-free solder wears tips faster when they sit hot and dry.
