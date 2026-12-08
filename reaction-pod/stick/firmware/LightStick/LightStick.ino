@@ -471,7 +471,8 @@ void render(uint32_t now) {
         } else if (drillRunning) {
             for (int i = tube; i < NLED; i++) setLed(i, CYAN, 0.06f);    // waiting its turn
         } else {
-            fill(CYAN, 0.03f + 0.05f * pulse(now, 3000));                // idle: slow breathing
+            // idle: the crown breathes slowly. Only 9 LEDs: about 15 mA, against 150 mA for the whole stick
+            for (int i = tube; i < NLED; i++) setLed(i, CYAN, 0.03f + 0.09f * pulse(now, 3000));
         }
     }
 }

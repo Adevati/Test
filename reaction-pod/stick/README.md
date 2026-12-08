@@ -242,7 +242,10 @@ D5  → GY-521 SCL
 **Power:**
 - The strips run straight off the cell (3.5–4.2 V), with no boost and no level shifter.
 - The firmware caps the LEDs at about 1.2 A (`LED_MAX_MA` in `config.h`) and dims slightly if a look would draw more.
-- **Battery life:** about 2 hours lit flat out, or roughly 3–5 hours of drills with two sticks.
+- **Battery life:** about 2 hours lit flat out, roughly 4 hours of non-stop drills with two sticks, or about 12 hours sitting on and ready. A normal session mixes these, so expect about 5–6 hours.
+  - **Where it goes:** the radio and chip take about 90 mA and the dark LEDs about 63 mA, all the time. A lit target takes up to 1.2 A. Waiting and idle, only the crown glows (about 15 mA).
+  - **Cold:** a cold cell gives less, and dips sooner under load. Keep the sticks indoors until the session. **Never charge a cell below freezing:** let a cold stick warm up for an hour first.
+  - **More run time:** a 3000–3500 mAh protected cell with leads gives up to 35 % more. It has to pass the same fit check: 72 mm or less, board included.
 
 ---
 
@@ -317,7 +320,7 @@ The detection and drill logic has its own tests that run on a computer. See [`fi
    - The firmware expects it that way round: upside down, the stick thinks it's hanging.
 9. **Wire it** ([5](#5-wiring)), **then check before power:**
    - With the multimeter on continuity, there should be **no beep** between the switched rocker pin and battery −.
-   - Stand it up and switch on. It breathes slowly in cyan.
+   - Stand it up and switch on. Its crown breathes slowly in cyan.
    - Tip it over: it should blink amber.
    - If it blinks magenta, the motion sensor isn't answering: check `SDA`, `SCL`, `VCC` and `GND`.
    - Stick the XIAO's flat antenna to the bay wall, away from the battery leads.
@@ -375,7 +378,7 @@ Tap **Stop** at any time. You can start a new drill straight away.
 
 ### What the lights mean
 
-- **Slow cyan breathing:** on and ready.
+- **Crown breathing slowly in cyan:** on and ready.
 - **Bright cyan, draining from the top:** hit me!
 - **Dim cyan crown only:** a drill is running, and it's waiting its turn.
 - **Green flash:** hit. **Red blink:** miss.
