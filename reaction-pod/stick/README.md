@@ -6,6 +6,8 @@ A 30 cm Tron light stick for kids aged about 6–14. There's no touch sensor:
 
 A motion sensor in the base sees that, and the stick counts the hit. Adults can use it too. It just takes a lighter slap than they expect.
 
+> **There's a newer version:** [Light Stick v3](../stick3/README.md) plugs together with no soldering, using a ready-made LED board, a plug-in sensor and a USB power bank. It keeps this stick's detection, phone page, grass pad and rig kit.
+
 ![Light Stick, standing and lit](images/stick_ground.png)
 
 - **Size:** 30 cm tall. A Ø44 glowing tube stands on a hex base 60 mm across the flats, with a Ø50 glowing TPU crown.

@@ -86,7 +86,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <body>
 <header class="band wrap">
   <h1>Light Stick v3: plug it together</h1>
-  <p class="lede">A 22 cm Tron light stick for kids of about 6–14. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round the power bank in a spiral, under a clear tube. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick a colour, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
+  <p class="lede">A 38 cm Tron light stick for kids of about 6–14, built like a light sabre: a black hex hilt and a glowing blade 51 mm across. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round a slim core in a spiral, inside a natural-PETG blade. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick a colour, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
 </header>
 
 <section class="stage" aria-label="3D model">
@@ -118,12 +118,12 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 
 <section class="band wrap" aria-label="Key figures">
   <div class="facts">
-    <div><b>21.75 cm</b><span>tall: a Ø84 glowing tube on an 88 mm hex base</span></div>
-    <div><b>144</b><span>LEDs: one uncut 1 m strip in 5.7 turns</span></div>
-    <div><b>≈ 540 g</b><span>with its 5000 mAh power bank</span></div>
-    <div><b>16°</b><span>it tips past this: a light slap knocks it over</span></div>
-    <div><b>38 km/h</b><span>of wind to blow it over (52 on the grass pad)</span></div>
-    <div><b>≈ 13 h</b><span>idle, or about 3.5 h of drills, per charge</span></div>
+    <div><b>37.8 cm</b><span>tall: a Ø51 glowing blade on an 80 mm hex hilt</span></div>
+    <div><b>144</b><span>LEDs: one uncut 1 m strip in 11.6 turns</span></div>
+    <div><b>≈ 590 g</b><span>with its 5000 mAh power bank</span></div>
+    <div><b>11.5°</b><span>it tips past this: a light slap knocks it over</span></div>
+    <div><b>28 km/h</b><span>of wind to blow it over (38 on the grass pad)</span></div>
+    <div><b>≈ 14 h</b><span>idle, or about 3.4 h of drills, per charge</span></div>
   </div>
 </section>
 
@@ -143,18 +143,18 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <p class="note">The viewer runs the same light patterns as the firmware (<code>looks.h</code>), shown brighter so the dim ones are visible. The real stick limits the strip to 1.5 A, so a lit target runs at about a third of full brightness. That is still bright indoors.</p>
     <h2 style="margin-top:28px">A glow, not a row of dots</h2>
     <ul>
-      <li><b>Distance does most of the work.</b> The diffuser sits 9.8 mm in front of the LEDs. Makers find that about 9 mm of air hides the dots whatever the material, and closer than that each LED shows as a bright spot.</li>
-      <li><b>Printed clear PETG is frosted,</b> not glass-clear: the layer lines scatter the light. You won't see the strip as a crisp object.</li>
-      <li><b>A parchment paper liner</b> evens it out further. Lightsaber builders use the same trick.</li>
-      <li><b>Test before the long print:</b> clip a piece of strip into <code>clip_test</code>, drop <code>glow_test</code> over it and run the bench test. Try it with and without the paper.</li>
+      <li><b>Natural PETG, not clear.</b> Natural (undyed) PETG prints milky and spreads the light much more than clear, which lets each LED show through. White spreads it further but lets less light out.</li>
+      <li><b>Distance does the rest.</b> The blade's inside is 7.7 mm in front of the LEDs. About 9 mm hides the dots completely, so expect a soft band of light that follows the spiral, with faint brighter spots, rather than sharp dots.</li>
+      <li><b>No liner, no sanding.</b> The blade is one solid print with 5 walls and no seams.</li>
+      <li><b>Test before the long print:</b> clip a piece of strip into <code>clip_test</code>, stand <code>glow_test</code> over it and run the bench test. If the spots show too much, print another <code>glow_test</code> in white PETG and compare.</li>
     </ul>
   </div>
   <div>
     <h2>How it counts a hit</h2>
     <ul>
       <li><b>On the ground:</b> a slap knocks it over, and it counts the hit as it tilts past 30°. The time is taken from when it <b>starts</b> to tip.</li>
-      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 52 km/h to blow it off. A slap still knocks it straight off.</li>
-      <li><b>On the rig:</b> it hangs upside down from a cord and swings at 1 Hz. A slap is a sudden jump in its swing rate. A shaking bar barely moves it, and the other stick on the bar vetoes it.</li>
+      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 38 km/h to blow it off, not 28. A slap still knocks it straight off.</li>
+      <li><b>On the rig:</b> it hangs upside down from a cord and swings at 0.9 Hz. A slap is a sudden jump in its swing rate. A shaking bar barely moves it, and the other stick on the bar vetoes it.</li>
       <li><b>The same detection as v2:</b> v3 keeps the tested v2 code, the phone page (Wi-Fi <b>LightSticks</b>, <b>192.168.4.1</b>), the drills, the age settings and the rig tuning.</li>
     </ul>
   </div>
@@ -167,25 +167,26 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <ul>
       <li><span class="price">$50</span> 2 × <a href="https://www.adafruit.com/product/6100">Adafruit Sparkle Motion</a> (6100): an ESP32 board made for LED strips, with screw terminals and a 5 V data signal.</li>
       <li><span class="price">$26</span> 2 × <a href="https://www.adafruit.com/product/3886">Adafruit MPU-6050, STEMMA QT</a> (3886): the motion sensor.</li>
-      <li><span class="price">$2</span> 2 × STEMMA QT cable, 100 mm (search Adafruit for "STEMMA QT cable 100mm"), and about $10 shipping.</li>
-      <li><span class="price">$34–44</span> 2 × <a href="https://www.amazon.com/dp/B01CDTEJR0">BTF-Lighting WS2812B</a>, 1 m, 144/m, IP30, 5 V. Don't cut it.</li>
+      <li><span class="price">$2</span> 2 × STEMMA QT cable, 200 mm (search Adafruit for "STEMMA QT cable 200mm").</li>
+      <li><span class="price">$20</span> 2 × <a href="https://www.adafruit.com/product/4218">Adafruit USB-C round panel-mount extension</a>, 30 cm (4218): the charging socket on the back of the hilt. Then about $10 shipping.</li>
+      <li><span class="price">$34–44</span> 2 × <a href="https://www.amazon.com/dp/B01CDTEJR0">BTF-Lighting WS2812B</a>, 1 m, 144/m, IP30, 5 V, white PCB if offered. Don't cut it.</li>
       <li><span class="price">$32–40</span> 2 × <a href="https://www.amazon.com/s?k=Anker+321+PowerCore+5K">Anker 321 PowerCore 5K</a> power bank.</li>
       <li><span class="price">$7–9</span> <a href="https://www.amazon.com/s?k=usb+a+extension+on+off+switch+short">short USB-A extension with an on/off switch</a>, 2-pack. 30 cm or shorter is tidiest.</li>
-      <li><span class="price">$8</span> <a href="https://www.amazon.com/s?k=short+usb+a+to+usb+c+cable+6+inch">short USB-A to USB-C cable</a>, 2-pack, about 15 cm. A right-angle USB-C end fits best.</li>
+      <li><span class="price">$8</span> <a href="https://www.amazon.com/s?k=short+right+angle+usb+a+to+usb+c+cable">short USB-A to USB-C cable</a>, 2-pack, about 15–30 cm, with a right-angle USB-C end.</li>
       <li><span class="price">$7–8</span> <a href="https://www.amazon.com/s?k=BTF-LIGHTING+JST+SM+3+pin+pigtail">JST SM 3-pin pigtails</a>: the plug that clicks into the strip.</li>
-      <li><span class="price">$15</span> 10 × 3 mm magnets, 6 in landscape staples, 6 × M3 × 10 pan-head screws and small zip ties. Skip any you already have from the v2 list.</li>
+      <li><span class="price">$20</span> 10 × 3 mm magnets, 6 in landscape staples, small zip ties, 14 × M3 × 10 pan-head screws and 2 zinc fender washers for the grass pads.</li>
     </ul>
-    <p class="tot"><b>≈ $190–210</b>for both sticks. Filament is extra: about 360 g of black PETG (and 120 g more for two grass pads), 320 g of clear PETG and a little TPU. Add a roll of parchment (baking) paper for the diffusers.</p>
+    <p class="tot"><b>≈ $215–235</b>for both sticks. Filament is extra: about 360 g of black PETG (and 120 g more for two grass pads), about 330 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
   </div>
   <div class="card">
     <h2>What to print on the Adventurer 5M</h2>
     <p class="note">The stock 0.4 mm nozzle prints it all. No supports. PETG at 240 °C, bed 70 °C, 0.2 mm layers, with glue stick on the plate.</p>
     <ul>
-      <li><b>First, three test pieces:</b> <code>clip_test.stl</code> in black (a ring of the core: the strip should click into its channel), <code>glow_test.stl</code> in clear (a ring of the diffuser that sits over it: check the glow), and <code>lock_test.stl</code> in black (the crown should twist on and click).</li>
-      <li><b>Body:</b> black PETG, upright, 3 walls, 20 % infill. About 9 hours each.</li>
-      <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar.</li>
-      <li><b>Diffuser:</b> clear PETG, upright, <b>5 walls</b> so it is solid. Printed clear PETG comes out frosted, not see-through. Line it with a sheet of parchment paper for an even glow (see the glow test).</li>
-      <li><b>Crown:</b> clear PETG, cap down, 100 %. <b>Keeper:</b> black PETG, ring down.</li>
+      <li><b>First, three test pieces:</b> <code>clip_test.stl</code> in natural PETG (a ring of the core: the strip should click into its channel), <code>glow_test.stl</code> in natural PETG (a ring of the blade that stands over it: check the glow), and <code>lock_test.stl</code> in any PETG (the collar and the bottom of the blade: it should twist on and click).</li>
+      <li><b>Hilt:</b> black PETG, upright, 3 walls, 20 % infill. Roughly 6 hours each.</li>
+      <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar. <b>Lid:</b> black PETG, upright, 40 %.</li>
+      <li><b>Core:</b> natural PETG, standing on its cone, 3 walls, 20 %.</li>
+      <li><b>Blade:</b> natural PETG, cap down, <b>5 walls</b> so it is solid. It is 213 mm tall and fits the 220 mm build height.</li>
       <li><b>Foot ring:</b> TPU 95A at 20–25 mm/s. The <b>grass pad</b> is the v2 pad, unchanged.</li>
     </ul>
     <p class="note">The STLs are in <code>stick3/stl/print</code>, and the CAD is <code>stick3/stick3.scad</code>.</p>
@@ -196,21 +197,22 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>Wiring: no soldering</h2>
     <ul>
-      <li><b>Strip:</b> the pigtail clicks into the strip's input plug. Its 3 wires go into the board's screw terminals: red to <code>+</code>, green to <code>21</code>, white to <code>GND</code>. Tape off the strip's spare red and white wires separately.</li>
+      <li><b>Strip:</b> its input wires run down the middle of the core and out under the lid. The pigtail clicks into the strip's input plug. Its 3 wires go into the board's screw terminals: red to <code>+</code>, green to <code>21</code>, white to <code>GND</code>. Tape off the strip's spare red and white wires separately.</li>
       <li><b>Sensor:</b> STEMMA QT cable from the sensor to the board's STEMMA QT socket.</li>
-      <li><b>Power:</b> power bank USB-A → switch cable → USB-A to USB-C cable → board. <b>Use only the bank's USB-A port,</b> and set the board's power switch to <b>5V</b>.</li>
+      <li><b>Power:</b> power bank USB-A → switch cable → USB-A to USB-C cable → board. Set the board's power switch to <b>5V</b>.</li>
+      <li><b>Charging:</b> the panel socket's cable plugs into the bank's USB-C port. Plug a USB-C phone charger into the socket on the back of the hilt, with the stick switched off.</li>
       <li><b>Firmware:</b> Arduino IDE, "esp32 by Espressif", the Adafruit NeoPixel library, board "Adafruit Sparkle Motion". Run <code>BenchTest</code> on the table first, then load <code>LightStick3</code>.</li>
-      <li><b>Charging:</b> twist the crown off, lift out the keeper, and plug a phone charger into the bank. Leave the stick switched off.</li>
     </ul>
   </div>
   <div>
     <h2>Build it</h2>
     <ol class="steps">
       <li><b>Bench test</b> one set on the table before printing: every LED, the sensor and the Boot button.</li>
-      <li><b>Wind the strip.</b> Feed its input wires in through the bottom slot, then click the strip into the spiral channel turn by turn, backing left on. Tuck the far end into the top slot.</li>
-      <li><b>Fill the dish.</b> Press in the 3 magnets. Snap the board onto its 4 corner posts, with its USB-C end away from the strip's wires. Zip-tie the sensor (chip up) and the switch box (button facing out).</li>
-      <li><b>Close the base.</b> Wire it all up. Fit the body over the dish with its window over the switch, fix it with 3 × M3 × 10 screws, and press on the foot ring.</li>
-      <li><b>Load the power.</b> Plug the switch cable into the bank, lower the bank into the core with its ports up, and add the keeper. Slide on the diffuser, lined with parchment paper, and twist on the crown.</li>
+      <li><b>Wind the strip.</b> Push its input plug in through the bottom slot of the core and down the middle. Click the strip into the spiral channel turn by turn, backing left on, and tuck the far end into the top slot.</li>
+      <li><b>Fit out the hilt.</b> Snap the board into its 4 corner seats, parts facing in. Zip-tie the USB joint into its cradle and the switch box onto its shelf, button in the window. Bolt the charging socket into its hole.</li>
+      <li><b>Load the power.</b> Drop the bank in from the top, ports down, onto its two pillars. From below, plug in the switch cable and the socket's cable.</li>
+      <li><b>Core and lid.</b> Lay the strip's wires in the groove under the core's cone and stand the core on the bank. Lower the lid over the core and fix it with 2 × M3 × 10 screws.</li>
+      <li><b>Close the bottom.</b> Wire it all up. Zip-tie the sensor to the dish's deck, chip up, fix the dish with 4 × M3 × 10 screws and press on the foot ring. Twist on the blade.</li>
     </ol>
     <p class="note">The full guide is in <code>stick3/README.md</code>.</p>
   </div>
@@ -225,44 +227,45 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---------------- content -----------------
 // Stick parts are in stick coordinates (floor z 0); rig parts in bar coordinates. kit: group in the laid-out view.
 const PARTS=[
- {id:'crown',name:'Crown, twist lock',kind:'crown',mat:'Clear PETG',size:'Ø88 × 12.7',kit:'crown'},
- {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'crown'},
- {id:'diffuser',name:'Diffuser tube',kind:'diffuser',mat:'Clear PETG, 5 walls',size:'Ø84 × 157',kit:'diffuser'},
- {id:'keeper',name:'Keeper',kind:'black',mat:'Black PETG',size:'holds the bank down',kit:'keeper'},
- {id:'body',name:'Body and core',kind:'black',mat:'Black PETG',size:'88 × 100 × 195',kit:'body'},
- {id:'dish',name:'Dish',kind:'black',mat:'Black PETG, 100 %',size:'88 × 100 × 29',kit:'dish'},
+ {id:'blade',name:'Blade, twist lock',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø51 × 213',kit:'blade'},
+ {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'blade'},
+ {id:'core',name:'Core',kind:'core',mat:'Natural PETG',size:'Ø30 × 215',kit:'core'},
+ {id:'strip',name:'LED strip, 144 LEDs',kind:'strip',size:'1 m, uncut',kit:'core',ghost:1},
+ {id:'leds',name:'LEDs',kind:'leds',nolist:1,kit:'core',ghost:1},
+ {id:'lid',name:'Lid and collar',kind:'black',mat:'Black PETG',size:'80 × 91 × 20',kit:'lid'},
+ {id:'hilt',name:'Hilt',kind:'black',mat:'Black PETG',size:'80 × 91 × 143',kit:'hilt'},
+ {id:'dish',name:'Dish',kind:'black',mat:'Black PETG, 100 %',size:'80 × 91 × 17',kit:'dish'},
  {id:'foot',name:'Foot ring',kind:'tpu',mat:'TPU 95A',size:'Ø57.8 × 3',kit:'foot'},
- {id:'strip',name:'LED strip, 144 LEDs',kind:'strip',size:'1 m, uncut',kit:'body',ghost:1},
- {id:'leds',name:'LEDs',kind:'leds',nolist:1,kit:'body',ghost:1},
- {id:'bank',name:'Anker 321 power bank',kind:'ghost',c:'#c9cfd6',size:'97 × 46 × 22',kit:'bank',ghost:1},
- {id:'plug',name:'Switch cable, USB-A plug',kind:'ghost',c:'#5b6470',kit:'bank',ghost:1},
- {id:'board',name:'Adafruit Sparkle Motion',kind:'ghost',c:'#2a3340',size:'45 × 33',kit:'dish',ghost:1},
- {id:'usb_plug',name:'USB-C plug',kind:'ghost',c:'#5b6470',kit:'dish',ghost:1},
- {id:'usb_joint',name:'USB-A to USB-C cable joint',kind:'ghost',c:'#5b6470',kit:'dish',ghost:1},
+ {id:'bank',name:'Anker 321 power bank',kind:'ghost',c:'#c9cfd6',size:'97 × 46 × 22, ports down',kit:'bank',ghost:1},
+ {id:'plug',name:'USB plugs: power out, charging in',kind:'ghost',c:'#5b6470',kit:'bank',ghost:1},
+ {id:'socket',name:'USB-C charging socket',kind:'ghost',c:'#30343a',size:'Adafruit 4218',kit:'hilt'},
+ {id:'board',name:'Adafruit Sparkle Motion',kind:'ghost',c:'#2a3340',size:'45 × 33',kit:'hilt',ghost:1},
+ {id:'usb_joint',name:'USB-A to USB-C cable joint',kind:'ghost',c:'#5b6470',kit:'hilt',ghost:1},
+ {id:'switchbox',name:'On/off switch',kind:'ghost',c:'#d04a4a',size:'in its window',kit:'hilt',ghost:1},
+ {id:'screws',name:'6 × M3 × 10 screws',kind:'metal',kit:'hilt',ghost:1},
  {id:'imu',name:'MPU-6050 motion sensor',kind:'ghost',c:'#2a6fd6',size:'26 × 18',kit:'dish',ghost:1},
- {id:'switchbox',name:'On/off switch',kind:'ghost',c:'#d04a4a',size:'in its window',kit:'dish',ghost:1},
- {id:'screws',name:'3 × M3 × 10 screws',kind:'metal',kit:'dish',ghost:1},
  {id:'magnets',name:'3 magnets, 10 × 3 mm',kind:'metal',size:'in the dish',kit:'dish',ghost:1},
  {id:'pad',name:'Grass pad (v2)',kind:'black',mat:'Black PETG',size:'156 × 177 × 5.8',kit:'pad',grass:1},
  {id:'pad_washer',name:'2 in steel washer, sealed in',kind:'metal',size:'Ø50.8 × 2',kit:'washer',grass:1,ghost:1},
  {id:'staples',name:'3 landscape staples',kind:'metal',size:'6 in, flush',grass:1,nokit:1},
- {id:'rig_cord',name:'Paracord loops',kind:'cord',mat:'4 mm paracord',rig:1},
+ {id:'rig_cord',name:'Paracord loops',kind:'cord',mat:'3–4 mm paracord',rig:1},
  {id:'rig_carabiner',name:'Carabiner',kind:'metal',mat:'Aluminium',rig:1}];
-const KIT=['foot','dish','body','bank','keeper','diffuser','crown'],KIT2=['pad','washer'];
-const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it counts the hit at 30° of tilt. It lands on a flat of the hex base and the rim of the crown, so the tube stays off the floor.',
-  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 52 km/h to blow it over, not 38. A slap still knocks it straight off.',
-  rig:'Hangs upside down from a paracord loop and a carabiner, base up, crown down. A slap makes it swing at about 1 Hz. A shaking bar barely moves it.',
-  kit:'Every part laid out: foot ring, dish with the board, sensor, switch and magnets, the body with the strip wound on, the power bank and its plug, the keeper, the diffuser and the crown. In front: the grass pad and its washer.'};
+const KIT=['foot','dish','hilt','bank','lid','core','blade'],KIT2=['pad','washer'];
+const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it counts the hit at 30° of tilt. It lands on a corner of the hilt and the rim of the blade\'s cap.',
+  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 38 km/h to blow it over, not 28. A slap still knocks it straight off.',
+  rig:'Hangs upside down from a paracord loop and a carabiner, hilt up, blade down. A slap makes it swing at about 0.9 Hz. A shaking bar barely moves it.',
+  kit:'Every part laid out: foot ring, dish with the sensor and magnets, the hilt with the board, switch, socket and USB joint in their seats, the power bank and its plugs, the lid, the core with the strip wound on, and the blade. In front: the grass pad and its washer.'};
 // the firmware's colours (looks.h)
 const C={CYAN:[47,217,255],GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31],AMBER:[255,120,0],WHITE:[232,244,255],MAGENTA:[255,0,200]};
 const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['White',[232,244,255]]];
 const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
-const KC={black:'#2a2f36',crown:'#5fe3ff',diffuser:'#5fe3ff',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
+const KC={black:'#2a2f36',core:'#cfd5da',diffuser:'#5fe3ff',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
 // geometry from stick3.scad (part "info") and tools/check_stick3.py
-const N=144,CROWN=26,HEL={r:29.4,a0:240,turns:5.68578,z0:69,z1:190,len:1020};
-const D2R=Math.PI/180,PIV=28.5,PAD_T=5,RIG_DROP=135,TH_F=90.01*D2R,TH_G=91.43*D2R;
-const HULL=[[28.5,0,0],[31,2,0],[44,15,0],[43.98,216.5,1]];   // outline on the falling side: r, z, beyond the pad?
-const DIFF={r:41,z0:55.2,z1:212.5};
+const N=144,CROWN=13,HEL={r:14.8,a0:270,turns:11.6252,z0:185,z1:363,len:1020};
+const D2R=Math.PI/180,PIV=28.5,PAD_T=5,RIG_DROP=135,TH_F=95.37*D2R,TH_G=95.37*D2R;
+// outline on the falling side (the hilt's corner, then the cap's rim): r, z, beyond the pad when lying?
+const HULL=[[28.5,0,0],[31,2,0],[45.4,15,0],[45.4,70,0],[45.4,90,1],[45.4,165,1],[31,177,1],[25.5,377,1]];
+const DIFF={r:25.5,z0:165,z1:375};   // the blade's tube (its cap is added as a disc)
 
 const state={mount:'ground',kit:false,xray:false,iso:null,choice:0,last:-1,tip:0,swing:0,shakeY:0,kitK:0,
   look:'idle',lookT0:0,target:TARGETS[0][1],targetName:'Cyan',drill:false,fallen:false,fallT:0};
@@ -364,7 +367,8 @@ const mats={
  black:()=>new THREE.MeshPhysicalMaterial({color:'#121418',roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5}),
  tpu:()=>new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:0.9}),
  cord:()=>new THREE.MeshStandardMaterial({color:'#2a3038',roughness:0.95}),
- crown:()=>new THREE.MeshStandardMaterial({color:'#8a969e',roughness:0.35,transparent:true,opacity:0.9,emissive:'#000'}),
+ core:()=>new THREE.MeshStandardMaterial({color:'#cfd5da',roughness:0.6}),
+ cap:()=>new THREE.MeshStandardMaterial({color:'#8a969e',roughness:0.45,transparent:true,opacity:0.9,emissive:'#000'}),
  v:()=>new THREE.MeshStandardMaterial({color:'#c9d6e2',roughness:0.5,emissive:'#000'}),
  diffuser:()=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.88,depthWrite:false}),
  strip:()=>new THREE.MeshStandardMaterial({color:'#15181c',roughness:0.6}),   // black PCB
@@ -392,8 +396,8 @@ try{bufs=await fetchAll(PARTS.map(p=>p.id))}catch(e){$('#load').textContent='Cou
 const LC=[];for(let i=0;i<N;i++){const u=(3.47+6.944*i)/HEL.len,a=(HEL.a0+360*HEL.turns*u)*D2R;LC.push([HEL.r*Math.cos(a),HEL.r*Math.sin(a),HEL.z0+(HEL.z1-HEL.z0)*u,a])}
 // the diffuser: a fine tube whose vertex colours are worked out from the LEDs behind it
 function diffuserGeom(){
-  const g=new THREE.CylinderGeometry(DIFF.r,DIFF.r,DIFF.z1-DIFF.z0,180,110,true);g.rotateX(Math.PI/2);g.translate(0,0,(DIFF.z0+DIFF.z1)/2);
-  const p=g.attributes.position,n=p.count,W=[],S=5.5;
+  const g=new THREE.CylinderGeometry(DIFF.r,DIFF.r,DIFF.z1-DIFF.z0,160,150,true);g.rotateX(Math.PI/2);g.translate(0,0,(DIFF.z0+DIFF.z1)/2);
+  const p=g.attributes.position,n=p.count,W=[],S=5;
   for(let v=0;v<n;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v),a=Math.atan2(y,x),list=[];
     for(let i=0;i<N;i++){const dz=z-LC[i][2];if(Math.abs(dz)>3*S)continue;let da=a-LC[i][3];da=Math.atan2(Math.sin(da),Math.cos(da));const ds=da*DIFF.r;
       if(Math.abs(ds)>3*S)continue;const w=Math.exp(-(dz*dz+ds*ds)/(2*S*S));if(w>0.03)list.push(i,w)}
@@ -401,12 +405,14 @@ function diffuserGeom(){
   g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));g.userData.W=W;return g;
 }
 const objs={};
-for(const p of PARTS){let g=p.id==='diffuser'?diffuserGeom():geom(bufs[p.id]);g.computeBoundingBox();
+for(const p of PARTS){let g=p.id==='blade'?diffuserGeom():geom(bufs[p.id]);g.computeBoundingBox();
   if(p.id==='leds'){const pos=g.attributes.position,col=new Float32Array(pos.count*3),idx=new Uint16Array(pos.count);
     for(let v=0;v<pos.count;v++){let best=0,bd=1e9;for(let i=0;i<N;i++){const d=(pos.getX(v)-LC[i][0])**2+(pos.getY(v)-LC[i][1])**2+(pos.getZ(v)-LC[i][2])**2;if(d<bd){bd=d;best=i}}idx[v]=best}
     g.setAttribute('color',new THREE.BufferAttribute(col,3));g.userData.idx=idx}
   const o=new THREE.Mesh(g,mats[p.kind](p));o.userData.part=p;
-  if(p.id==='diffuser')o.renderOrder=2;
+  if(p.id==='blade'){o.renderOrder=2;   // the cap: lit by the top turn
+    const cg=new THREE.CylinderGeometry(DIFF.r,DIFF.r,3,72);cg.rotateX(Math.PI/2);cg.translate(0,0,DIFF.z1+1.5);
+    const cap=new THREE.Mesh(cg,mats.cap(p));cap.userData.part=p;o.add(cap);o.userData.cap=cap}
   (p.rig?G.hang:p.grass?G.pad:G.S).add(o);objs[p.id]=o;
   if(p.kind==='black'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55}));e.userData.edge=1;o.add(e)}}
 // kit layout: each group stands on the floor in a row, in build order
@@ -416,7 +422,7 @@ const KOFF={};let KIT_HALF=400;{
     keys.forEach((k,i)=>{const b=box[k],c=b.getCenter(new THREE.Vector3());KOFF[k]=new THREE.Vector3(x+w[i]/2-c.x,y-c.y,-b.min.z);x+=w[i]+gap});return tot/2};
   KIT_HALF=lay(KIT,0);lay(KIT2,-200);
 }
-const pl=new THREE.PointLight('#2fd9ff',0,420,2);G.S.add(pl);pl.position.set(0,0,140);
+const pl=new THREE.PointLight('#2fd9ff',0,420,2);G.S.add(pl);pl.position.set(0,0,270);
 $('#load').remove();
 
 // ---------------- LEDs -> scene -----------------
@@ -430,14 +436,14 @@ function applyLight(){
     lc.array[v*3]=on?SHOW(LED[i]):0.25;lc.array[v*3+1]=on?SHOW(LED[i+1]):0.24;lc.array[v*3+2]=on?SHOW(LED[i+2]):0.22}
   lc.needsUpdate=true;
   // diffuser
-  const dg=objs.diffuser.geometry,W=dg.userData.W,dc=dg.attributes.color.array,gain=xr?0.35:0.75;
+  const dg=objs.blade.geometry,W=dg.userData.W,dc=dg.attributes.color.array,gain=xr?0.35:0.75;
   for(let v=0;v<W.length;v++){const l=W[v];let r=0,g=0,b=0;
     for(let j=0;j<l.length;j+=2){const i=l[j]*3,w=l[j+1];r+=w*SHOW(LED[i]);g+=w*SHOW(LED[i+1]);b+=w*SHOW(LED[i+2])}
     dc[v*3]=Math.min(1,BASE[0]+gain*r);dc[v*3+1]=Math.min(1,BASE[1]+gain*g);dc[v*3+2]=Math.min(1,BASE[2]+gain*b)}
   dg.attributes.color.needsUpdate=true;
-  // crown and V: lit by the top turn
+  // cap and V: lit by the top turn
   let cr=0,cg=0,cb=0;for(let i=N-CROWN;i<N;i++){cr+=SHOW(LED[i*3]);cg+=SHOW(LED[i*3+1]);cb+=SHOW(LED[i*3+2])}
-  cr/=CROWN;cg/=CROWN;cb/=CROWN;objs.crown.material.emissive.setRGB(cr*0.55,cg*0.55,cb*0.55);objs.v_mark.material.emissive.setRGB(cr*1.4,cg*1.4,cb*1.4);
+  cr/=CROWN;cg/=CROWN;cb/=CROWN;objs.blade.userData.cap.material.emissive.setRGB(cr*0.55,cg*0.55,cb*0.55);objs.v_mark.material.emissive.setRGB(cr*1.4,cg*1.4,cb*1.4);
   // the light it throws
   let ar=0,ag=0,ab=0;for(let i=0;i<N*3;i+=3){ar+=LED[i];ag+=LED[i+1];ab+=LED[i+2]}
   const s=Math.max(ar,ag,ab)/N;
@@ -451,10 +457,10 @@ function applyVis(){
   const onGrass=state.mount==='grass'&&!state.kit;grid.visible=!onGrass;gridG.visible=lawn.visible=onGrass;
   const lt=state.xray;if(lawn.material.transparent!==lt){lawn.material.transparent=lt;lawn.material.depthWrite=!lt;lawn.material.needsUpdate=true}lawn.material.opacity=lt?0.45:1;
   for(const p of PARTS){const o=objs[p.id];o.visible=visible(p);
-    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='crown')&&!(p.id==='leds'&&state.iso==='strip');
+    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='blade')&&!(p.id==='leds'&&state.iso==='strip');
     const shell=!p.ghost&&!p.rig&&p.kind!=='v';const xr=state.xray&&shell&&!state.kit;
     o.traverse(n=>{if(!n.material)return;const edge=n.userData.edge;
-      let op=n.isMesh?(p.kind==='diffuser'?0.88:p.kind==='crown'?0.9:1):0.55;
+      let op=n.isMesh?1:0.55;   // the blade is drawn opaque: its colours are the glow you would see
       if(xr)op=n.isMesh?(p.kind==='diffuser'?0.35:0.14):0.22;
       if(iso)op=n.isMesh?0.07:0;
       const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;
@@ -480,10 +486,10 @@ function pose(){
 }
 function camPreset(){
   if(state.kit){const half=KIT_HALF,d=Math.max(700,half/Math.tan(cam.fov*D2R/2)/Math.min(cam.aspect,1.7));
-    return [[-0.08*d,0.3*d+80,0.95*d+60],[0,70,60],[d*0.8,d*3]]}
-  if(state.mount==='rig')return [[-400,-60,820],[0,-250,0],[800,3400]];
-  if(state.mount==='grass')return [[-330,280,640],[50,95,0],[650,3000]];
-  return [[-290,250,560],[50,100,0],[600,2800]];
+    return [[-0.08*d,0.3*d+150,1.05*d+60],[0,125,60],[d*0.8,d*3]]}
+  if(state.mount==='rig')return [[-520,-110,1060],[0,-320,0],[1000,3600]];
+  if(state.mount==='grass')return [[-500,350,940],[40,195,0],[950,3300]];
+  return [[-470,330,900],[40,200,0],[900,3200]];
 }
 function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
 let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
@@ -512,13 +518,13 @@ function step(now){
     else if(d<Tf+3.9){state.tip=TF*(1-ease((d-Tf-3.0)/0.9));state.fallen=false;say('Stood up: ready when it is still for 1 s')}
     else{state.tip=0;anim=null;say('Ready')}
   }else if(anim.type==='swing'){    // slap: a sudden jump in spin, then a damped 1 Hz swing
-    const w=2*Math.PI*1.03,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
+    const w=2*Math.PI*0.91,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
     state.swing=A*e*Math.sin(w*d);const rate=Math.abs(A*e*(w*Math.cos(w*d)-Math.sin(w*d)/tau))/D2R;
     if(!anim.hit&&d>0.04){anim.hit=1;anim.lit?(setLook('hit',now),say(`HIT: spin jumped to ${Math.round(A*w/D2R)}°/s`,'hit')):say('Swinging, but it wasn\'t lit: no hit','ign')}
     else if(anim.hit&&d>1.2&&anim.lit)say(`Swinging ${rate.toFixed(0)}°/s: already counted`);
     if(d>6.5){state.swing=0;anim=null;say('Ready')}
   }else if(anim.type==='shake'){    // bar rattles at 6 Hz; the slow pendulum barely follows
-    const e=Math.exp(-d/0.7),w=2*Math.PI*1.03;
+    const e=Math.exp(-d/0.7),w=2*Math.PI*0.91;
     state.shakeY=7*e*Math.sin(2*Math.PI*6*d);state.swing=2.2*D2R*Math.exp(-d/2.2)*Math.sin(w*d);
     anim.peak=Math.max(anim.peak||0,Math.abs(2.2*w*Math.exp(-d/2.2)*Math.cos(w*d)));
     if(d<3.2)say(`Bar shake: the stick peaks at ${anim.peak.toFixed(0)}°/s. Ignored: a hit needs 70°/s.`,'ign');

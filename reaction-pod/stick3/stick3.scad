@@ -34,7 +34,7 @@
 //  - Anker 321 power bank (PowerCore 5K)
 //  - USB-A extension with an on/off switch, and a short USB-A to USB-C cable
 //  - BTF-Lighting WS2812B strip, 1 m, 144 LEDs/m, and a JST SM 3-pin pigtail
-//  - 6 x M3 x 10 pan-head screws, 3 x 10 x 3 mm magnets, 3 small zip ties
+//  - 6 x M3 x 10 pan-head screws, 3 x 10 x 3 mm magnets, 4 small zip ties
 // =====================================================================
 
 use <../stick/stick.scad>   // pad(), pad_washer(), staples(), rig kit

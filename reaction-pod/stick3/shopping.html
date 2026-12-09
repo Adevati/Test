@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Stick v3 shopping list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a workshop pick list: short, exact, nothing to decode on a phone in a hurry
+   IDEA   the order sheet clipped to the bench, ticked off as boxes arrive
+   PICTURE the list itself, with a live tally bar per section and a big total ticked
+   COLOUR the sticks' night grid #05080c, cyan #2fd9ff for links and ticks, orange #ff8a1f for "check this"
+   TYPE   Saira 300 title / 400 body / 600 names; LAYOUT one calm column, sticky section chips */
+:root{color-scheme:dark;--bg:#05080c;--panel:#0b1118;--line:#1a2633;--ink:#e9f1f8;--mute:#93a5b7;--blue:#2fd9ff;--orange:#ff8a1f;--good:#46f28c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 64px}
+h1{font-weight:300;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-weight:400;font-size:24px;line-height:1.15;margin:0}
+p{margin:0 0 12px}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.lede{color:var(--mute);max-width:62ch}
+.warn{border:1px solid #4a3218;background:#1a1208;border-radius:12px;padding:12px 14px;margin:16px 0 8px}
+.warn b{color:var(--orange)}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.tally{display:flex;align-items:baseline;gap:12px;margin:18px 0 4px;flex-wrap:wrap}
+.tally .big{font-size:clamp(40px,9vw,56px);font-weight:300;line-height:1}
+.tally .mute{color:var(--mute)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.chips{position:sticky;top:0;z-index:2;background:linear-gradient(var(--bg) 80%,transparent);display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;margin:0 -2px}
+.chips a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
+.chips a span{color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.on{border-color:var(--blue);color:var(--blue)}
+section{margin-top:30px;scroll-margin-top:72px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.head small{color:var(--mute);white-space:nowrap;font-size:14px}
+.sub{color:var(--mute);font-size:15px;margin:2px 0 10px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 6px;border-top:1px solid var(--line);padding:12px 0}
+.item input{width:26px;height:26px;margin:2px 0 0 4px;accent-color:var(--blue)}
+.item label{display:contents}
+.name{font-weight:600}
+.price{white-space:nowrap;color:var(--mute);font-weight:400}
+.meta{grid-column:2;font-size:15px;color:var(--mute)}
+.meta ul{margin:4px 0 0;padding-left:18px}
+.meta b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--mute);white-space:nowrap}
+.tag.chk{border-color:#5a3a16;color:var(--orange)}
+.item.done .name,.item.done .name a{color:var(--mute);text-decoration:line-through}
+.hide-done .item.done{display:none}
+.empty{display:none;color:var(--mute);font-size:15px;padding:10px 0;border-top:1px solid var(--line)}
+.hide-done section.all .empty{display:block}
+footer{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Light Stick v3 shopping list</h1>
+  <p class="lede">Everything for two plug-together v3 sticks: about <b>$215–235</b>, plus filament. No soldering, so no soldering kit. You already have the carabiners, straps, paracord, chargers, screwdrivers and printer, so they aren't listed.</p>
+  <div class="warn">
+    <b>Before you pay:</b> I could only see search results, not Amazon's or Adafruit's own pages. Check each Amazon item in the cart:
+    <ul><li>delivery <b>by Dec 13</b> or sooner</li><li><b>"Ships from Amazon"</b></li></ul>
+    Items marked "check listing" have a size or spec to match. Prices are approximate.
+  </div>
+  <div class="tally"><span class="big" id="done">0</span><span class="mute" id="of">of 0 ticked</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <nav class="chips" id="chips" aria-label="Sections"></nav>
+  <div class="tools">
+    <button type="button" id="hide" aria-pressed="false">Hide ticked</button>
+    <button type="button" id="copy">Copy what's left</button>
+    <button type="button" id="reset">Untick all</button>
+  </div>
+  <p class="sub" id="note" role="status" aria-live="polite"></p>
+  <div id="list"></div>
+  <footer>The same list, with more detail, is in <code>stick3/SHOPPING.md</code>. The build guide is <code>stick3/README.md</code>. Not needed for v3: the XIAOs, 18650 cells, GY-521s, rockers, resistors, soldering kit, wire, heat-shrink, PVC and clear PETG from the v2 list (the timing gate still needs some of them). Ticks are saved in this browser only.</footer>
+</main>
+<script>
+{
+const AZ=a=>'https://www.amazon.com/dp/'+a, S=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q);
+const SECTIONS=[
+ {id:'ada',t:'From Adafruit',sub:'One order, about $108 with shipping. Adafruit only takes back <b>unopened</b> items: open one board and one sensor for the bench test, and keep the second set sealed until it passes.',items:[
+  {n:'2 × Adafruit Sparkle Motion (6100)',u:'https://www.adafruit.com/product/6100',p:'$24.95 each',d:'The brain: an ESP32 board made for LED strips, with screw terminals, a 5 V level shifter and a STEMMA QT socket. If Adafruit is out, search Amazon for "Adafruit Sparkle Motion 6100" (listed in Europe as B0F7H3YW29; a US listing isn\'t confirmed).'},
+  {n:'2 × Adafruit MPU-6050, STEMMA QT (3886)',u:'https://www.adafruit.com/product/3886',p:'$12.95 each',d:'The motion sensor. It plugs into the board.'},
+  {n:'2 × STEMMA QT cable, 200 mm',u:null,p:'≈ $1 each',d:'Search Adafruit for "STEMMA QT cable 200mm". The sensor doesn\'t come with one.'},
+  {n:'2 × USB-C round panel-mount extension, 30 cm (4218)',u:'https://www.adafruit.com/product/4218',p:'$9.95 each',d:'The charging socket on the back of the hilt: charge without opening the stick. <b>To save $20,</b> skip it and charge with the dish off (4 screws).',opt:1}]},
+ {id:'amz',t:'From Amazon: electronics',sub:'About $86–109. Check each listing: delivery <b>by Dec 13</b> and <b>"Ships from Amazon"</b>.',items:[
+  {n:'BTF-LIGHTING WS2812B, 1 m × 2',u:AZ('B01CDTEJR0'),p:'$16–22 each',d:'Choose <b>144 LEDs/m, 1 m, IP30, 5 V</b>. Not "ECO". <b>White PCB</b> if offered: it reflects light back out, for a brighter, more even glow. <b>Don\'t cut it.</b>',chk:1},
+  {n:'Anker 321 power bank (PowerCore 5K) × 2',u:S('Anker 321 PowerCore 5K'),p:'$16–20 each',d:'Check: <b>5000 mAh, about 97 × 46 × 22 mm</b>, a USB-A and a USB-C port. The hilt is made for that size.',chk:1},
+  {n:'Short USB-A extension with an on/off switch, 2-pack',u:S('usb a extension cable on off switch short'),p:'$7–9',d:'The power switch. Box about <b>36 × 12 × 14 mm</b> or smaller, cable <b>30 cm or shorter</b>.',chk:1},
+  {n:'Short USB-A to USB-C cable, right-angle C end, 2-pack',u:S('short usb a to usb c cable right angle 2 pack'),p:'$8',d:'15–30 cm. The right-angle end fits whichever edge the board\'s socket is on. A <b>data</b> cable, not charge-only.',chk:1},
+  {n:'3-pin JST SM pigtails',u:S('BTF-LIGHTING JST SM 3 pin pigtail'),p:'$7–8',d:'One clicks into each strip. Get a pack with both halves.'}]},
+ {id:'hw',t:'Hardware',sub:'About $20.',items:[
+  {n:'10 × 3 mm disc magnets',u:S('10mm x 3mm neodymium disc magnets'),p:'$8',d:'3 a stick, for the grass pad. Any grade. The size must be exactly 10 × 3 mm.'},
+  {n:'6 in 11-gauge landscape staples',u:AZ('B09SYY7992'),p:'$6.50',d:'3 per grass pad. Or any garden centre.'},
+  {n:'Small zip ties, 100 mm × 2.5 mm',u:null,p:'$3–5',d:'4 a stick: 2 for the USB joint, 1 for the switch, 1 for the sensor.'},
+  {n:'14 × M3 × 10 pan-head screws (hardware store)',u:null,p:'$3–5',d:'6 a stick (4 for the dish, 2 for the lid) and 2 spare. Metric bins, M3-0.5.'},
+  {n:'2 × ½ × 2 in zinc fender washers (hardware store)',u:null,p:'',d:'1 per grass pad. <b>Not stainless:</b> take a magnet.',chk:1}]},
+ {id:'fil',t:'Filament',sub:'Not in the total. The stock 0.4 mm nozzle prints all of it.',items:[
+  {n:'Black PETG, 1 kg',u:null,p:'$15',d:'About 360 g for the hilts, dishes and lids, and 120 g for two grass pads.'},
+  {n:'Natural PETG, 1 kg',u:null,p:'$15–20',d:'About 330 g for the blades and cores. <b>Natural, not clear:</b> undyed PETG prints milky and spreads the light into a glow. Swap any clear PETG in your cart for it.',chk:1},
+  {n:'White PETG',u:null,p:'',d:'Only if the glow test shows too many spots. Try a glow test in it if you have some.',opt:1},
+  {n:'TPU 95A',u:null,p:'',d:'A few grams for the two foot rings. Any brand.'},
+  {n:'Glue stick',u:null,p:'$2',d:'For the build plate.'}]}
+];
+const KEY='ls-shop-v3';let ticked={};
+try{ticked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ticked={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticked))}catch(e){}};
+const id=(s,i)=>s.id+'-'+i;
+const link=(t,u)=>u?`<a href="${u}">${t}</a>`:t;
+function itemHTML(s,it,i){
+  const k=id(s,i),tags=(it.chk?'<span class="tag chk">check listing</span>':'')+(it.sh?'<span class="tag">shared</span>':'')+(it.opt?'<span class="tag">optional</span>':'');
+  const backs=(it.b||[]).map(([t,u])=>`<li>Backup: ${link(t,u)}</li>`).join('');
+  return `<div class="item${ticked[k]?' done':''}" data-k="${k}"><label><input type="checkbox" id="c-${k}"${ticked[k]?' checked':''} aria-label="${it.n.replace(/"/g,'&quot;')}">
+  <div><span class="name">${link(it.n,it.u)}</span> ${it.p?`<span class="price">${it.p}</span>`:''}${tags}</div></label>
+  ${it.d||backs?`<div class="meta">${it.d||''}${backs?`<ul>${backs}</ul>`:''}</div>`:''}</div>`;
+}
+function render(){
+  $list.innerHTML=SECTIONS.map(s=>`<section id="${s.id}"><div class="head"><h2>${s.t}</h2><small id="n-${s.id}"></small></div>
+  ${s.sub?`<p class="sub">${s.sub}</p>`:''}${s.items.map((it,i)=>itemHTML(s,it,i)).join('')}<div class="empty">All ticked.</div></section>`).join('');
+  tally();
+}
+function tally(){
+  let all=0,done=0;
+  for(const s of SECTIONS){let d=0;s.items.forEach((_,i)=>{if(ticked[id(s,i)])d++});all+=s.items.length;done+=d;
+    const n=document.getElementById('n-'+s.id);if(n)n.textContent=d+' / '+s.items.length;
+    const sec=document.getElementById(s.id);if(sec)sec.classList.toggle('all',d===s.items.length);}
+  $done.textContent=done;$of.textContent='of '+all+' ticked';$bar.style.width=(all?100*done/all:0)+'%';
+  $chips.innerHTML=SECTIONS.map(s=>{let d=0;s.items.forEach((_,i)=>{if(ticked[id(s,i)])d++});return `<a href="#${s.id}">${s.t}<span>${d}/${s.items.length}</span></a>`}).join('');
+}
+const $list=document.getElementById('list'),$done=document.getElementById('done'),$of=document.getElementById('of'),$bar=document.getElementById('bar'),$chips=document.getElementById('chips'),$note=document.getElementById('note');
+$list.addEventListener('change',e=>{const box=e.target.closest('input[type=checkbox]');if(!box)return;const row=box.closest('.item'),k=row.dataset.k;
+  if(box.checked)ticked[k]=1;else delete ticked[k];row.classList.toggle('done',box.checked);save();tally();});
+const $hide=document.getElementById('hide');
+$hide.addEventListener('click',()=>{const on=document.body.classList.toggle('hide-done');$hide.classList.toggle('on',on);$hide.setAttribute('aria-pressed',on);$hide.textContent=on?'Show ticked':'Hide ticked';});
+document.getElementById('reset').addEventListener('click',()=>{const b=document.getElementById('reset');
+  if(b.dataset.arm){ticked={};save();render();b.textContent='Untick all';delete b.dataset.arm;$note.textContent='All unticked.';return}
+  b.dataset.arm=1;b.textContent='Tap again to untick all';setTimeout(()=>{delete b.dataset.arm;b.textContent='Untick all'},4000);});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const lines=[];for(const s of SECTIONS){const left=s.items.filter((_,i)=>!ticked[id(s,i)]);if(!left.length)continue;lines.push(s.t+':');
+    for(const it of left)lines.push('- '+it.n+(it.p?' ('+it.p+')':'')+(it.u?' '+it.u:''));lines.push('');}
+  const txt=lines.join('\n')||'Everything is ticked.';
+  try{await navigator.clipboard.writeText(txt);$note.textContent='Copied what\'s left.'}catch(e){$note.textContent='Copy was blocked here.'}});
+render();
+}
+</script>
+</body>
+</html>

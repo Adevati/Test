@@ -1,6 +1,6 @@
 # Light Stick v3: plug together, no soldering
 
-A Tron light stick for kids aged about 6–14, for the ninja rig, the ground and grass. It works like the v2 stick:
+A Tron light stick for kids aged about 6–14, for the ninja rig, the ground and grass. It's built like a light sabre: a black hex hilt and a glowing blade. It works like the v2 stick:
 - **On the ground,** a slap knocks it over.
 - **On the rig,** it hangs from a cord, and a slap sets it swinging.
 
@@ -10,18 +10,21 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 
 ![Light Stick v3: standing with a cyan target, and hung from a bar with a purple one](images/stick3_ground_rig.jpg)
 
-- **Size:** 21.75 cm tall. A Ø84 glowing tube sits on a hex base 88 mm across the flats.
-- **Light:** 144 LEDs. One uncut 1 m strip (144/m) winds 5.7 times round a printed core, clipped into a spiral channel.
-- **The glow:** the clear tube sits 9.8 mm out from the LEDs, with a parchment-paper liner, so it glows as a band of light, not a row of dots ([why](#the-glow)).
+- **Size:** 37.8 cm (14.9 in) tall.
+  - **Blade:** Ø51 mm (2 in) and 21.3 cm (8.4 in) long, natural PETG, printed in one piece with its cap.
+  - **Hilt:** a black hex, 80 mm across the flats and 16.5 cm tall with its lid and base.
+- **Light:** 144 LEDs. One uncut 1 m strip (144/m) winds 11.6 times round a slim printed core inside the blade, clipped into a spiral channel.
+- **The glow:** the blade is natural (undyed) PETG, which prints milky, and it sits 7.7 mm out from the LEDs. You see a soft band of light, not a row of dots ([why](#the-glow)). No liner and no sanding.
 - **Brain:** an [Adafruit Sparkle Motion](https://www.adafruit.com/product/6100), an ESP32 board made for LED strips. The strip's wires go into its screw terminals, and its built-in level shifter gives the strip a proper 5 V signal.
 - **Sensor:** an [Adafruit MPU-6050](https://www.adafruit.com/product/3886) that plugs into the board with a STEMMA QT cable.
-- **Power:** an Anker 321 power bank (5000 mAh), standing inside the core. A USB cable with an on/off switch runs from it to the board. That's about **13 hours** switched on and idle, or about **3.5 hours** of drills.
-- **Weight:** about 540 g. It tips past 16°, so a light slap knocks it over, but a steady wind needs 38 km/h (24 mph) to do it.
-- **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 52 km/h.
+- **Power:** an Anker 321 power bank (5000 mAh), standing in the hilt. A USB cable with an on/off switch runs from it to the board. That's about **14 hours** switched on and idle, or about **3.4 hours** of drills.
+- **Charging:** a USB-C socket on the back of the hilt, wired to the bank. Plug in a phone charger. You never open the stick to charge it.
+- **Weight:** about 590 g. It tips past 11.5°, so a light slap knocks it over. A steady wind of 28 km/h (18 mph) does too.
+- **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 38 km/h (23 mph).
 - **On the rig:** it hangs upside down from a cord loop and a carabiner, under any bar, monkey bars included.
 - **Phone:** the same phone page and drills as v2. The sticks make their own Wi-Fi, so no app and no internet are needed.
 
-**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html).
+**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $215–235 for two sticks, plus filament.
 
 **3D viewer:** open `index.html` through a local web server. Run `python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick3/`. It shows:
 - the real CAD, on the ground, on grass or hung from a bar
@@ -52,14 +55,14 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 1. **Order the parts** ([SHOPPING.md](SHOPPING.md)). Adafruit only takes back **unopened** items, so plan to open one board and one sensor first and keep the second set sealed.
 2. **While you wait:**
    - Install the Arduino IDE ([2](#2-bench-test-the-day-the-parts-arrive)) and the slicer.
-   - Print the **3 test pieces** ([3](#3-printing-on-the-adventurer-5m)). They take about an hour each.
+   - Print the **3 test pieces** ([3](#3-printing-on-the-adventurer-5m)). They're small and quick.
 3. **Bench test** one set on the table, about 20 minutes ([2](#2-bench-test-the-day-the-parts-arrive)). Everything just plugs together.
-4. **Glow and fit tests:** clip the strip into the clip test, put the glow test over it and switch on. If you like the glow and the crown clicks onto the lock test, print the real parts.
-5. **Print** the 6 parts for each stick ([3](#3-printing-on-the-adventurer-5m)). The body and the diffuser are the long prints, so run them overnight.
+4. **Glow and fit tests:** clip a piece of the strip into the clip test, stand the glow test over it and switch on. If you like the glow and the lock test twists on and clicks, print the real parts.
+5. **Print** the 6 parts for each stick ([3](#3-printing-on-the-adventurer-5m)). The hilt and the blade are the long prints, so run them overnight.
 6. **Assemble** ([6](#6-assembly)). Expect about an hour for the first stick.
 7. **Set up** with your phone ([7](#7-first-power-up-and-setup)).
 
-**Tools:** a small flat screwdriver for the screw terminals, a Phillips screwdriver for 3 × M3 screws, scissors and side cutters for zip ties. That's all.
+**Tools:** a small flat screwdriver for the screw terminals, a Phillips screwdriver for 6 × M3 screws, side cutters for zip ties, and a wrench or pliers for the charging socket's nut. That's all.
 
 ---
 
@@ -83,8 +86,6 @@ Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one
 
 ### Wire the bench set
 
-![Wiring: strip, sensor and power](images/section.png)
-
 1. **Strip:**
    1. Unroll it on the table, LEDs up. Leave the backing on.
    2. Find its **input** end: the small arrows on the strip point away from it. Its plug there is a 3-pin JST SM, with a spare red and a spare white wire beside it.
@@ -93,12 +94,13 @@ Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one
       - **red → `+`** (5V)
       - **green → `21`**
       - **white → `GND`**
-   5. **Tape over the bare ends of the strip's spare red and white wires,** each one on its own, so they can't touch anything.
+   5. **Tape over the bare ends of the strip's spare red and white wires,** each one on its own, so they can't touch anything. The far end of the strip has spare wires too: tape those the same way.
 2. **Sensor:** plug the STEMMA QT cable into the sensor and into the board's STEMMA QT socket. It only goes in one way.
 3. **Power:**
    1. Plug the **switch cable** (a USB-A extension with an on/off button) into the power bank's **USB-A** port.
    2. Plug the **USB-A to USB-C cable** into the switch cable's socket, and its USB-C end into the board.
    3. Leave it switched **off** for now.
+4. **Charging socket:** plug its USB-C plug into the bank's USB-C port, and a phone charger into the socket. The bank's lights should show it charging. Unplug it again.
 
 ### Run the bench test
 
@@ -111,7 +113,7 @@ Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one
    2. **LEDs:** every LED lights red, then green, then blue, then white. Then one dot runs from the input end to the far end. **Look for a dead LED or a wrong colour,** and check the dot reaches the very last LED.
    3. **Live:** the strip shows a cyan bar. Tip the sensor board and the bar turns amber and shrinks. Tap the table next to the sensor and the strip flashes green. Press **Boot** and it flashes white.
 5. **Now on the power bank:** unplug the computer, plug the board back into the switch cable chain and press the switch **on**. The test starts again from the bank. Then check:
-   - **The bank starts by itself** when you press the switch on, without pressing the bank's own button. Try it 3 times: off, wait 30 s, on.
+   - **The bank starts by itself** when you press the switch on, without pressing anything on the bank. Try it 3 times: off, wait 30 s, on. This matters more in v3: once it's built in, you can't reach the bank.
    - **It stays on.** Leave it running for 5 minutes. Some power banks turn themselves off when a device draws little current. This stick draws about 0.2 A even when idle, which should keep the bank awake, but check.
    - If either fails, see [Troubleshooting](#11-troubleshooting).
 6. **Passed?** Open the second set and test it the same way.
@@ -133,39 +135,46 @@ The detection and the light patterns have their own tests that run on a computer
 
 ## 3. Printing on the Adventurer 5M
 
-The ready-to-print files are in [`stl/print/`](stl/print), already turned to their print orientation. All of them fit the 220 × 220 bed. The stock 0.4 mm nozzle prints everything, with **no supports**.
+The ready-to-print files are in [`stl/print/`](stl/print), already turned to their print orientation. All of them fit the 220 × 220 × 220 build volume: the tallest, the core and the blade, are 215 and 213 mm. The stock 0.4 mm nozzle prints everything, with **no supports**.
 
 ### First, the 3 test pieces
 
-Print these before the long parts. Each takes about an hour.
+Print these before the long parts.
 
-- **`clip_test.stl`**, black PETG: a 30 mm slice of the core with its spiral channel.
-  - Press a few cm of the strip into the channel, LEDs out, backing left on. Push the strip's lower edge into the groove under the channel first, then press the upper edge in under the ledge. It should click in and stay without glue.
-  - **Too tight to click in?** Print the body with horizontal expansion at -0.05 mm. **Loose?** Tell me and I'll narrow the channel.
-- **`glow_test.stl`**, clear PETG: a 30 mm slice of the diffuser that drops over the clip test.
-  - Run the bench test with the strip clipped in and the glow test over it. In a dim room you should see a glowing band, not a row of separate dots.
-  - Then roll a strip of parchment paper inside it and look again. That's what the real stick will look like.
-- **`lock_test.stl`**, black PETG: the top of the core with the twist lock.
-  - Put the real crown on it later, or just check that the slots are clean and open.
+- **`clip_test.stl`**, natural PETG: a 30 mm ring of the core with its spiral channel.
+  - Press about 10 cm of the strip into the channel, LEDs out, backing left on. Push the strip's lower edge into the groove under the channel first, then press the upper edge in under the ledge. It should click in and stay without glue.
+  - **Watch the strip as it bends round the core.** The core is slim (27 mm across under the strip), so the strip bends tightly. It should lie smoothly, with no LED lifting at one end. Run the bench test with it clipped in: every LED should still light.
+  - **Too tight to click in?** Print the core with horizontal expansion at -0.05 mm. **Loose?** Tell me and I'll narrow the channel.
+- **`glow_test.stl`**, natural PETG: a 40 mm ring of the blade. It stands over the clip test on 3 small tabs, at the real blade's distance from the LEDs.
+  - Run the bench test with the strip clipped in and the glow test over it. In a dim room, then in daylight, you should see a glowing band with soft brighter spots, not sharp dots.
+  - Want it more even? Print a second glow test in **white** PETG and compare. Use whichever you like for the blade.
+- **`lock_test.stl`**, any PETG: the lid's twist-lock collar and the bottom 20 mm of the blade, side by side.
+  - Line up the blade ring's slots with the 3 pins, push it down and turn it clockwise (seen from above) about 25°. It should turn freely, then click into place.
+  - **Too stiff to click?** Sand the small bumps in the slots lightly, a stroke at a time. **Rattles?** Tell me and I'll tighten it.
 
 ### Print settings
 
 - **PETG:** 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate.
 - **Black parts:** 3 walls, 20 % gyroid, unless listed otherwise.
-- **Clear parts:** print them at **100 % infill** or as solid walls, so no infill pattern shows through. Printed clear PETG comes out **frosted**, not glass-clear, which is what you want here. For even more frosting, print the diffuser a little cooler (230 °C) with the part fan up. Cooler, faster printing makes it more milky ([makers' notes](https://makerworld.com/en/models/1965637-photography-led-light-diffuser)).
+- **Natural parts:**
+  - **The blade: 5 walls, so its 2.2 mm wall is solid** and no infill pattern shows through.
+  - **Seam:** set it to **Aligned** (or "Back"), so it's one thin line, not spots all over the blade. The blade twists on in one of 3 positions: pick the one that puts the seam at the back.
+  - Printing a little cooler (230 °C) with the part fan up makes it milkier, which spreads the light more ([makers' notes](https://makerworld.com/en/models/1965637-photography-led-light-diffuser)).
+- **Tall parts:** the core and the blade are tall and narrow. Add a **5 mm brim**, and print them at normal speed or a bit slower.
 - **TPU 95A:** 20–25 mm/s, retraction short or off.
 
 ### The parts (for one stick; print two of each)
 
-- **Body** (`body.stl`), black PETG, upright. 88 × 100 × 195 mm, about 97 g. The base shell and the core in one piece, with the spiral channel, the anti-turn ribs and the twist-lock slots. The longest print.
-- **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 88 × 100 × 29 mm, about 58 g. The stick hangs from its cord bar, so it should be solid.
-- **Diffuser** (`diffuser.stl`), clear PETG, upright, **5 walls** so it's solid (2 mm). Ø84 × 157 mm, about 103 g.
-- **Crown** (`crown.stl`), clear PETG, cap down, 100 %. Ø88 × 13 mm, about 46 g.
-- **Keeper** (`keeper.stl`), black PETG, ring down. About 8 g. It holds the power bank down when the stick falls or hangs.
+- **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 143 mm, about 114 g, roughly 6 hours.
+  - A hex shell, open at both ends, with every seat inside: the bank's pillars and end walls, the board's 4 corner seats, the switch shelf, the USB joint's cradle, the charging socket's hole and the screw bosses.
+- **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 32 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
+- **Lid** (`lid.stl`), black PETG, upright, 40 %. About 33 g. It closes the top of the hilt, clamps the core and carries the twist-lock collar for the blade.
+- **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 215 mm, about 48 g. The slim column the strip clips round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
+- **Blade** (`blade.stl`), natural PETG, **cap down**, 5 walls. Ø51 × 213 mm, about 98 g. The tube and its cap in one piece, with a V engraved in the cap.
 - **Foot ring** (`foot.stl`), TPU 95A, flat. About 2 g. The same as v2.
 - **Grass pad** (`pad.stl`), black PETG: the v2 pad, unchanged. If you already printed v2 pads, they fit.
 
-**Filament for two sticks:** about 330 g of black PETG (plus 120 g for two grass pads), about 300 g of clear PETG, and a few grams of TPU. Add about 60 g for the test pieces.
+**Filament for two sticks:** about 360 g of black PETG (plus 120 g for two grass pads), about 330 g of natural PETG with the test pieces, and a few grams of TPU.
 
 ---
 
@@ -173,19 +182,24 @@ Print these before the long parts. Each takes about an hour.
 
 Nothing inside floats. Each part has its own seat and is held in place, because the stick gets knocked over and hung upside down.
 
-![The dish from above, with each part over its seat](images/seats.png)
+![Cutaways through the stick, front to back and side to side](images/section.png)
 
-- **Sparkle Motion board:** 4 corner posts hold it 26 mm up from the dish floor. An L-shaped wall at each corner locates it. A sloped lip at each corner snaps over the board's edge when you push it down.
-- **Motion sensor:** a 1 mm pocket on its own shelf, chip up. A zip tie runs through a tunnel under the shelf and over the sensor.
-- **On/off switch:** the switch box on the USB extension sits on a shelf right behind a window in the body, so you press it through the window. A zip tie runs under the shelf and over the box.
-- **USB joint** (where the switch cable meets the USB-A to USB-C cable): it lies in a cradle, held by a zip tie through the cradle.
-- **Power bank:** stands in the core, on a 3 mm ledge, ports up. Two ribs stop it turning, and the keeper above it stops it lifting.
-- **LED strip:** clipped into the spiral channel on the outside of the core. Its input wires go in through a slot at the bottom of the spiral, and its far end tucks into a slot at the top.
-- **Crown:** a twist lock with 3 pins. Push it down and turn it clockwise until it clicks.
+![Slices across the hilt, seen from above](images/seats.png)
+
+The slices are seen from above, with the back of the stick (the switch and the charging socket) at the bottom of each picture.
+
+- **Power bank:** stands up in the middle of the hilt, **ports down**, on two pillars. An end wall at each end and two returns stop it moving sideways. The core's cone and the lid sit right on its top, so it can't lift.
+- **Sparkle Motion board:** stands against the inside of the front wall, beside the bank, parts facing in. A seat at each corner locates it, and a sloped lip on each seat snaps over the board's edge when you push it in.
+- **Motion sensor:** a 1 mm pocket on the sensor deck in the middle of the dish, chip up. A zip tie runs through a tunnel under the deck and over the sensor.
+- **On/off switch:** the switch box on the USB extension sits on a shelf at the bottom of the back wall, right behind a window, so you press it through the window. A zip tie runs through the shelf and over the box.
+- **USB joint** (where the switch cable meets the USB-A to USB-C cable): it stands in a cradle against the front wall, held by 2 zip ties.
+- **Charging socket:** bolted through a hole in the back wall, above the switch window. Its nut is inside.
+- **The plugs:** the switch cable and the socket's cable plug up into the bank's ports from below. The pillars carry the bank, not the plugs.
+- **LED strip:** clipped into the spiral channel round the core. Its input wires go in through a slot at the bottom of the spiral, down the middle of the core, and out through a groove under the core's cone to the board. Its far end tucks into a slot at the top.
+- **Core:** its cone stands on the bank's top end. The lid clamps the cone down, and a flat on the cone stops it turning. A ring inside the blade's cap holds the core's top in the middle.
+- **Blade:** a twist lock with 3 pins on the lid's collar. Push it down and turn it clockwise until it clicks.
 - **Magnets:** pressed into 3 pockets in the dish floor, with 0.4 mm of plastic under each.
-- **The dish:** 3 × M3 screws up into the body.
-
-The cutaway at the top of section 2 shows the same seats from the side: the left half cuts through two of the board's posts, and the right half through the switch and the sensor.
+- **Screws:** the lid has 2 × M3 from above, and the dish 4 × M3 from below, into bosses in the hilt.
 
 ---
 
@@ -193,11 +207,12 @@ The cutaway at the top of section 2 shows the same seats from the side: the left
 
 It's the bench-test wiring, inside the stick:
 
-- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `+`, green → `21`, white → `GND`**. The strip's spare red and white wires stay taped off.
+- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `+`, green → `21`, white → `GND`**. The strip's spare wires stay taped off.
 - **Sensor → board:** the STEMMA QT cable.
 - **Power:** power bank USB-A → switch cable → USB joint → USB-A to USB-C cable → board.
   - **The board's power switch stays on 5V.**
-  - **Only the bank's USB-A port.** Never plug a USB-C charger straight into the board while the strip is connected, unless you've checked the switch says 5V.
+- **Charging:** socket on the back of the hilt → its 30 cm cable → the bank's USB-C port. Coil the spare cable in the back half of the hilt.
+  - The socket only charges the bank. It isn't connected to the board.
 
 The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives 2.4 A.
 
@@ -205,44 +220,41 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
 
 ## 6. Assembly
 
-![The X-ray view: the power bank in the core, the board, sensor and switch in the base](images/stick3_xray.jpg)
+![The X-ray view: the power bank in the hilt, the board and switch beside it, the strip round the core](images/stick3_xray.jpg)
 
 1. **Magnets.** Press the 3 magnets into the dish floor pockets from above, all the **same way up**. Check each one with another magnet before you press it in, so all 3 pull the grass pad's washer, not push it. A drop of super glue holds them for good.
-2. **Strip onto the core.**
-   1. Feed the strip's input plug and its spare wires in through the **slot at the bottom of the spiral**, from outside to inside the core. Pull them down through the core and out of the bottom of the body.
+2. **Wind the strip onto the core.**
+   1. Feed the strip's input plug and its spare wires in through the **slot at the bottom of the spiral**, from outside to inside the core. Pull them down the middle and out of the bottom of the cone.
    2. Clip the strip into the channel, turn by turn, LEDs facing out, **backing left on**. It's the same click as the clip test: the lower edge into the groove first, then the upper edge under the ledge.
-   3. Keep it snug as you go. At the top, tuck the strip's far end and its plug into the **top slot**.
-3. **Fill the dish.**
-   1. **Board:** turn it so its **USB-C socket faces the cradle** (the side between the two screw holes). Press it down onto the 4 corner posts until all 4 lips click over its edges.
-   2. **Sensor:** chip up, into its pocket. Thread a small zip tie through the tunnel under the shelf, over the sensor, and pull it snug. Don't crush it.
-   3. **Switch cable:** lay the switch box on its shelf with its **button facing out** through where the window will be. Zip-tie it.
-   4. **USB joint:** push the USB-A to USB-C cable's A plug into the switch cable's socket. Lay the joint in the cradle and zip-tie it. Plug the USB-C end into the board.
-   5. **Sensor cable:** plug the STEMMA QT cable into the sensor and the board.
-   6. Tuck the cables neatly round the posts. Leave the switch cable's **USB-A plug end** free: it goes up into the core.
-4. **Connect the strip.** Click the pigtail onto the strip's input plug, and put its wires into the terminals (red `+`, green `21`, white `GND`). Tug each wire. Tape the spare wires.
-5. **Close the base.**
-   1. Feed the switch cable's USB-A plug up through the core.
-   2. Lower the body onto the dish, with the **window over the switch**. The dish's lip locates it.
-   3. Fix it with **3 × M3 × 10** pan-head screws from underneath.
-   4. Press the TPU foot ring into its groove under the dish.
-6. **Test before you close the top.** Plug the switch cable into the bank on the table, press the switch, and check the spiral lights. Switch off.
-7. **Load the power bank.**
-   1. Plug the switch cable into the bank's USB-A port.
-   2. Lower the bank into the core, **ports up**, between the ribs, with the cable down its flat side. It sits on the ledge.
-   3. Drop the keeper in on top, its legs down beside the bank.
-8. **Diffuser.**
-   1. Cut a sheet of parchment (baking) paper **150 × 260 mm**.
-   2. Roll it and slide it inside the diffuser. It springs open against the wall.
-   3. Slide the diffuser down over the core into its seat in the shoulder.
-9. **Crown.** Line up its 3 pins with the slot openings, push down, and **turn clockwise** about 25° until it clicks.
+   3. Keep it snug as you go. At the top, tuck the strip's far end, its plug and its taped spare wires into the **top slot**.
+3. **Fit out the hilt.** Stand it on the table, top up. It's open at both ends, so you can reach every seat.
+   1. **Board:** screw the pigtail's 3 wires into the board's terminals first (red `+`, green `21`, white `GND`), and tug each one. Then push the board into its 4 corner seats on the **front wall** (the one opposite the window), **parts facing in**, until all 4 lips click over its edges.
+   2. **Charging socket:** take its nut off, push the socket through the hole in the back wall from outside, and tighten the nut on the inside.
+   3. **Switch cable:** lay the switch box on its shelf with its **button facing out** through the window. Zip-tie it.
+   4. **USB joint:** push the short USB-A to USB-C cable's A plug into the switch cable's socket. Stand the joint in the cradle, A plug up, and fix it with 2 zip ties. Plug the cable's USB-C end into the board.
+4. **Load the power.**
+   1. Drop the bank in from the top, **ports down**, between the end walls, until it sits on the two pillars.
+   2. From below, plug the **switch cable's USB-A plug** into the bank's USB-A port, and the **socket's USB-C plug** into its USB-C port. Coil the socket cable's spare length in the back half, away from the switch.
+5. **Core and lid.**
+   1. Drop the strip's input plug down the **front** side of the bank, towards the board, and lay its wires in the **groove under the core's cone**.
+   2. Stand the core on the top of the bank, with the flat on its cone towards the back.
+   3. Lower the lid straight down over the core. The hole in the lid just clears the LEDs, so go slowly and keep it centred.
+   4. Seat the lid on the hilt's top lip and fix it with **2 × M3 × 10** pan-head screws.
+6. **Connect the strip.** Reach in from the bottom of the hilt, find the strip's input plug and click the pigtail into it.
+7. **Close the bottom.**
+   1. **Sensor:** chip up, into its pocket on the dish's deck. Thread a small zip tie through the tunnel under the deck, over the sensor, and pull it snug. Don't crush it.
+   2. Plug the STEMMA QT cable into the sensor and into the board. Tuck the cables in neatly round the bank's plugs.
+   3. **Test before you close it:** press the switch and check the spiral lights. Switch off.
+   4. Lower the hilt onto the dish. The dish's lip locates it. Fix it with **4 × M3 × 10** pan-head screws from underneath.
+   5. Press the TPU foot ring into its groove under the dish.
+8. **Blade.** Line up its 3 slots with the pins on the lid's collar, push down, and **turn clockwise** about 25° until it clicks.
 
 **Charging:**
 1. Switch the stick off.
-2. Turn the crown anticlockwise and lift it off, then lift out the keeper.
-3. Plug a phone charger into the bank's charging port. Its own lights show the charge.
-4. Put the keeper and crown back when it's full.
+2. Plug a USB-C phone charger into the socket on the back of the hilt.
+3. Leave it a few hours. Overnight is simplest.
 
-The bank's own lights show how full it is. The phone page doesn't show a battery level for v3.
+The bank's own charge lights are hidden inside the hilt, and the phone page doesn't show a battery level for v3. Charge it after every session or two.
 
 ---
 
@@ -302,33 +314,34 @@ Pick on the phone page: **cyan, blue, purple, pink, white** or **mix**. Mix pick
 ### On the ground
 
 It stands on its TPU foot ring, with no stake.
-- **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 16°. The time is taken from when it **starts** to tip.
-- **A light slap is enough:** about 0.09 N·s at two-thirds height. That's a hand moving about 0.3 m/s.
-- **Wind:** a steady 38 km/h (24 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count.
+- **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 11.5°. The time is taken from when it **starts** to tip.
+- **A light slap is enough:** about 0.08 N·s on the blade. That's a gentle tap with an open hand.
+- **Where it lands:** on a corner of the hilt and the edge of the blade's cap, lying almost flat.
+- **Wind:** a steady 28 km/h (18 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count. On a windy day, use the grass pad.
 
 ### On grass
 
 It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer sealed in the pad pulls on the 3 magnets in the dish.
-- It holds against about **52 km/h** (32 mph) of wind, or 49 km/h facing downhill on a 3° slope. N52 magnets raise that to about 57 km/h.
+- It holds against about **38 km/h** (23 mph) of wind, or 35 km/h facing downhill on a 3° slope. N52 magnets raise that to about 41 km/h.
 - A slap still knocks it straight off the pad.
 - Pad, washer and staples: see the [v2 guide](../stick/README.md#10-grass-and-the-rig).
 
 ### On the rig
 
-**It hangs upside down, base up and crown down, from a cord.** Don't strap it to the bar, and don't stand it on top of one: it has to be free to swing, because a slap is detected as a sudden jump in how fast it swings.
+**It hangs upside down, base up and blade down, from a cord.** Don't strap it to the bar, and don't stand it on top of one: it has to be free to swing, because a slap is detected as a sudden jump in how fast it swings.
 
 1. **Cord:** tie a loop of paracord through the **cord bar** in the bottom of the dish (the pocket in the middle of the base).
 2. **Carabiner:** clip it to the loop.
 3. **Strap:** wrap a strap round the bar and clip the carabiner to it.
-4. **Keep the hang short:** 10–15 cm of cord. The crown then hangs about 35 cm under the bar.
+4. **Keep the hang short:** about 13 cm from the bar to the base. The blade's tip then hangs about 51 cm under the bar.
 
 **Monkey bars work.** Hang it from a rung or from the side rail. Pick a spot kids reach past, not a rung they grab, so their hands don't shake its strap. The firmware ignores most bar movement anyway:
-- **The cord filters the shaking.** A cord can't push, so a bar that bounces up and down doesn't rock the stick. It swings at about 1 Hz, so a frame rattling at 3–10 Hz moves it 10–100 times less than it moves the bar.
+- **The cord filters the shaking.** A cord can't push, so a bar that bounces up and down doesn't rock the stick. It swings at about 0.9 Hz, so a frame rattling at 3–10 Hz moves it 10–100 times less than it moves the bar.
 - **It looks for a sudden change,** not just motion. A smooth swing cancels out, so a stick that's already swinging can still be hit.
 - **The other stick vetoes the bar.** If both sticks see a jump at the same moment, it was the bar, not a hand. So **hang both sticks on the same bar.**
 - **Tune it on your rig** with the phone page: Setup → **Record quiet** (60 s of kids using the rig), then **Record slaps**. It suggests a threshold halfway between.
 
-The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps on, the bank is held down by the keeper, and the crown locks.
+The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, and the blade locks.
 
 The detection is the v2 stick's, unchanged and tested. For the details, see the [v2 guide, section 2](../stick/README.md#2-how-it-detects-a-hit).
 
@@ -336,44 +349,41 @@ The detection is the v2 stick's, unchanged and tested. For the details, see the 
 
 ## The glow
 
-You'll see a glow, not lights behind a clear cover. Three things make that happen:
+You'll see a glow, not lights behind a clear cover. Two things make that happen, with no liner and no sanding:
 
-1. **Distance does most of the work.** The diffuser is **9.8 mm** in front of the LEDs.
+1. **Natural PETG, not clear.**
+   - Natural PETG is the undyed plastic. Printed, it comes out cloudy: the layer lines and the boundaries between the lines scatter the light, so it works as a diffuser as it is ([Hackaday](https://hackaday.com/2019/02/09/3d-printed-diffusers-make-more-natural-light)).
+   - Clear PETG is more see-through, so the strip would show through it. That's why v3 doesn't use it.
+   - White PETG spreads the light even more, but lets less of it out. It's the fallback if the glow test shows too much.
+2. **Distance.** The blade is **7.7 mm** in front of the LEDs.
    - Each LED's light spreads out over that gap and overlaps its neighbours before it reaches the plastic.
-   - Makers find that about 9 mm of air hides the dots, and that the gap matters more than the material ([hackaday](https://hackaday.io/project/20121/log/59085), [Adafruit's diffusion guide](https://learn.adafruit.com/make-it-glow-neopixel-and-led-diffusion-tips-tricks)).
-2. **Printed clear PETG is frosted, not glass.**
-   - The layer lines and the boundaries between the lines scatter light. A printed tube is milky, more like frosted glass than clear acrylic.
-   - Some brands print foggier than others ([one maker's test](https://forum.bambulab.com/t/led-diffuser-using-transparent-pc/185469/3)).
-   - The strip behind it shows as a soft bright band, not a sharp object.
-3. **A parchment-paper liner** inside the tube evens it out further.
-   - Adafruit's lightsaber kit uses the same trick ([Prop-Maker lightsaber](https://learn.adafruit.com/lightsaber-featherwing)).
-   - Cosplay builders use frosted film or polyester batting the same way ([Instructables](https://www.instructables.com/Pimp-Up-Your-Lightsaber-Blade-Daylight-or-Transpar/)).
+   - Makers find that about 9 mm hides the dots completely, and that the gap matters more than the material ([hackaday.io](https://hackaday.io/project/20121/log/59085), [Adafruit's diffusion guide](https://learn.adafruit.com/make-it-glow-neopixel-and-led-diffusion-tips-tricks)).
+   - At 7.7 mm, expect a soft band of light that follows the spiral, with faint brighter spots where the LEDs are. Makers find some brightness always shows through a printed diffuser ([one maker's tests](https://christophertmparrott.github.io/blog/2018/06/08/experimenting-with-3d-printed-light-diffusers/)).
 
-**Check it with the glow test before the long print** (section 3). If you can still pick out single LEDs:
-- add a second layer of parchment paper
-- or print the diffuser cooler with more fan, so it comes out milkier
+**The spiral is meant to show:** it reads as glowing bands wrapping the blade, the way the [3D viewer](index.html) shows it. The core is natural PETG too, so there's no dark rod in the middle.
 
-The spiral itself is meant to show: it reads as glowing bands wrapping the tube, like the [3D viewer](index.html) shows.
+**Check it with the glow test before the long print** (section 3). If the spots show more than you like, print a glow test in white PETG, or in the same natural PETG a little cooler with more fan, and compare.
 
 ---
 
 ## 11. Troubleshooting
 
 - **Nothing lights:**
-  - Is the switch on, and is the bank charged? Press the bank's button to see its lights.
+  - Is the switch on, and is the bank charged? Plug a charger into the socket for a while and try again.
   - Check each USB plug is pushed all the way in, and the board's power switch is on **5V**.
   - Check the 3 terminal screws are tight on the wire, not on the insulation.
-- **The bank doesn't start when you press the switch,** but does after you press its own button:
-  - Leave the switch on and use the bank's button to start it instead (crown off), or try another USB-A extension switch.
-  - Tell me the exact behaviour: there's a firmware fix if it only happens after a long time off.
+- **The bank doesn't start when you press the switch:**
+  - Plug a charger into the socket for a moment: many power banks wake up when charging starts.
+  - Try another USB-A extension switch.
+  - Tell me exactly what it does: there's a firmware fix if it only happens after a long time off. If the bank never starts without its own button, it needs a different power bank. The bench test finds this out before anything is built.
 - **The stick turns itself off after a while:** that's the bank's low-current auto-off. The stick draws about 0.2 A even idle, which should keep most banks awake. Tell me and I'll add a keep-awake pulse to the firmware.
 - **Random colours, flicker, or only the first LED works:**
   - The data wire must go to terminal `21`, and `GND` must be connected. Check red, green and white are in the right terminals.
   - Make sure the pigtail is on the strip's **input** end (the arrows point away from it).
-- **Magenta blinking:** the sensor isn't answering. Reseat the STEMMA QT cable at both ends.
-- **Upload fails or no port appears:** hold **Boot** while you plug in the USB-C cable, then upload again. Try another cable: some only charge.
-- **You can see the dots:** add a second layer of parchment paper, or see [The glow](#the-glow).
-- **The crown is hard to turn or won't click:** sand the small bumps in the slots lightly, a stroke at a time. **Too loose:** add a turn of tape round the bottom of the crown's inner ring.
+- **Magenta blinking:** the sensor isn't answering. Take off the dish and reseat the STEMMA QT cable at both ends.
+- **Upload fails or no port appears:** hold **Boot** while you plug in the USB cable, then upload again. Try another cable: some only charge.
+- **You can see the dots:** see [The glow](#the-glow).
+- **The blade is hard to turn or won't click:** sand the small bumps in the slots lightly, a stroke at a time. **Too loose:** add a turn of tape round the collar under the pins.
 - **The strip pops out of the channel somewhere:** push the lower edge back into its groove first, then the upper edge. If one spot keeps popping out, a small dab of hot glue there holds it and peels off later.
 - **It counts hits that aren't hits on the rig:** hang it from a more solid bar, shorten the cord, and run the rig tuning on the phone page.
 
@@ -381,34 +391,39 @@ The spiral itself is meant to show: it reads as glowing bands wrapping the tube,
 
 ## 12. Things I couldn't check from here
 
-Adafruit's site is blocked from where I work, so a few details come from search results and photos. Check these when the parts arrive. Each one has a simple fix.
+Adafruit's site is blocked from where I work, so a few details come from search results and photos. Check these when the parts arrive. Each one has a fix.
 
-- **Which edge the board's USB-C socket is on.** The CAD assumes a short (33 mm) edge, pointing at the cradle. If it's on a long edge, use a USB-A to USB-C cable with a **right-angle** C end.
-- **The switch box size.** The shelf takes a box up to 16 × 38 × 15 mm. Most inline USB switches are about 12 × 36 × 14.
-- **The bank's ports.** The Anker 321 should have its ports on one end. There's about 44 mm above the bank for the plug and the cable to turn down.
+- **The bank's ports, and that it starts by itself.** The CAD assumes the Anker 321 has its USB-A and USB-C ports side by side on one end, both within the middle 39 mm. It's built in for good, so it must **start by itself** and **stay on**. The bench test checks both.
+- **Which edge the board's USB-C socket is on.** Buy the USB-A to USB-C cable with a **right-angle** C end, and it fits whichever edge it is.
+- **How the strip takes the bend.** The core is 27 mm across under the strip, a tight bend for a 144/m strip. The clip test checks it. If LEDs lift or fail there, tell me and I'll make the core fatter, which brings the LEDs a little closer to the blade.
+- **The glow at 7.7 mm.** Natural PETG varies by brand. The glow test checks it, and white PETG is the fallback.
+- **The charging socket's depth.** The CAD allows about 26 mm behind the wall for the socket's body before its cable turns.
+- **The switch box size.** The shelf takes a box of about 36 × 12 × 14 mm, which is typical for inline USB switches.
 - **The strip's width.** BTF's 144/m IP30 strip is 12 mm wide, and the channel is made for that. Check with the clip test.
+- **Falls on hard ground.** When it tips over, it lands on a corner of the hilt and the edge of the blade's cap. PETG is tough, but on concrete, check the cap after the first few sessions.
 
 ---
 
 ## 13. Reference
 
 **Size and weight:**
-- Height 217.5 mm. Base 88 mm across the flats, 100 mm across the corners.
-- Diffuser Ø84 × 157 mm, 2 mm wall. Crown Ø88.
-- About 540 g, with the centre of gravity 102 mm up.
+- Height 378 mm (14.9 in).
+- Hilt: 80 mm across the flats, 91 mm across the corners, 165 mm tall with the dish and lid.
+- Blade: Ø51 mm (2 in) outside, 2.2 mm wall, 213 mm (8.4 in) long, from the lid to the top of the cap.
+- About 590 g, with the centre of gravity 140 mm up.
 
 **The spiral:**
-- 144 LEDs in 5.7 turns, about 26 LEDs a turn. The top turn is the "crown ring" in the firmware.
-- The LEDs sit at radius 28.6 mm, and the diffuser's inside is at 40 mm.
+- 144 LEDs in 11.6 turns, about 12.6 LEDs a turn, 15.3 mm apart. The top turn (13 LEDs) is the "crown ring" in the firmware.
+- The LEDs' tops sit at a radius of 15.6 mm, and the blade's inside is at 23.3 mm: a 7.7 mm gap.
 
 **Stability (from the CAD masses):**
-- Tips past 15.6°. A slap of 0.094 N·s at 200 mm knocks it over.
-- Wind to blow it over: 38 km/h bare, 52 km/h on the grass pad.
-- On the rig: swings at 1.02 Hz. A 0.1 N·s slap 300 mm under the pivot starts it at about 61°/s. A 0.1 m/s jolt of the bar gives about 24°/s.
+- Tips past 11.5°. A slap of 0.082 N·s at 300 mm knocks it over.
+- Wind to blow it over: 28 km/h bare, 38 km/h on the grass pad.
+- On the rig: swings at 0.91 Hz. A 0.1 N·s slap 300 mm under the pivot starts it at about 39°/s. A 0.1 m/s jolt of the bar gives about 19°/s.
 
 **Power:**
 - The strip is capped at 1.5 A in firmware, so a lit target runs at about a third of full brightness. That's still bright.
-- Idle: about 13 hours on a full bank. Drills (a stick lit half the time): about 3.5 hours.
+- Idle: about 14 hours on a full bank. Drills (a stick lit half the time): about 3.4 hours.
 
 ---
 
@@ -419,5 +434,6 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - **Check the fits:** `python3 tools/check_stick3.py`. It checks that no parts clash, that the twist lock turns free and then clicks, the print sizes, and the mass, tipping angle, wind and rig swing.
 - **Redraw the cutaways:** `python3 tools/section_stick3.py`.
 - **Firmware tests:** see [`firmware/test/README.md`](firmware/test/README.md).
+- **Updating the firmware later:** take off the dish (4 screws), snip the cradle's zip ties and pull the USB joint apart. Plug the short cable's USB-A end into your computer (with an adapter if it only has USB-C) and upload. Use new zip ties when you put it back.
 
 ![The kit, laid out](images/stick3_kit.jpg)
