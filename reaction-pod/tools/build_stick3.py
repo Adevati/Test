@@ -21,9 +21,9 @@ SCAD = os.path.join(ROOT, "stick3", "stick3.scad")
 STL = os.path.join(ROOT, "stick3", "stl", "print")
 MESH = os.path.join(ROOT, "stick3", "mesh")
 
-PRINT = ["body", "dish", "diffuser", "crown", "keeper", "foot", "clip_test", "glow_test", "lock_test"]
-VIEW = ["body", "dish", "diffuser", "crown", "v_mark", "keeper", "foot",
-        "bank", "plug", "board", "usb_plug", "usb_joint", "imu", "switchbox", "strip", "leds", "magnets", "screws",
+PRINT = ["hilt", "dish", "lid", "core", "blade", "foot", "clip_test", "glow_test", "lock_test"]
+VIEW = ["hilt", "dish", "lid", "core", "blade", "v_mark", "foot",
+        "bank", "plug", "board", "usb_joint", "imu", "switchbox", "socket", "strip", "leds", "magnets", "screws",
         "pad", "pad_washer", "staples", "rig_bar", "rig_carabiner", "rig_cord"]
 
 
@@ -57,8 +57,9 @@ def job(j):
 
 
 def main():
-    os.makedirs(STL, exist_ok=True)
-    os.makedirs(MESH, exist_ok=True)
+    for d in (STL, MESH):                  # start clean: no files left from renamed parts
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
     jobs = [("print", p) for p in PRINT] + [("view", p) for p in VIEW]
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         for line in ex.map(job, jobs):

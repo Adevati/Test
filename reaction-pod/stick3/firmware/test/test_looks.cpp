@@ -55,7 +55,7 @@ static View base(Look l, uint32_t t) {
 static void testLayout() {
     printf("layout\n");
     CHECK(N == 144, "one 1 m strip of 144/m");
-    CHECK(CR >= 24 && CR <= 30, "the crown is the top turn: %d LEDs", CR);
+    CHECK(CR >= 12 && CR <= 14, "the crown is the top turn (12.6 LEDs a turn on the slim core): %d LEDs", CR);
     // idle lights only the top turn
     View v = base(L_IDLE, 0);
     for (uint32_t now = 0; now < 6000; now += 50) {

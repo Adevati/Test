@@ -9,7 +9,7 @@
 
 // ---------------------------------------------------------------- LEDs
 #define NUM_LEDS      144     // one uncut 1 m strip of 144/m, wound in a spiral, input at the bottom
-#define CROWN_LEDS    26      // the top turn of the spiral: about 26 LEDs a turn (stick3.scad "info")
+#define CROWN_LEDS    13      // the top turn of the spiral: about 12.6 LEDs a turn (stick3.scad "info")
 #define LED_MAX_MA    1500    // cap for the strip. The power bank gives 2.4 A; the board and radio use about 0.15 A
 #define LED_MA_PER_CH 15      // WS2812B at 5 V: mA per colour channel at full
 #define LED_IDLE_MA   0.6f    // quiescent mA per LED, even when dark

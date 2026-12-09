@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Light Stick v3 checks:
   - interference between every pair of parts: standing, on the grass pad and hung on the rig
-  - the crown's twist lock: free at the way in, along the turn and when locked; the neck clicks
+  - the blade's twist lock: free at the way in, along the turn and when locked; the neck clicks
   - print sizes against the Adventurer 5M's 220 mm cube
   - mass, centre of gravity, tipping, wind, magnets and swing numbers
 
@@ -16,24 +16,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MESH = os.path.join(ROOT, "stick3", "mesh")
 STL = os.path.join(ROOT, "stick3", "stl", "print")
 
-STICK = ["body", "dish", "diffuser", "crown", "keeper", "foot",
-         "bank", "plug", "board", "usb_plug", "usb_joint", "imu", "switchbox", "strip", "magnets", "screws"]
+STICK = ["hilt", "dish", "lid", "core", "blade", "foot",
+         "bank", "plug", "board", "usb_joint", "imu", "switchbox", "socket", "strip", "magnets", "screws"]
 RIG = ["rig_bar", "rig_carabiner", "rig_cord"]
 PAD = ["pad", "pad_washer", "staples"]     # grass pad: its top face is the stick's floor (z 0)
-EXPECTED = {("body", "screws")}            # self-tapping screws cut their thread in the bosses
+EXPECTED = {("hilt", "screws")}            # self-tapping screws cut their thread in the hilt
 RIG_DROP = 135                              # z_rig = -z_stick - RIG_DROP
 BAY_A, BAY_TURN, NECK = [90, 210, 330], 25, 5.5   # stick3.scad: bayonet angles
+Z_TOP = 378                                 # stick3.scad: top of the blade
 
 PETG, TPU = 1.27e-3, 1.21e-3                # g/mm3
 # printed: (density, infill); bought: grams (estimates)
-MASS = {"body": (PETG, 0.2), "dish": (PETG, 1), "diffuser": (PETG, 1), "crown": (PETG, 1), "keeper": (PETG, 1),
+MASS = {"hilt": (PETG, 0.2), "dish": (PETG, 1), "lid": (PETG, 0.4), "core": (PETG, 0.2), "blade": (PETG, 1),
         "foot": (TPU, 1),
-        "bank": 128.5, "strip": 30, "board": 9, "imu": 2, "switchbox": 10, "plug": 5, "usb_plug": 5,
-        "usb_joint": 10, "magnets": 5, "screws": 2}
-WIRES = (20, [0, 0, 35])                    # cables coiled in the base, and the strip's leads: grams, where
+        "bank": 128.5, "strip": 30, "board": 9, "imu": 2, "switchbox": 10, "plug": 12, "socket": 15,
+        "usb_joint": 10, "magnets": 5, "screws": 3}
+WIRES = (35, [0, 0, 45])                    # cables coiled in the hilt, and the strip's leads: grams, where
 FOOT_R = 0.0285                             # tipping edge: foot ring outer radius, m
 # Magnets over the pad's washer, as v2: 1.5 N each (10 x 3 mm N35 across a 3 mm gap), estimated.
-MAG_A, MAG_R = [90, 210, 330], 0.018
+MAG_A, MAG_R = [0, 120, 240], 0.0195
 MAG_F = 1.5
 MAG_L = 0.0017
 
@@ -90,13 +91,13 @@ def main():
                 print(f"  {a:10s} x {n:10s} {v:8.2f}  CHECK (pad)")
     print("  none unexpected" if not bad else f"  {bad} to check")
 
-    # ---- twist lock: turn the crown from the way in to locked, then lift it out
-    print("\nCrown twist lock (crown against the body, mm3):")
-    top = trimesh.boolean.intersection([P["body"], trimesh.creation.box(bounds=[[-40, -40, 195], [40, 40, 215]])],
+    # ---- twist lock: turn the blade from the way in to locked, then lift it out
+    print("\nBlade twist lock (blade against the lid, mm3):")
+    top = trimesh.boolean.intersection([P["lid"], trimesh.creation.box(bounds=[[-45, -45, 163], [45, 45, 180]])],
                                        engine="manifold")
     for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (15, 0, "free"),
                           (NECK, 0, "tight"), (0, 0, "free")]:
-        v = overlap(top, rotz(P["crown"], deg, dz))
+        v = overlap(top, rotz(P["blade"], deg, dz))
         ok = (v < 0.02) if want == "free" else (v > 0.02)
         print(f"  turned {deg:4.1f} deg, lifted {dz:2d} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
         bad += not ok
@@ -126,15 +127,15 @@ def main():
     m, h, Ixx = M / 1000, C[2] / 1000, I[0, 0] * 1e-9
     gr = 9.81
     print(f"\nMass {M:.0f} g, centre of gravity {C[2]:.0f} mm up ({np.hypot(C[0], C[1]):.1f} mm off the axis)")
-    for n in ["body", "dish", "diffuser", "crown", "keeper", "foot"]:
+    for n in ["hilt", "dish", "lid", "core", "blade", "foot"]:
         print(f"  {n:9s} {parts[n][0]:5.1f} g")
     print(f"  {'pad':9s} {printed_mass(P['pad'], PETG, 0.2):5.1f} g  (grass pad, 20 % infill)")
     # wind area: the stick's outline seen from the side, from sections every 2 mm
-    zs = np.arange(1, 220, 2.0)
+    zs = np.arange(1, Z_TOP, 2.0)
     width = []
     for z in zs:
         ys = []
-        for n in ["body", "dish", "diffuser", "crown", "foot"]:
+        for n in ["hilt", "dish", "lid", "blade", "foot"]:
             s = P[n].section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
             if s is not None:
                 ys += [s.vertices[:, 1].min(), s.vertices[:, 1].max()]
@@ -145,10 +146,10 @@ def main():
     print(f"  side area {A * 1e4:.0f} cm2, centre of pressure {hcp * 1000:.0f} mm up")
     Ie = Ixx + m * (h * h + FOOT_R ** 2)
     wind = lambda tau: np.sqrt(2 * tau / (1.2 * 1.1 * A * hcp)) * 3.6           # km/h
-    slap = lambda e: Ie * np.sqrt(2 * e / Ie) / 0.20                          # N s at 200 mm
+    slap = lambda e: Ie * np.sqrt(2 * e / Ie) / 0.30                          # N s at 300 mm (on the blade)
     E = m * gr * (np.hypot(h, FOOT_R) - h)
     tau0 = m * gr * FOOT_R
-    print(f"Ground: tips past {np.degrees(np.arctan(FOOT_R / h)):.1f} deg; impulse to tip at 200 mm {slap(E):.3f} N s")
+    print(f"Ground: tips past {np.degrees(np.arctan(FOOT_R / h)):.1f} deg; impulse to tip at 300 mm {slap(E):.3f} N s")
     print(f"        a steady wind of about {wind(tau0):.0f} km/h ({wind(tau0) / 1.609:.0f} mph) blows it over")
     print(f"Grass pad, {MAG_F:.1f} N per magnet (estimate):")
     arm = min(sum(FOOT_R - MAG_R * np.cos(np.radians(a - phi)) for a in MAG_A) for phi in range(0, 360, 5))
@@ -165,7 +166,7 @@ def main():
     print(f"Rig:    swings at {f:.2f} Hz; a 0.1 N s slap 300 mm under the pivot gives "
           f"{np.degrees(0.1 * 0.3 / Ip):.0f} deg/s; a 0.1 m/s bar jolt about "
           f"{np.degrees(m * d * 0.1 / Ip):.0f} deg/s")
-    print(f"        the crown hangs {(RIG_DROP + 217.5) / 10:.1f} cm under the bar")
+    print(f"        the blade's tip hangs {(RIG_DROP + Z_TOP) / 10:.1f} cm under the bar")
     print("\nAll checks passed" if not bad else f"\n{bad} things to check")
 
 

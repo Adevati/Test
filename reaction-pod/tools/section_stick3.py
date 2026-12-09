@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Cutaway drawings of the Light Stick v3, from the meshes in stick3/mesh.
 
-  stick3/images/section.png   two cuts side by side: through two of the
-                              board's corner posts and the power bank's wide
-                              side (plane x = 17), and through the switch,
-                              the sensor and the bank's narrow side (y = 0)
-  stick3/images/seats.png     the dish seen from above, with each bought part
-                              drawn over the seat that holds it
+  stick3/images/section.png   two cuts down the middle of the stick: front to
+                              back (x = 0) and side to side (y = 0)
+  stick3/images/seats.png     three slices across the hilt, seen from above,
+                              with every bought part on its seat
 
 Run tools/build_stick3.py first.  Usage:  python3 tools/section_stick3.py
 """
@@ -15,41 +13,70 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon as MPoly
-from matplotlib.collections import PolyCollection
-from scipy.spatial import ConvexHull
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path
+from shapely.geometry import Polygon
+from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_stick3 import load  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BG, TXT, LEAD = "#0b0f14", "#c9d1da", "#ffb14a"
-PRINTED = [("body", "#2b2f36", "#9aa3ad"), ("dish", "#2b2f36", "#9aa3ad"), ("keeper", "#3a4049", "#9aa3ad"),
-           ("foot", "#111111", "#666"), ("diffuser", "#5fe3ff", "#e8fbff"), ("crown", "#5fe3ff", "#e8fbff")]
-BOUGHT = {"bank": "#c0c6cc", "plug": "#888", "board": "#3bd16f", "usb_plug": "#888", "usb_joint": "#888",
-          "imu": "#e0b040", "switchbox": "#d05050", "strip": "#fff4c2", "magnets": "#9aa0a8", "screws": "#d0d4da"}
-# (target across, target z, label[, label z]): drawn beside the stick with a leader line
-LABELS = {"x": [(30, 216, "crown: twist lock"), (18, 201.5, "keeper (holds the bank down)"),
-                (22.6, 150, "LED strip, clipped into its spiral channel"),
-                (37.2, 125, "clear diffuser, 9.8 mm out from the LEDs"), (5, 105, "power bank"),
-                (17.5, 57, "bank sits on a 3 mm ledge"), (0, 30, "Sparkle Motion board", 33),
-                (28, 22, "USB-A joint (its cradle: see seats.png)", 22), (20, 1.5, "foot ring (TPU)"),
-                (-28.5, 24, "corner post: the board snaps under its lip"), (-9, 4, "magnet, pressed in")],
-          "y": [(30, 216, "crown"), (23, 185, "keeper leg"), (-8, 175, "USB-A plug"), (25, 120, "anti-turn rib"),
-                (36, 90, "clear diffuser"), (0, 105, "power bank"), (36, 27, "on/off switch: shelf + zip tie", 30),
-                (40.5, 19, "window in the body", 17),
-                (-28, 21, "motion sensor: pocket + zip tie"),
-                (-10, 36, "board, on its corner posts (left)", 44), (5, 6, "cord bar")]}
+GLOW = "#5fe3ff"
+PRINTED = [("hilt", "#2b2f36", "#9aa3ad"), ("dish", "#2b2f36", "#9aa3ad"), ("lid", "#3a4049", "#9aa3ad"),
+           ("foot", "#111111", "#666"), ("core", "#d8dde2", "#ffffff"), ("blade", GLOW, "#e8fbff")]
+BOUGHT = {"bank": "#c0c6cc", "plug": "#888", "board": "#3bd16f", "usb_joint": "#aaa", "socket": "#b08cff",
+          "imu": "#e0b040", "switchbox": "#ff6a6a", "strip": "#fff4c2", "magnets": "#9aa0a8", "screws": "#d0d4da"}
+MESH = {}
 
 
-def cut(mesh, axis, at):
-    n = [1, 0, 0] if axis == "x" else [0, 1, 0]
-    o = [at, 0, 0] if axis == "x" else [0, at, 0]
-    s = mesh.section(plane_origin=o, plane_normal=n)
+def mesh(n):
+    if n not in MESH:
+        MESH[n] = load(n)
+    return MESH[n]
+
+
+def cut(m, axis, at):
+    """Filled regions of a plane cut, as shapely geometry (loops combined even-odd, so holes stay open)."""
+    n = {"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}[axis]
+    s = m.section(plane_origin=[at * v for v in n], plane_normal=n)
     if s is None:
+        return None
+    k = {"x": [1, 2], "y": [0, 2], "z": [0, 1]}[axis]
+    geo = None
+    for e in s.discrete:
+        p = Polygon(np.array(e)[:, k]).buffer(0)
+        if p.is_empty:
+            continue
+        geo = p if geo is None else geo.symmetric_difference(p)
+    return geo
+
+
+def patch(geo, **kw):
+    if geo is None or geo.is_empty:
         return []
-    k = 1 if axis == "x" else 0          # horizontal coordinate of the drawing
-    return [np.array(e)[:, [k, 2]] for e in s.discrete]
+    out = []
+    for p in getattr(geo, "geoms", [geo]):
+        if p.geom_type != "Polygon":
+            continue
+        p = orient(p)
+        verts, codes = [], []
+        for ring in [p.exterior] + list(p.interiors):
+            c = np.array(ring.coords)
+            verts += c.tolist()
+            codes += [Path.MOVETO] + [Path.LINETO] * (len(c) - 2) + [Path.CLOSEPOLY]
+        out.append(PathPatch(Path(verts, codes), **kw))
+    return out
+
+
+def draw_cut(ax, axis, at, alpha_bought=0.45):
+    for name, fc, ec in PRINTED:
+        for pp in patch(cut(mesh(name), axis, at), fc=fc, ec=ec, lw=0.6, alpha=0.55 if fc == GLOW else 0.95):
+            ax.add_patch(pp)
+    for name, c in BOUGHT.items():
+        for pp in patch(cut(mesh(name), axis, at), fc=c, ec=c, lw=0.6, alpha=alpha_bought, hatch="////"):
+            ax.add_patch(pp)
 
 
 def style(ax, title):
@@ -61,82 +88,101 @@ def style(ax, title):
     ax.set_title(title, color="#e8eef5", fontsize=10, loc="left")
 
 
-def draw(ax, axis, at, title):
-    for name, fc, ec in PRINTED:
-        for poly in cut(load(name), axis, at):
-            ax.add_patch(MPoly(poly, closed=True, fc=fc, ec=ec, lw=0.6, alpha=0.95 if fc != "#5fe3ff" else 0.6))
-    for name, c in BOUGHT.items():
-        for poly in cut(load(name), axis, at):
-            ax.add_patch(MPoly(poly, closed=True, fc=c, ec=c, lw=0.5, alpha=0.4, hatch="////"))
-    for lab in LABELS[axis]:
+def labels(ax, items, tx_r, tx_l):
+    for lab in items:
         x, z, t = lab[:3]
         tz = lab[3] if len(lab) > 3 else z
-        tx = 52 if x >= 0 else -52
-        ax.annotate(t, (x, z), (tx, tz), color=TXT, fontsize=7, va="center", ha="left" if x >= 0 else "right",
+        right = lab[4] if len(lab) > 4 else x >= 0
+        ax.annotate(t, (x, z), (tx_r if right else tx_l, tz), color=TXT, fontsize=7, va="center",
+                    ha="left" if right else "right",
                     arrowprops=dict(arrowstyle="-", color=LEAD, lw=0.6, shrinkA=2, shrinkB=0))
-    ax.set_xlim(-112, 132); ax.set_ylim(-4, 224); ax.set_aspect("equal")
-    style(ax, title)
 
 
-# --------------------------------------------------------------- plan view
-# (target x, target y, label, label x, label y)
-SEATS = [(-14.5, -29, "4 corner posts: the board\nsnaps in under their lips", -62, -50),
-         (18.5, -29, "", -62, -50),
-         (2, -6.5, "Sparkle Motion board", 62, -12),
-         (-28.5, 6, "motion sensor: 1 mm pocket,\nzip tie through the shelf", -62, 22),
-         (36, -12, "on/off switch: shelf behind\nthe window, zip tie", 62, -40),
-         (-12, 28, "USB-A joint: cradle,\nzip tie through it", -62, 52),
-         (6, 36, "USB-C plug into the board", 62, 50),
-         (15.6, -9, "3 magnets in the floor", 62, 14),
-         (0, -44, "3 screws up into the body", 62, -62)]
+# (target across, target z, label[, label z[, label on the right]])
+CUTS = {
+    "x": ("Front to back, through the middle (x = 0), mm", [
+        (0, 377, "V engraved in the cap", 384),
+        (-24.4, 300, "blade: natural PETG, one print", 300),
+        (14.5, 270, "LED strip, clipped into its spiral channel", 278),
+        (0, 240, "core: natural PETG, wires run down the middle", 252),
+        (-28.4, 171, "collar: the blade twists on", 190),
+        (5, 161, "lid clamps the core's cone", 164),
+        (0, 110, "power bank, ports down", 120),
+        (16, 160, "strip wires: under the cone, down to the board", 140),
+        (29, 95, "Sparkle Motion board, in 4 corner seats", 102),
+        (29, 40, "USB joint (its cradle is beside this cut)", 46),
+        (-26, 50, "USB-C charging socket", 66),
+        (-30, 27, "on/off switch behind its window", 36),
+        (-8, 44, "USB-A plug", 18),
+        (0, 19.5, "motion sensor on its deck", 4),
+        (0, 5.5, "cord bar", -12),
+        (-27, 1.5, "foot ring (TPU)", -20)]),
+    "y": ("Side to side, through the middle (y = 0), mm", [
+        (24.4, 330, "blade", 330),
+        (-15.6, 300, "strip", 300),
+        (-35, 163, "lid screw", 170),
+        (24.2, 110, "end wall + web: locates the bank", 118),
+        (-21.4, 52, "pillar: the bank stands on it", 76),
+        (11, 45, "USB-C plug (charging)", 66),
+        (-8, 40, "USB-A plug (power out)", 30),
+        (-38, 12, "dish screw", 12),
+        (19.5, 4, "magnet, pressed in", -2)]),
+}
 
 
-def outlines(mesh):
-    """Outline from above of each separate piece of a bought part."""
-    out = []
-    for piece in mesh.split(only_watertight=False):
-        p = piece.vertices[:, :2]
-        out.append(p[ConvexHull(p).vertices])
-    return out
+def plan_labels(ax, items):
+    for x, y, t, tx, ty in items:
+        ax.annotate(t, (x, y), (tx, ty), color=TXT, fontsize=7, va="center", ha="left" if tx > x else "right",
+                    arrowprops=dict(arrowstyle="-", color=LEAD, lw=0.6, shrinkA=2, shrinkB=0))
 
 
-def plan(ax):
-    m = load("dish")
-    tri = m.vertices[m.faces]
-    keep = m.face_normals[:, 2] > 0.05                         # faces you can see from above
-    tri, nz = tri[keep], m.face_normals[keep, 2]
-    order = np.argsort(tri[:, :, 2].max(axis=1))              # paint low faces first
-    tri, nz = tri[order], nz[order]
-    zc = tri[:, :, 2].mean(axis=1)
-    shade = (0.25 + 0.45 * nz) * (0.55 + 0.45 * np.clip((zc - 2) / 30, 0, 1))
-    cols = np.stack([shade * 0.80, shade * 0.86, shade * 0.95, np.ones_like(shade)], axis=1)
-    ax.add_collection(PolyCollection(tri[:, :, :2], facecolors=cols, edgecolors="none", antialiased=False))
-    for name, c in [("magnets", "#9aa0a8"), ("usb_joint", "#aaaaaa"), ("imu", "#e0b040"),
-                    ("switchbox", "#ff6a6a"), ("board", "#3bd16f"), ("usb_plug", "#aaaaaa")]:
-        for poly in outlines(load(name)):
-            ax.add_patch(MPoly(poly, closed=True, fc=c, ec=c, lw=1.1, alpha=0.18))
-            ax.add_patch(MPoly(poly, closed=True, fc="none", ec=c, lw=1.1, ls="--"))
-    for x, y, t, tx, ty in SEATS:
-        ax.annotate(t, (x, y), (tx, ty), color=TXT, fontsize=7.5, va="center", ha="left" if tx > 0 else "right",
-                    arrowprops=dict(arrowstyle="-", color=LEAD, lw=0.7, shrinkA=2, shrinkB=0))
-    ax.annotate("window\nside", (46, -1), (52, 30), color="#7f8c99", fontsize=7, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color="#7f8c99", lw=0.7))
-    ax.set_xlim(-125, 135); ax.set_ylim(-70, 66); ax.set_aspect("equal")
-    style(ax, "The dish from above: every part has a seat (dashed: the bought parts), mm")
+# (z, title, [(x, y, label, label x, label y)])
+SLICES = [
+    (21, "z 21: bottom of the hilt", [
+        (-12, -28, "on/off switch on its shelf,\nbutton in the window", -60, -56),
+        (11.5, 24.5, "USB joint in its cradle,\n2 zip ties", 16, 62),
+        (-6, 3, "motion sensor on\nthe dish's deck", -54, 40),
+        (-21.4, 4, "pillar", -66, 6),
+        (20, -34.6, "dish screw boss", 62, -50),
+        (38, 0, "dish screw boss", 62, -24)]),
+    (50, "z 50: socket and plugs", [
+        (0, -36, "USB-C socket,\nnut inside", -26, -64),
+        (-8, 0, "USB-A plug", -66, 30),
+        (11, 0, "USB-C plug", 62, -30),
+        (11.5, 29, "USB joint", 42, 58)]),
+    (95, "z 95: bank and board", [
+        (0, 0, "power bank", -66, 40),
+        (0, 29, "board: parts face in", 16, 62),
+        (-17.7, 33, "corner seat", -66, 58),
+        (24.2, 12.2, "end wall + return", 62, -40),
+        (32, 0, "web", 62, 22)]),
+]
 
 
 def main():
     os.makedirs(os.path.join(ROOT, "stick3", "images"), exist_ok=True)
-    fig, axs = plt.subplots(1, 2, figsize=(13, 7.4), dpi=160, facecolor=BG)
-    draw(axs[0], "x", 17, "Cut through two board posts (x = 17), mm")
-    draw(axs[1], "y", 0, "Cut through the switch and sensor (y = 0), mm")
+    fig, axs = plt.subplots(1, 2, figsize=(13, 11), dpi=150, facecolor=BG)
+    for ax, axis in zip(axs, ["x", "y"]):
+        draw_cut(ax, axis, 0)
+        title, items = CUTS[axis]
+        labels(ax, items, 48, -48)
+        ax.set_xlim(-135, 140); ax.set_ylim(-26, 392); ax.set_aspect("equal")
+        style(ax, title)
+    axs[0].text(-130, 384, "back: switch, socket", color="#7f8c99", fontsize=7, va="center")
     fig.tight_layout()
     out = os.path.join(ROOT, "stick3", "images", "section.png")
     fig.savefig(out, facecolor=fig.get_facecolor())
     print("wrote", os.path.relpath(out, ROOT))
 
-    fig, ax = plt.subplots(figsize=(10, 5.6), dpi=180, facecolor=BG)
-    plan(ax)
+    fig, axs = plt.subplots(1, 3, figsize=(15, 5.4), dpi=170, facecolor=BG)
+    for ax, (z, title, items) in zip(axs, SLICES):
+        draw_cut(ax, "z", z, alpha_bought=0.55)
+        plan_labels(ax, items)
+        ax.set_xlim(-100, 100); ax.set_ylim(-72, 72); ax.set_aspect("equal")
+        style(ax, title)
+        ax.text(98, -70, "back (switch, socket) is down", color="#7f8c99", fontsize=7, ha="right", va="bottom")
+    fig.suptitle("Slices across the hilt, seen from above: every part has a seat (hatched: bought parts), mm",
+                 color="#e8eef5", fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     out = os.path.join(ROOT, "stick3", "images", "seats.png")
     fig.savefig(out, facecolor=fig.get_facecolor())
