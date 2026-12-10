@@ -503,6 +503,11 @@ void setupCaptiveChecks() {
   server.on("/library/test/success.html", apple);
   server.on("/connecttest.txt", []() { server.send(200, "text/plain", "Microsoft Connect Test"); });
   server.on("/ncsi.txt", []() { server.send(200, "text/plain", "Microsoft NCSI"); });
+  // Older Kindle Fire tablets check this page for this exact code.
+  server.on("/kindle-wifi/wifistub.html", []() {
+    server.send(200, "text/html",
+                "<html><head><title>Wifistub</title></head><body><h1>81ce4465-7167-4dcb-835b-dcc9e44c112a</h1></body></html>");
+  });
   server.onNotFound([]() { server.send(404, "text/plain", "Open http://192.168.4.1"); });
 }
 
