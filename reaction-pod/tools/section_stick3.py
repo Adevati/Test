@@ -111,9 +111,9 @@ CUTS = {
         (0, 240 + UP, "core: natural PETG, wires run down the middle", 252 + UP),
         (-34, 171 + UP, "collar: the blade twists on", 190 + UP),
         (5, 161 + UP, "lid clamps the core's cone", 164 + UP),
-        (0, 150, "power bank, ports down", 150),
-        (16, 160 + UP, "strip wires: under the cone, down to the board", 180),
-        (29, 95, "Sparkle Motion board, in 4 corner seats", 102),
+        (0, 110, "power bank, ports down", 118),
+        (16, 160 + UP, "strip wires: under the cone, down to the board", 134),
+        (29, 88, "Mini Sparkle Motion board, in 4 corner seats", 94),
         (29, 40, "USB joint (its cradle is beside this cut)", 46),
         (-26, 50, "USB-C charging socket", 66),
         (-30, 27, "on/off switch behind its window", 36),
@@ -127,8 +127,7 @@ CUTS = {
         (30.9, 330 + UP, "blade", 330 + UP),
         (-15.6, 300 + UP, "strip", 300 + UP),
         (-40.7, 160 + UP, "lid screw, in a corner", 172 + UP),
-        (35.5, 150, "end wall + web: locates the bank", 150),
-        (-32.8, 54, "pillar: the bank stands on it", 76),
+        (27.9, 110, "end wall + web: locates the bank", 118),
         (11, 45, "USB-C plug (charging)", 66),
         (-8, 40, "USB-A plug (power out)", 30),
         (-38, 12, "dish screw", 12),
@@ -148,26 +147,27 @@ SLICES = [
         (-12, -28, "on/off switch on its shelf,\nbutton in the window", -60, -56),
         (11.5, 24.5, "USB joint in its cradle,\n2 zip ties", 16, 62),
         (-6, 3, "motion sensor on\nthe dish's deck", -54, 40),
-        (-32, 2, "pillar", -66, 6),
+        (-23, 8, "pillar", -66, 6),
         (20, -34.6, "dish screw boss", 62, -50),
         (38, 0, "dish screw boss", 62, -24)]),
     (50, "z 50: socket and plugs", [
         (0, -36, "USB-C socket,\nnut inside", -26, -64),
         (-8, 0, "USB-A plug", -66, 30),
         (11, 0, "USB-C plug", 62, -30),
-        (11.5, 29, "USB joint", 42, 58)]),
-    (95, "z 95: bank and board", [
+        (11.5, 29, "USB joint", 42, 58),
+        (-23, -8, "corner pillars: the plugs\npass between them", -60, -34)]),
+    (103, "z 103: bank, board and its top seats", [
         (0, 0, "power bank", -66, 40),
         (0, 29, "board: parts face in", 16, 62),
-        (-17.7, 33, "corner seat", -66, 58),
-        (35.5, 8.5, "end wall + return", 62, -40),
-        (40.5, 0, "web", 62, 22)]),
+        (-11, 34.5, "corner seat", -66, 58),
+        (27.9, 14.2, "end wall + return", 62, -40),
+        (33, 0, "web", 62, 22)]),
 ]
 
 
 def main():
     os.makedirs(os.path.join(ROOT, "stick3", "images"), exist_ok=True)
-    fig, axs = plt.subplots(1, 2, figsize=(13, 13.4), dpi=150, facecolor=BG)
+    fig, axs = plt.subplots(1, 2, figsize=(13, 12.4), dpi=150, facecolor=BG)
     for ax, axis in zip(axs, ["x", "y"]):
         draw_cut(ax, axis, 0)
         title, items = CUTS[axis]

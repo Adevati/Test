@@ -10,25 +10,25 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 
 ![Light Stick v3: standing with a cyan target and a pink cap, and hung from a bar with a blue one](images/stick3_ground_rig.jpg)
 
-- **Size:** 47 cm (18.5 in) tall.
+- **Size:** 40 cm (15.9 in) tall.
   - **Blade:** Ø64 mm (2.5 in) and 21.6 cm (8.5 in) long, natural PETG.
   - **Cap:** Ø80 mm and 35 mm tall, natural PETG, with a V engraved on top. It glows in a colour of its own (pink unless you change it).
   - **Divider:** a thin black disc between the blade and the cap keeps the two colours apart. Swap in the **open ring** instead and they blend where they meet. Either one drops in under the cap.
-  - **Hilt:** a black hex, 80 mm across the flats and 21.8 cm tall with its lid and base. It's tall enough to hold the 15 cm power bank standing up.
+  - **Hilt:** a black hex, 80 mm across the flats and 15.2 cm tall with its lid and base. The pocket-sized power bank stands up inside it.
 - **Light:** 144 LEDs. One uncut 1 m strip (144/m) winds 11.5 times round a slim printed core, clipped into a spiral channel.
   - The bottom 129 light the blade, and the top 13 light the cap.
   - The 2 in between, level with the divider, stay dark.
 - **The glow:** the blade and cap are natural (undyed) PETG, which prints milky. The blade sits 14 mm out from the LEDs, so you see an even glow with faint bands, not a row of dots ([why](#the-glow)). No liner and no sanding.
-- **Brain:** an [Adafruit Sparkle Motion](https://www.adafruit.com/product/6100), an ESP32 board made for LED strips. The strip's wires go into its screw terminals, and its built-in level shifter gives the strip a proper 5 V signal.
-- **Sensor:** an [Adafruit MPU-6050](https://www.adafruit.com/product/3886) that plugs into the board with a STEMMA QT cable.
-- **Power:** an Anker 313 power bank (PowerCore 10K, A1229, 10,000 mAh), standing in the hilt. It's the same bank as the timing gates, so spares swap between them. A USB cable with an on/off switch runs from it to the board. That's about **28 hours** switched on and idle, or about **7 hours** of drills.
-- **Charging:** a USB-C socket on the back of the hilt, wired to the bank. Plug in a phone charger. You never open the stick to charge it.
-- **Weight:** about 780 g. It tips past 8.5°, so a light slap knocks it over. A steady wind of 23 km/h (14 mph) does too.
-- **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 30 km/h (18 mph).
+- **Brain:** an [Adafruit Mini Sparkle Motion with terminal block](https://www.adafruit.com/product/6314) (6314), a small ESP32 board made for LED strips. The strip's wires go into its screw terminals, and its built-in level shifter gives the strip a proper 5 V signal.
+- **Sensor:** an [Adafruit LSM6DSOX](https://www.adafruit.com/product/4438) that plugs into the board with a STEMMA QT cable. The firmware also works with the LSM6DS3TR-C (4503) or the MPU-6050 (3886), whichever is in stock.
+- **Power:** an INIU Pocket Rocket P50 power bank (10,000 mAh, 83 × 52 × 26 mm), standing in the hilt. A USB cable with an on/off switch runs from it to the board. That's about **28 hours** switched on and idle, or about **7 hours** of drills.
+- **Charging:** a USB-C socket on the back of the hilt, wired to the bank. Plug in a USB-C charger: your laptop's works. You never open the stick to charge it.
+- **Weight:** about 690 g. It tips past 10°, so a light slap knocks it over. A steady wind of 26 km/h (16 mph) does too.
+- **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 33 km/h (21 mph).
 - **On the rig:** it hangs upside down from a cord loop and a carabiner, under any bar, monkey bars included.
 - **Phone:** the same phone page and drills as v2. The sticks make their own Wi-Fi, so no app and no internet are needed.
 
-**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $195–210 for two sticks, plus filament, or about $230–240 with the optional charging sockets and grass hold-down.
+**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $180–200 for two sticks, plus filament, or about $220–235 with the optional charging sockets and grass hold-down.
 
 **3D viewer:** open `index.html` through a local web server. Run `python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick3/`. It shows:
 - the real CAD, on the ground, on grass or hung from a bar
@@ -73,9 +73,9 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 
 ## 2. Bench test, the day the parts arrive
 
-Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one power bank before you print anything big. If anything fails, the sealed set and the Amazon parts can still go back.
+Open **one** Mini Sparkle Motion and **one** sensor. Test them with one strip and one power bank before you print anything big. If anything fails, the sealed set and the Amazon parts can still go back.
 
-**First, check both power banks:** the label on the back should say **A1229**, and each should be about 150 × 69 × 15 mm. The hilt is made for that size.
+**First, check both power banks:** the label should say **P50** and **10,000 mAh**, and each should be about 83 × 52 × 26 mm (3.3 × 2.0 × 1.0 in), with a USB-A port. The hilt is made for that size.
 
 ### Set up the Arduino IDE (once)
 
@@ -83,12 +83,11 @@ Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one
 2. **Boards Manager:** install **"esp32 by Espressif Systems"**, version **3.x**.
    - If it isn't listed, open File → Preferences. Under "Additional boards manager URLs", add `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, then look again.
 3. **Library Manager:** install **"Adafruit NeoPixel"**.
-4. **Board:** Tools → Board → esp32 → **Adafruit Sparkle Motion**. If your list doesn't have it, **ESP32 Dev Module** works too.
+4. **Board:** Tools → Board → esp32 → **Adafruit Sparkle Motion Mini**. If your list doesn't have it, **ESP32 Dev Module** works too.
 
 ### Before you plug anything in
 
-- **Set the board's power switch to 5V.** The Sparkle Motion has a small slide switch that picks what voltage its USB-C port asks a charger for: 5, 12 or 20 V. The strip only takes 5 V. Set it to **5V** before the board goes near any charger, and leave it there.
-- **Power it from the power bank's USB-A port only,** through the switch cable and the USB-A to USB-C cable. A USB-A port can only ever give 5 V.
+- **Power it from the power bank's USB-A port,** through the switch cable and the USB-A to USB-C cable. The board and the strip both run on 5 V, and that's all a USB-A port gives.
 - Your computer's USB port is fine for uploading.
 
 ### Wire the bench set
@@ -98,25 +97,26 @@ Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one
    2. Find its **input** end: the small arrows on the strip point away from it. Its plug there is a 3-pin JST SM, with a spare red and a spare white wire beside it.
    3. Click a **JST SM pigtail** into that plug.
    4. Put the pigtail's 3 bare ends into the board's screw terminals, then tighten each screw until the wire won't pull out:
-      - **red → `+`** (5V)
-      - **green → `21`**
-      - **white → `GND`**
+      - **red → `5V`**
+      - **green → `33`**
+      - **white → `G`** (ground)
+      - The block's fourth terminal, `32`, stays empty.
    5. **Tape over the bare ends of the strip's spare red and white wires,** each one on its own, so they can't touch anything. The far end of the strip has spare wires too: tape those the same way.
 2. **Sensor:** plug the STEMMA QT cable into the sensor and into the board's STEMMA QT socket. It only goes in one way.
 3. **Power:**
    1. Plug the **switch cable** (a USB-A extension with an on/off button) into the power bank's **USB-A** port.
    2. Plug the **USB-A to USB-C cable** into the switch cable's socket, and its USB-C end into the board.
    3. Leave it switched **off** for now.
-4. **Charging socket:** plug its USB-C plug into the bank's USB-C port, and a phone charger into the socket. The bank's lights should show it charging. Unplug it again.
+4. **Charging socket:** plug its USB-C plug into one of the bank's USB-C ports, and your charger into the socket. The bank's lights should show it charging. Unplug it again.
 
 ### Run the bench test
 
 1. Plug the board into your computer with a USB-C cable instead of the bank (unplug the bank side first). Pick the port that appears.
 2. Open [`firmware/BenchTest/BenchTest.ino`](firmware/BenchTest/BenchTest.ino) and click **Upload**.
    - **If no port appears or the upload fails:** hold the board's **Boot** button while you plug it in, let go, and upload again.
-3. Open Tools → **Serial Monitor** at **115200** baud. Press the board's **Reset** button to restart the test.
+3. Open Tools → **Serial Monitor** at **115200** baud. Press the board's **Reset** button (or unplug it and plug it back in) to restart the test.
 4. It checks, printing **PASS** or **FAIL** for each step:
-   1. **Sensor:** it finds the MPU-6050 on the STEMMA QT port.
+   1. **Sensor:** it finds the motion sensor on the STEMMA QT port and prints which one it is: LSM6DSOX, LSM6DS3TR-C or MPU-6050.
    2. **LEDs:** every LED lights red, then green, then blue, then white. Then one dot runs from the input end to the far end. **Look for a dead LED or a wrong colour,** and check the dot reaches the very last LED.
    3. **Live:** the strip shows a cyan bar. Tip the sensor board and the bar turns amber and shrinks. Tap the table next to the sensor and the strip flashes green. Press **Boot** and it flashes white.
 5. **Now on the power bank:** unplug the computer, plug the board back into the switch cable chain and press the switch **on**. The test starts again from the bank. Then check:
@@ -133,7 +133,7 @@ Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one
 
 **Settings you might change** are in [`config.h`](firmware/LightStick3/config.h):
 - `WIFI_SSID` and `WIFI_PASS`: the sticks' Wi-Fi name and password, "LightSticks" and "ninja1234". The password needs 8 characters or more.
-- `LED_MAX_MA`: the strip's current cap, 1.5 A. The bank gives 2.4 A.
+- `LED_MAX_MA`: the strip's current cap, 1.5 A. The bank gives 3 A.
 - `DEFAULT_AGE`, `DEFAULT_HITS` and `DEFAULT_COLOR`: what the phone page starts with.
 - `CAP_COLOR`: the cap's colour. 0 cyan, 1 blue, 2 purple, **3 pink** (the default), 4 white, or 5 for the same colour as the blade.
   - To give each stick its own cap colour, change it before you upload to each board.
@@ -175,7 +175,7 @@ Print these before the long parts.
 
 ### The parts (for one stick; print two of each)
 
-- **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 196 mm, about 138 g, roughly 8 hours.
+- **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 130 mm, about 105 g, roughly 5–6 hours.
   - A hex shell, open at both ends, with every seat inside: the bank's pillars and end walls, the board's 4 corner seats, the switch shelf, the USB joint's cradle, the charging socket's hole and the screw bosses.
 - **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 32 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
 - **Lid** (`lid.stl`), black PETG, upright, 40 %. About 33 g. It closes the top of the hilt, clamps the core and carries the twist-lock collar for the blade.
@@ -188,7 +188,7 @@ Print these before the long parts.
 - **Foot ring** (`foot.stl`), TPU 95A, flat. About 2 g. The same as v2.
 - **Grass pad** (`pad.stl`), black PETG: the v2 pad, unchanged. If you already printed v2 pads, they fit.
 
-**Filament for two sticks:** about 450 g of black PETG (plus 120 g for two grass pads), about 480 g of natural PETG with the test pieces and both open rings, and a few grams of TPU. A 1 kg spool of each is plenty.
+**Filament for two sticks:** about 400 g of black PETG (plus 120 g for two grass pads), about 480 g of natural PETG with the test pieces and both open rings, and a few grams of TPU. A 1 kg spool of each is plenty.
 
 ---
 
@@ -202,13 +202,13 @@ Nothing inside floats. Each part has its own seat and is held in place, because 
 
 The slices are seen from above, with the back of the stick (the switch and the charging socket) at the bottom of each picture.
 
-- **Power bank:** stands up in the middle of the hilt, **ports down**, on two pillars. An end wall at each end and two returns stop it moving sideways. The core's cone and the lid sit right on its top, so it can't lift.
-- **Sparkle Motion board:** stands against the inside of the front wall, beside the bank, parts facing in. A seat at each corner locates it, and a sloped lip on each seat snaps over the board's edge when you push it in.
+- **Power bank:** stands up in the middle of the hilt, **ports down**, on four pillars, one under each corner. An end wall at each end and two returns stop it moving sideways. The core's cone and the lid sit right on its top, so it can't lift.
+- **Mini Sparkle Motion board:** stands against the inside of the front wall, beside the bank, parts facing in. A seat at each corner locates it, and a sloped lip on each seat snaps over the board's edge when you push it in. Each seat reaches only 3 mm along the edges, so the middle of every edge stays clear for the board's sockets and terminal block.
 - **Motion sensor:** a 1 mm pocket on the sensor deck in the middle of the dish, chip up. A zip tie runs through a tunnel under the deck and over the sensor.
 - **On/off switch:** the switch box on the USB extension sits on a shelf at the bottom of the back wall, right behind a window, so you press it through the window. A zip tie runs through the shelf and over the box.
 - **USB joint** (where the switch cable meets the USB-A to USB-C cable): it stands in a cradle against the front wall, held by 2 zip ties.
 - **Charging socket:** bolted through a hole in the back wall, above the switch window. Its nut is inside.
-- **The plugs:** the switch cable and the socket's cable plug up into the bank's ports from below. The pillars carry the bank, not the plugs.
+- **The plugs:** the switch cable and the socket's cable plug up into the bank's ports from below, between the pillars. The pillars carry the bank, not the plugs.
 - **LED strip:** clipped into the spiral channel round the core, then on round the crown. Its input wires go in through a slot at the bottom of the spiral, down the middle of the core, and out through a groove under the core's cone to the board. Its far end tucks into a slot near the top of the crown.
 - **Core:** its cone stands on the bank's top end. The lid clamps the cone down, and a flat on the cone stops it turning.
 - **Crown:** 3 springy fingers snap into a groove inside the core's top. A rib in the core fits the wide gap between two fingers, so the crown's spiral lines up with the core's.
@@ -224,14 +224,13 @@ The slices are seen from above, with the back of the stick (the switch and the c
 
 It's the bench-test wiring, inside the stick:
 
-- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `+`, green → `21`, white → `GND`**. The strip's spare wires stay taped off.
-- **Sensor → board:** the STEMMA QT cable.
+- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `5V`, green → `33`, white → `G`**. The strip's spare wires stay taped off.
+- **Sensor → board:** the 300 mm STEMMA QT cable. Fold its spare length beside the bank's plugs and hold it with a zip tie.
 - **Power:** power bank USB-A → switch cable → USB joint → USB-A to USB-C cable → board.
-  - **The board's power switch stays on 5V.**
-- **Charging:** socket on the back of the hilt → its 30 cm cable → the bank's USB-C port. Coil the spare cable in the back half of the hilt.
+- **Charging:** socket on the back of the hilt → its 30 cm cable → one of the bank's USB-C ports. Coil the spare cable in the back half of the hilt.
   - The socket only charges the bank. It isn't connected to the board.
 
-The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives 2.4 A.
+The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives 3 A.
 
 ---
 
@@ -245,13 +244,13 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
    2. Clip the strip into the channel, turn by turn, LEDs facing out, **backing left on**. It's the same click as the clip test: the lower edge into the groove first, then the upper edge under the ledge.
    3. Keep it snug as you go, up to the top of the core. **Leave the last 15 cm or so loose:** it goes round the crown later, once the lid is on.
 3. **Fit out the hilt.** Stand it on the table, top up. It's open at both ends, so you can reach every seat.
-   1. **Board:** screw the pigtail's 3 wires into the board's terminals first (red `+`, green `21`, white `GND`), and tug each one. Then push the board into its 4 corner seats on the **front wall** (the one opposite the window), **parts facing in**, until all 4 lips click over its edges.
+   1. **Board:** screw the pigtail's 3 wires into the board's terminals first (red `5V`, green `33`, white `G`), and tug each one. Then push the board into its 4 corner seats on the **front wall** (the one opposite the window), **parts facing in**, until all 4 lips click over its edges.
    2. **Charging socket:** take its nut off, push the socket through the hole in the back wall from outside, and tighten the nut on the inside.
    3. **Switch cable:** lay the switch box on its shelf with its **button facing out** through the window. Zip-tie it.
    4. **USB joint:** push the short USB-A to USB-C cable's A plug into the switch cable's socket. Stand the joint in the cradle, A plug up, and fix it with 2 zip ties. Plug the cable's USB-C end into the board.
 4. **Load the power.**
-   1. Drop the bank in from the top, **ports down**, between the end walls, until it sits on the two pillars.
-   2. From below, plug the **switch cable's USB-A plug** into the bank's USB-A port, and the **socket's USB-C plug** into its USB-C port. Coil the socket cable's spare length in the back half, away from the switch.
+   1. Drop the bank in from the top, **ports down**, between the end walls, until it sits on the four pillars.
+   2. From below, plug the **switch cable's USB-A plug** into the bank's USB-A port, and the **socket's USB-C plug** into one of its USB-C ports. Coil the socket cable's spare length in the back half, away from the switch.
 5. **Core and lid.**
    1. Drop the strip's input plug down the **front** side of the bank, towards the board, and lay its wires in the **groove under the core's cone**.
    2. Stand the core on the top of the bank, with the flat on its cone towards the back.
@@ -262,7 +261,7 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
 6. **Connect the strip.** Reach in from the bottom of the hilt, find the strip's input plug and click the pigtail into it.
 7. **Close the bottom.**
    1. **Sensor:** chip up, into its pocket on the dish's deck. Thread a small zip tie through the tunnel under the deck, over the sensor, and pull it snug. Don't crush it.
-   2. Plug the STEMMA QT cable into the sensor and into the board. Tuck the cables in neatly round the bank's plugs.
+   2. Plug the STEMMA QT cable into the sensor and into the board. Fold its spare length beside the bank's plugs and zip-tie it, so it can't rattle. Tuck the other cables in neatly too.
    3. **Test before you close it:** press the switch and check the spiral lights. Switch off.
    4. Lower the hilt onto the dish. The dish's lip locates it. Fix it with **4 × M3 × 10** pan-head screws from underneath.
    5. Press the TPU foot ring into its groove under the dish.
@@ -274,8 +273,8 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
 
 **Charging:**
 1. Switch the stick off.
-2. Plug a USB-C phone charger into the socket on the back of the hilt.
-3. Leave it a few hours. Overnight is simplest.
+2. Plug a USB-C charger into the socket on the back of the hilt. Your laptop's charger works: the bank only takes what it needs.
+3. Leave it about 3–4 hours, or overnight.
 
 The bank's own charge lights are hidden inside the hilt, and the phone page doesn't show a battery level for v3. A full charge lasts several sessions, but charge it after every two or three to be safe.
 
@@ -337,15 +336,15 @@ Pick on the phone page: **cyan, blue, purple, pink, white** or **mix**. Mix pick
 ### On the ground
 
 It stands on its TPU foot ring, with no stake.
-- **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 8.5°. The time is taken from when it **starts** to tip.
-- **A light slap is enough:** about 0.13 N·s on the blade. That's a gentle tap with an open hand.
+- **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 10°. The time is taken from when it **starts** to tip.
+- **A light slap is enough:** about 0.10 N·s on the blade. That's a gentle tap with an open hand.
 - **Where it lands:** on a corner of the hilt and the rim of the cap, lying almost flat.
-- **Wind:** a steady 23 km/h (14 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count. On a windy day, use the grass pad.
+- **Wind:** a steady 26 km/h (16 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count. On a windy day, use the grass pad.
 
 ### On grass
 
 It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer sealed in the pad pulls on the 3 magnets in the dish.
-- It holds against about **30 km/h** (18 mph) of wind, or 26 km/h facing downhill on a 3° slope. N52 magnets raise that to about 32 km/h.
+- It holds against about **33 km/h** (21 mph) of wind, or 30 km/h facing downhill on a 3° slope. N52 magnets raise that to about 36 km/h.
 - A slap still knocks it straight off the pad.
 - Pad, washer and staples: see the [v2 guide](../stick/README.md#10-grass-and-the-rig).
 
@@ -356,14 +355,14 @@ It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer s
 1. **Cord:** tie a loop of paracord through the **cord bar** in the bottom of the dish (the pocket in the middle of the base).
 2. **Carabiner:** clip it to the loop.
 3. **Strap:** wrap a strap round the bar and clip the carabiner to it.
-4. **Keep the hang short:** about 13 cm from the bar to the base. The cap then hangs about 60 cm under the bar.
+4. **Keep the hang short:** about 13 cm from the bar to the base. The cap then hangs about 54 cm under the bar.
 
 **Monkey bars work.** Hang it from a rung or from the side rail. Pick a spot kids reach past, not a rung they grab, so their hands don't shake its strap. The firmware ignores most bar movement anyway:
-- **The cord filters the shaking.** A cord can't push, so a bar that bounces up and down doesn't rock the stick. It swings at about 0.82 Hz, so a frame rattling at 3–10 Hz moves it 10–100 times less than it moves the bar.
+- **The cord filters the shaking.** A cord can't push, so a bar that bounces up and down doesn't rock the stick. It swings at about 0.87 Hz, so a frame rattling at 3–10 Hz moves it 10–100 times less than it moves the bar.
 - **It looks for a sudden change,** not just motion. A smooth swing cancels out, so a stick that's already swinging can still be hit.
 - **The other stick vetoes the bar.** If both sticks see a jump at the same moment, it was the bar, not a hand. So **hang both sticks on the same bar.**
 - **Tune it on your rig** with the phone page: Setup → **Record quiet** (60 s of kids using the rig), then **Record slaps**. It suggests a threshold halfway between.
-- **It takes a firmer slap than the slim stick did,** because it's heavier and longer: about 0.23 N·s for ages 6–8 and 0.35 N·s for 9–14. A firm slap (about 0.4 N·s) clears both. If small kids' slaps don't count, the tuning above sets it for them: it lowers the threshold to suit your rig.
+- **It takes a firmer slap than the slim stick did,** because it's heavier: about 0.16 N·s for ages 6–8 and 0.25 N·s for 9–14. A moderate slap (about 0.3 N·s) clears both. If small kids' slaps don't count, the tuning above sets it for them: it lowers the threshold to suit your rig.
 
 The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, the crown snaps in, and the blade and the cap lock.
 
@@ -405,7 +404,7 @@ The top 13 LEDs face outwards from the crown, 22 mm from the inside of the cap. 
 
 - **Nothing lights:**
   - Is the switch on, and is the bank charged? Plug a charger into the socket for a while and try again.
-  - Check each USB plug is pushed all the way in, and the board's power switch is on **5V**.
+  - Check each USB plug is pushed all the way in.
   - Check the 3 terminal screws are tight on the wire, not on the insulation.
 - **The bank doesn't start when you press the switch:**
   - Plug a charger into the socket for a moment: many power banks wake up when charging starts.
@@ -413,7 +412,7 @@ The top 13 LEDs face outwards from the crown, 22 mm from the inside of the cap. 
   - Tell me exactly what it does: there's a firmware fix if it only happens after a long time off. If the bank never starts without its own button, it needs a different power bank. The bench test finds this out before anything is built.
 - **The stick turns itself off after a while:** that's the bank's low-current auto-off. The stick draws about 0.2 A even idle, which should keep most banks awake. Tell me and I'll add a keep-awake pulse to the firmware.
 - **Random colours, flicker, or only the first LED works:**
-  - The data wire must go to terminal `21`, and `GND` must be connected. Check red, green and white are in the right terminals.
+  - The data wire must go to terminal `33`, and `G` must be connected. Check red, green and white are in the right terminals.
   - Make sure the pigtail is on the strip's **input** end (the arrows point away from it).
 - **Magenta blinking:** the sensor isn't answering. Take off the dish and reseat the STEMMA QT cable at both ends.
 - **Upload fails or no port appears:** hold **Boot** while you plug in the USB cable, then upload again. Try another cable: some only charge.
@@ -429,15 +428,16 @@ The top 13 LEDs face outwards from the crown, 22 mm from the inside of the cap. 
 
 Adafruit's site is blocked from where I work, so a few details come from search results and photos. Check these when the parts arrive. Each one has a fix.
 
-- **The bank's ports, and that it starts by itself.** The CAD assumes the Anker 313 (A1229) has its ports side by side on one 69 × 15 mm end, the USB-A and USB-C both within the middle 60 mm. Anker's photos show them there, but I couldn't measure one. It's built in for good, so it must **start by itself** and **stay on**. The bench test checks both.
-- **Which edge the board's USB-C socket is on.** Buy the USB-A to USB-C cable with a **right-angle** C end, and it fits whichever edge it is.
+- **The bank's ports, and that it starts by itself.** The CAD assumes the INIU P50 has all its ports on one 53 × 26 mm end. Its four pillars sit under the corners, so the plugs can be anywhere along that end, but I couldn't measure one. It's built in for good, so it must **start by itself** and **stay on**. The bench test checks both.
+- **The Mini Sparkle Motion's layout.** I couldn't open Adafruit's drawings, so I don't know exactly where its USB-C socket, terminal block and STEMMA QT socket sit. The corner seats keep the middle of every edge clear, and the right-angle USB-C cable fits whichever edge the socket is on. **When it arrives, send me a photo of both sides of the board before you print the hilt,** and I'll check the seats against it.
+- **The sensor.** The firmware sets up the LSM6DSOX, LSM6DS3TR-C and MPU-6050 from their datasheets, but I couldn't run it on a real one. The bench test prints which sensor it found and shows the tilt and taps live.
 - **How the strip takes the bend.** The core is 27 mm across under the strip, a tight bend for a 144/m strip. The clip test checks it. If LEDs lift or fail there, tell me and I'll make the core fatter, which brings the LEDs a little closer to the blade.
 - **The glow at 14 mm.** Natural PETG varies by brand. The glow test checks it, and white PETG is the fallback.
 - **How bright the cap looks next to the blade.** It comes from a light model, not a print. If the cap looks too dim beside the blade, tell me: the firmware can turn the blade down to match.
 - **The crown's snap.** Its 3 fingers have 0.7 mm barbs. If it's too stiff or too loose, tell me and I'll change them.
 - **The charging socket's depth.** The CAD allows about 26 mm behind the wall for the socket's body before its cable turns.
 - **The switch box size.** The shelf takes a box of about 36 × 12 × 14 mm, which is typical for inline USB switches.
-- **The strip's input lead.** It runs from the bottom of the spiral, down the core and the side of the bank, to the board: about 15 cm. The strip's own lead and the JST SM pigtail together should reach. If they don't, a short 3-pin JST SM extension fixes it.
+- **The strip's input lead.** It runs from the bottom of the spiral, down the core and the side of the bank, to the board: about 8 cm. The strip's own lead and the JST SM pigtail reach easily.
 - **The strip's width.** BTF's 144/m IP30 strip is 12 mm wide, and the channel is made for that. Check with the clip test.
 - **Falls on hard ground.** When it tips over, it lands on a corner of the hilt and the rim of the cap. PETG is tough, but on concrete, check the cap after the first few sessions.
 
@@ -446,12 +446,12 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 ## 13. Reference
 
 **Size and weight:**
-- Height 470 mm (18.5 in).
-- Hilt: 80 mm across the flats, 91 mm across the corners, 218 mm tall with the dish and lid.
+- Height 404 mm (15.9 in).
+- Hilt: 80 mm across the flats, 91 mm across the corners, 152 mm tall with the dish and lid.
 - Blade: Ø64 mm (2.5 in) outside, 2.2 mm wall, 216 mm (8.5 in) long, from the lid to the divider.
 - Divider or open ring: Ø80 mm, 3 mm thick.
 - Cap: Ø80 mm, 35 mm tall, 2.2 mm walls, with the V 0.8 mm deep in its top.
-- About 780 g, with the centre of gravity 191 mm up. The power bank is about 212 g of that.
+- About 690 g, with the centre of gravity 159 mm up. The power bank is about 160 g of that.
 
 **The spiral:**
 - 144 LEDs in 11.5 turns, about 12.8 LEDs a turn, 19.7 mm from one turn to the next.
@@ -459,9 +459,9 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - The LEDs' tops sit at a radius of 15.6 mm. The blade's inside is at 29.8 mm, a 14.2 mm gap, and the cap's inside is at 37.8 mm.
 
 **Stability (from the CAD masses):**
-- Tips past 8.5°. A slap of 0.13 N·s at 300 mm knocks it over.
-- Wind to blow it over: 23 km/h bare, 30 km/h on the grass pad.
-- On the rig: swings at 0.82 Hz. A 0.1 N·s slap 300 mm under the pivot starts it at about 20°/s. A 0.1 m/s jolt of the bar gives about 16°/s.
+- Tips past 10.2°. A slap of 0.10 N·s at 300 mm knocks it over.
+- Wind to blow it over: 26 km/h bare, 33 km/h on the grass pad.
+- On the rig: swings at 0.87 Hz. A 0.1 N·s slap 300 mm under the pivot starts it at about 28°/s. A 0.1 m/s jolt of the bar gives about 18°/s.
 
 **Power:**
 - The strip is capped at 1.5 A in firmware, so a lit target runs at about a third of full brightness. That's still bright.

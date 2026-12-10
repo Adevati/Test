@@ -4,7 +4,7 @@ Everything for two v3 sticks (the 2.5 in blade with the glowing cap): the plug-t
 
 Your old cart from the v2 design still has parts this build doesn't use: [section 5](#5-take-out-of-your-old-cart) lists them.
 
-**Total: about $195–210 for both sticks** for what they need, plus filament. The charging sockets ($20) and the grass hold-down (about $16) are optional and bring it to about $230–240. Prices are estimates and move about.
+**Total: about $180–200 for both sticks** for what they need, plus filament. The charging sockets ($20) and the grass hold-down (about $16) are optional and bring it to about $220–235. Prices are estimates and move about.
 
 **Before you check out:**
 - **Adafruit only takes back unopened items** ([policy](https://www.adafruit.com/shippinginfo)). Order both sets, but open only one board and one sensor for the bench test. Keep the second set sealed until the first one passes.
@@ -22,20 +22,24 @@ Your old cart from the v2 design still has parts this build doesn't use: [sectio
 
 Adafruit usually ships within 1–2 business days from New York ([shipping](https://www.adafruit.com/shipping)).
 
-- [ ] **2 × Adafruit Sparkle Motion** (product 6100): [$24.95 each](https://www.adafruit.com/product/6100)
-  - The brain: an ESP32 board made for LED strips, with Wi-Fi, screw terminals for the strip, a built-in 5 V level shifter and a STEMMA QT socket for the sensor.
-  - Stock varies at other shops. If Adafruit is out, search Amazon for "Adafruit Sparkle Motion 6100": it's listed in Europe as B0F7H3YW29, but I couldn't confirm a US listing.
-- [ ] **2 × Adafruit MPU-6050, STEMMA QT** (product 3886): [$12.95 each](https://www.adafruit.com/product/3886)
+- [ ] **2 × Adafruit Mini Sparkle Motion, with the terminal block already soldered on** (product 6314): about $19.95 each
+  - The brain: a small ESP32 board made for LED strips, with Wi-Fi, a screw terminal block for the strip, a built-in 5 V level shifter and a STEMMA QT socket for the sensor.
+  - **Get 6314, not 6160.** 6160 is the same board without the terminal block, so it needs soldering.
+  - It replaces the bigger Sparkle Motion (6100), which is out of stock.
+- [ ] **2 × Adafruit LSM6DSOX 6-axis motion sensor, STEMMA QT** (product 4438): about $11.95 each
   - The motion sensor. It plugs into the board, with no soldering.
-- [ ] **2 × STEMMA QT cable, 200 mm:** about $1 each. Search Adafruit for "STEMMA QT cable 200mm".
-  - The sensor doesn't come with one. 200 mm reaches from the sensor in the base to the board on the wall.
+  - If it's out of stock, get the **LSM6DS3TR-C** (product 4503, about $9.95) instead. The firmware works with either, and with the MPU-6050 (3886) if that comes back.
+  - **Not the LSM6DSO32:** it looks the same to the firmware, but every reading would come out half size.
+- [ ] **2 × STEMMA QT cable, 300 mm** ("QT to QT Cable – 300mm Long"): $1.25 each
+  - The sensor doesn't come with one. It runs from the sensor at the bottom of the hilt to the board about 6 cm higher up. The spare length folds up beside the bank's plugs.
+  - 200 mm also works, if it's back in stock. **50 mm is too short.**
 - [ ] **2 × USB-C round panel-mount extension, 30 cm** (product 4218): [$9.95 each](https://www.adafruit.com/product/4218)
-  - The charging socket on the back of the hilt. Its plug goes into the power bank, so you charge the stick without opening it.
+  - The charging socket on the back of the hilt. Its plug goes into the power bank, so you charge the stick with your USB-C laptop charger without opening it.
   - It fits a 21.5–27 mm hole in a panel up to 16 mm thick ([Core Electronics](https://core-electronics.com.au/usb-c-round-panel-mount-extension-cable-30cm.html)). The hilt's hole is 22.2 mm.
-  - **To save $20:** skip these, and charge by taking the dish off (4 screws) and plugging a charger into the bank from below.
+  - **Optional, but worth it.** Without it you charge by taking the dish off (4 screws) and plugging the charger into the bank from below, every time.
 - Shipping: about $10.
 
-**Adafruit: about $88 with shipping,** or $108 with the charging sockets.
+**Adafruit: about $76 with shipping,** or $96 with the charging sockets.
 
 ---
 
@@ -45,12 +49,12 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
   - On the listing, choose **144 LEDs/m, 1 m, IP30, 5 V**. Not the "ECO" version.
   - **White PCB** if it's offered: light that bounces back off the blade's inside reflects off a white strip, so the glow is brighter and more even. Black works too.
   - **Don't cut it.** It winds round the core and on into the cap in one piece, so it stays returnable until the bench test passes.
-- [ ] **Anker 313 Power Bank (PowerCore 10K, A1229), 2-pack:** [search](https://www.amazon.com/s?k=Anker+313+Power+Bank+PowerCore+10K+A1229+2+pack), about $46
-  - Anker's replacement for the 321, which isn't sold any more.
-  - Check: model **A1229**, **10,000 mAh**, about **150 × 69 × 15 mm** ([Anker](https://www.anker.com/products/a1229)), with a USB-A port.
+- [ ] **2 × INIU Pocket Rocket P50 power bank, 10,000 mAh:** [search](https://www.amazon.com/s?k=INIU+P50+10000mAh+power+bank), about $22 each
+  - Check: model **P50**, **10,000 mAh**, about **83 × 52 × 26 mm** (3.3 × 2.0 × 1.0 in), with a **USB-A port** as well as its USB-C ports.
   - The hilt is made for that size. A different bank won't fit.
-  - The timing gates use the same bank, so spares swap between them.
-  - **Buy it new, sold by Anker or Amazon:** not "renewed", and not from another seller.
+  - Any colour.
+  - **Buy it new, sold by INIU or Amazon:** not "renewed", and not from another seller.
+  - It runs a stick for about 28 hours switched on and waiting, or about 7 hours of non-stop drills.
 - [ ] **Short USB-A extension with an on/off switch, 2-pack:** [search](https://www.amazon.com/s?k=usb+a+extension+cable+on+off+switch+short), about $7–9
   - The stick's power switch. A push button in a small box on the cable.
   - Check: the box is about **36 × 12 × 14 mm** or smaller, and the cable is **30 cm (1 ft) or shorter**.
@@ -62,7 +66,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
   - One clicks into each strip's input plug. Its bare wires go into the board's screw terminals.
   - Buy a pack with both halves (male and female), so one of them fits the strip.
 
-**Amazon electronics: about $86–109.**
+**Amazon electronics: about $98–113.**
 
 ---
 
@@ -73,7 +77,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 - [ ] *Grass pad only:* **6 in landscape staples, 11 gauge:** AAGUT [B09SYY7992](https://www.amazon.com/dp/B09SYY7992), about $6.50
   - 3 per grass pad. Or any garden centre.
 - [ ] **Small zip ties, about 100 mm (4 in) long and 2.5 mm wide:** about $3–5
-  - 4 per stick: 2 for the USB joint, 1 for the switch and 1 for the sensor. Take spares.
+  - 5 per stick: 2 for the USB joint, 1 for the switch, 1 for the sensor and 1 to bundle the sensor cable's spare length. Take spares.
 - From the hardware store, the metric bins (M3-0.5 thread):
   - [ ] **14 × M3 × 10 mm Phillips pan-head screws:** 6 per stick and 2 spare (4 hold the dish, 2 hold the lid). About $3–5. If you already bought some with the gate's 8, you need 14 on top of those.
   - [ ] *Grass pad only:* **2 × ½ in × 2 in zinc-plated steel fender washers,** 1 per grass pad. **Not stainless:** take a magnet to the store. It must snap on hard.
@@ -86,7 +90,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 
 Not in the total. The stock 0.4 mm nozzle prints all of it.
 
-- [ ] **Elegoo black PETG, 1 kg (your pick):** about $15. The sticks use about 450 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more. The gate boxes are white, so they don't use it.
+- [ ] **Elegoo black PETG, 1 kg (your pick):** about $15. The sticks use about 400 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more. The gate boxes are white, so they don't use it.
 - [ ] **Natural PETG, 1 kg:** about $15–20. The blades, caps, cores and crowns use about 480 g, with the test pieces and the open rings.
   - **Natural, not clear.** Natural PETG is undyed and prints milky, which is what spreads the light into a glow. Look for "natural" in the colour name. Crystal-clear or "transparent" PETG prints more see-through, so the strip would show.
   - It replaces the Elegoo clear PETG in your old cart.
@@ -101,9 +105,9 @@ Not in the total. The stock 0.4 mm nozzle prints all of it.
 
 The v2 design's parts. The v3 sticks don't use any of them, and the new timing gate doesn't either. If any already arrived, send it back unopened.
 
-- [ ] Seeed XIAO ESP32-C3 3-pack: the Sparkle Motion replaces it.
-- [ ] XINLANTECH 18650 cells: the Anker power bank replaces them.
-- [ ] HiLetgo GY-521 sensors: the Adafruit MPU-6050 replaces them.
+- [ ] Seeed XIAO ESP32-C3 3-pack: the Mini Sparkle Motion replaces it.
+- [ ] XINLANTECH 18650 cells: the INIU power bank replaces them.
+- [ ] HiLetgo GY-521 sensors: the Adafruit motion sensor replaces them.
 - [ ] KCD11 rocker switches: the USB switch cable replaces them.
 - [ ] The resistor kit.
 - [ ] The 26 AWG and 22 AWG silicone wire, and the heat-shrink.

@@ -87,7 +87,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <body>
 <header class="band wrap">
   <h1>Light Stick v3: plug it together</h1>
-  <p class="lede">A 47 cm (18.5 in) Tron light stick for kids of about 6–14, built like a light sabre: a black hex hilt, a glowing blade 64 mm (2.5 in) across and a glowing cap 80 mm across with a V on top. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round a slim core in a spiral, inside natural-PETG parts. The top 13 LEDs light the cap in a colour of its own. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick the colours, try the divider on and off, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
+  <p class="lede">A 40 cm (15.9 in) Tron light stick for kids of about 6–14, built like a light sabre: a black hex hilt, a glowing blade 64 mm (2.5 in) across and a glowing cap 80 mm across with a V on top. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round a slim core in a spiral, inside natural-PETG parts. The top 13 LEDs light the cap in a colour of its own. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick the colours, try the divider on and off, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
 </header>
 
 <section class="stage" aria-label="3D model">
@@ -121,11 +121,11 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 
 <section class="band wrap" aria-label="Key figures">
   <div class="facts">
-    <div><b>47 cm</b><span>tall (18.5 in): a 64 mm blade and an 80 mm cap on an 80 mm hex hilt</span></div>
+    <div><b>40 cm</b><span>tall (15.9 in): a 64 mm blade and an 80 mm cap on an 80 mm hex hilt</span></div>
     <div><b>144</b><span>LEDs: one uncut 1 m strip in 11.5 turns, the top 13 in the cap</span></div>
-    <div><b>≈ 780 g</b><span>with its 10,000 mAh power bank</span></div>
-    <div><b>8.5°</b><span>it tips past this: a light slap knocks it over</span></div>
-    <div><b>23 km/h</b><span>of wind to blow it over (30 on the grass pad)</span></div>
+    <div><b>≈ 690 g</b><span>with its 10,000 mAh power bank</span></div>
+    <div><b>10°</b><span>it tips past this: a light slap knocks it over</span></div>
+    <div><b>26 km/h</b><span>of wind to blow it over (33 on the grass pad)</span></div>
     <div><b>≈ 28 h</b><span>idle, or about 7 h of drills, per charge</span></div>
   </div>
 </section>
@@ -158,8 +158,8 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>How it counts a hit</h2>
     <ul>
       <li><b>On the ground:</b> a slap knocks it over, and it counts the hit as it tilts past 30°. The time is taken from when it <b>starts</b> to tip.</li>
-      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 30 km/h to blow it off, not 23. A slap still knocks it straight off.</li>
-      <li><b>On the rig:</b> it hangs upside down from a cord and swings at 0.8 Hz. A slap is a sudden jump in its swing rate. A shaking bar barely moves it, and the other stick on the bar vetoes it.</li>
+      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 33 km/h to blow it off, not 26. A slap still knocks it straight off.</li>
+      <li><b>On the rig:</b> it hangs upside down from a cord and swings at 0.9 Hz. A slap is a sudden jump in its swing rate. A shaking bar barely moves it, and the other stick on the bar vetoes it.</li>
       <li><b>The same detection as v2:</b> v3 keeps the tested v2 code, the phone page (Wi-Fi <b>LightSticks</b>, <b>192.168.4.1</b>), the drills, the age settings and the rig tuning.</li>
     </ul>
   </div>
@@ -170,26 +170,26 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>Parts to buy for two</h2>
     <p class="note">Prices are estimates. Adafruit only takes back unopened items, so open one board and one sensor for the bench test and keep the second set sealed until it passes.</p>
     <ul>
-      <li><span class="price">$50</span> 2 × <a href="https://www.adafruit.com/product/6100">Adafruit Sparkle Motion</a> (6100): an ESP32 board made for LED strips, with screw terminals and a 5 V data signal.</li>
-      <li><span class="price">$26</span> 2 × <a href="https://www.adafruit.com/product/3886">Adafruit MPU-6050, STEMMA QT</a> (3886): the motion sensor.</li>
-      <li><span class="price">$2</span> 2 × STEMMA QT cable, 200 mm (search Adafruit for "STEMMA QT cable 200mm").</li>
-      <li><span class="price">$20</span> 2 × <a href="https://www.adafruit.com/product/4218">Adafruit USB-C round panel-mount extension</a>, 30 cm (4218): optional, the charging socket on the back of the hilt. Without it you charge with the base off. Then about $10 shipping.</li>
+      <li><span class="price">$40</span> 2 × <a href="https://www.adafruit.com/product/6314">Adafruit Mini Sparkle Motion with terminal block</a> (6314): a small ESP32 board made for LED strips, with screw terminals and a 5 V data signal. Not 6160, which needs soldering.</li>
+      <li><span class="price">$24</span> 2 × <a href="https://www.adafruit.com/product/4438">Adafruit LSM6DSOX, STEMMA QT</a> (4438): the motion sensor. Or the LSM6DS3TR-C (4503) or MPU-6050 (3886), whichever is in stock. Not the LSM6DSO32.</li>
+      <li><span class="price">$3</span> 2 × STEMMA QT cable, 300 mm ("QT to QT Cable – 300mm Long"). 50 mm is too short.</li>
+      <li><span class="price">$20</span> 2 × <a href="https://www.adafruit.com/product/4218">Adafruit USB-C round panel-mount extension</a>, 30 cm (4218): optional but worth it, the charging socket on the back of the hilt for your USB-C charger. Without it you charge with the base off. Then about $10 shipping.</li>
       <li><span class="price">$34–44</span> 2 × <a href="https://www.amazon.com/dp/B01CDTEJR0">BTF-Lighting WS2812B</a>, 1 m, 144/m, IP30, 5 V, white PCB if offered. Don't cut it.</li>
-      <li><span class="price">$46</span> <a href="https://www.amazon.com/s?k=Anker+313+Power+Bank+PowerCore+10K+A1229+2+pack">Anker 313 Power Bank (PowerCore 10K, A1229)</a>, 2-pack: 10,000 mAh, about 150 × 69 × 15 mm. The same bank as the timing gates, so they swap.</li>
+      <li><span class="price">$44</span> 2 × <a href="https://www.amazon.com/s?k=INIU+P50+10000mAh+power+bank">INIU Pocket Rocket P50 power bank</a>: 10,000 mAh, about 83 × 52 × 26 mm, with a USB-A port.</li>
       <li><span class="price">$7–9</span> <a href="https://www.amazon.com/s?k=usb+a+extension+on+off+switch+short">short USB-A extension with an on/off switch</a>, 2-pack. 30 cm or shorter is tidiest.</li>
       <li><span class="price">$8</span> <a href="https://www.amazon.com/s?k=short+right+angle+usb+a+to+usb+c+cable">short USB-A to USB-C cable</a>, 2-pack, about 15–30 cm, with a right-angle USB-C end.</li>
       <li><span class="price">$7–8</span> <a href="https://www.amazon.com/s?k=BTF-LIGHTING+JST+SM+3+pin+pigtail">JST SM 3-pin pigtails</a>: the plug that clicks into the strip.</li>
       <li><span class="price">$8</span> 14 × M3 × 10 pan-head screws and small zip ties.</li>
       <li><span class="price">$16</span> optional, for the grass pads: 10 × 3 mm magnets, 6 in landscape staples and 2 zinc fender washers.</li>
     </ul>
-    <p class="tot"><b>≈ $195–210</b>for both sticks, or about $230–240 with the charging sockets and the grass pad's magnets, staples and washers. Filament is extra: about 450 g of black PETG (and 120 g more for two grass pads), about 480 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
+    <p class="tot"><b>≈ $180–200</b>for both sticks, or about $220–235 with the charging sockets and the grass pad's magnets, staples and washers. Filament is extra: about 400 g of black PETG (and 120 g more for two grass pads), about 480 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
   </div>
   <div class="card">
     <h2>What to print on the Adventurer 5M</h2>
     <p class="note">The stock 0.4 mm nozzle prints it all. No supports. PETG at 240 °C, bed 70 °C, 0.2 mm layers, with glue stick on the plate.</p>
     <ul>
       <li><b>First, three test pieces:</b> <code>clip_test.stl</code> in natural PETG (a ring of the core: the strip should click into its channel), <code>glow_test.stl</code> in natural PETG (a ring of the blade that stands over it: check the glow), and <code>lock_test.stl</code> in any PETG (the collar and the bottom of the blade: it should twist on and click).</li>
-      <li><b>Hilt:</b> black PETG, upright, 3 walls, 20 % infill. Roughly 8 hours each.</li>
+      <li><b>Hilt:</b> black PETG, upright, 3 walls, 20 % infill. Roughly 5–6 hours each.</li>
       <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar. <b>Lid:</b> black PETG, upright, 40 %.</li>
       <li><b>Core:</b> natural PETG, standing on its cone, 3 walls, 20 %. It is 219 mm tall. <b>Crown:</b> natural PETG, upside down, 3 walls, 20 %.</li>
       <li><b>Blade:</b> natural PETG, top edge down, <b>5 walls</b> so it is solid. It is 216 mm tall and fits the 220 mm build height. <b>Cap:</b> natural PETG, top down, 5 walls.</li>
@@ -204,11 +204,11 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>Wiring: no soldering</h2>
     <ul>
-      <li><b>Strip:</b> its input wires run down the middle of the core and out under the lid. The pigtail clicks into the strip's input plug. Its 3 wires go into the board's screw terminals: red to <code>+</code>, green to <code>21</code>, white to <code>GND</code>. Tape off the strip's spare red and white wires separately.</li>
-      <li><b>Sensor:</b> STEMMA QT cable from the sensor to the board's STEMMA QT socket.</li>
-      <li><b>Power:</b> power bank USB-A → switch cable → USB-A to USB-C cable → board. Set the board's power switch to <b>5V</b>.</li>
-      <li><b>Charging:</b> the panel socket's cable plugs into the bank's USB-C port. Plug a USB-C phone charger into the socket on the back of the hilt, with the stick switched off.</li>
-      <li><b>Firmware:</b> Arduino IDE, "esp32 by Espressif", the Adafruit NeoPixel library, board "Adafruit Sparkle Motion". Run <code>BenchTest</code> on the table first, then load <code>LightStick3</code>.</li>
+      <li><b>Strip:</b> its input wires run down the middle of the core and out under the lid. The pigtail clicks into the strip's input plug. Its 3 wires go into the board's screw terminals: red to <code>5V</code>, green to <code>33</code>, white to <code>G</code>. Tape off the strip's spare red and white wires separately.</li>
+      <li><b>Sensor:</b> the 300 mm STEMMA QT cable from the sensor to the board's STEMMA QT socket. Zip-tie its spare length beside the bank's plugs.</li>
+      <li><b>Power:</b> power bank USB-A → switch cable → USB-A to USB-C cable → board.</li>
+      <li><b>Charging:</b> the panel socket's cable plugs into one of the bank's USB-C ports. Plug a USB-C charger (your laptop's works) into the socket on the back of the hilt, with the stick switched off.</li>
+      <li><b>Firmware:</b> Arduino IDE, "esp32 by Espressif", the Adafruit NeoPixel library, board "Adafruit Sparkle Motion Mini" (or "ESP32 Dev Module"). Run <code>BenchTest</code> on the table first, then load <code>LightStick3</code>.</li>
     </ul>
   </div>
   <div>
@@ -217,7 +217,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Bench test</b> one set on the table before printing: every LED, the sensor and the Boot button.</li>
       <li><b>Wind the strip.</b> Push its input plug in through the bottom slot of the core and down the middle. Click the strip into the spiral channel turn by turn, backing left on, up to the core's top. Leave the last 15 cm loose for now.</li>
       <li><b>Fit out the hilt.</b> Snap the board into its 4 corner seats, parts facing in. Zip-tie the USB joint into its cradle and the switch box onto its shelf, button in the window. Bolt the charging socket into its hole.</li>
-      <li><b>Load the power.</b> Drop the bank in from the top, ports down, onto its two pillars. From below, plug in the switch cable and the socket's cable.</li>
+      <li><b>Load the power.</b> Drop the bank in from the top, ports down, onto its four corner pillars. From below, plug in the switch cable and the socket's cable.</li>
       <li><b>Core and lid.</b> Lay the strip's wires in the groove under the core's cone and stand the core on the bank. Lower the lid over the core and fix it with 2 × M3 × 10 screws in its corners.</li>
       <li><b>Crown.</b> Push the crown into the top of the core, wide slot onto the key, until it snaps. Click the rest of the strip round it, and tuck the far end and its plug into the crown's slot.</li>
       <li><b>Close the bottom.</b> Wire it all up. Zip-tie the sensor to the dish's deck, chip up, fix the dish with 4 × M3 × 10 screws and press on the foot ring.</li>
@@ -246,17 +246,17 @@ const PARTS=[
  {id:'strip',name:'LED strip, 144 LEDs',kind:'strip',size:'1 m, uncut',kit:'core',ghost:1},
  {id:'leds',name:'LEDs',kind:'leds',nolist:1,kit:'core',ghost:1},
  {id:'lid',name:'Lid and collar',kind:'black',mat:'Black PETG',size:'80 × 91 × 20',kit:'lid'},
- {id:'hilt',name:'Hilt',kind:'black',mat:'Black PETG',size:'80 × 91 × 143',kit:'hilt'},
+ {id:'hilt',name:'Hilt',kind:'black',mat:'Black PETG',size:'80 × 91 × 130',kit:'hilt'},
  {id:'dish',name:'Dish',kind:'black',mat:'Black PETG, 100 %',size:'80 × 91 × 17',kit:'dish'},
  {id:'foot',name:'Foot ring',kind:'tpu',mat:'TPU 95A',size:'Ø57.8 × 3',kit:'foot'},
- {id:'bank',name:'Anker 313 power bank (A1229)',kind:'ghost',c:'#c9cfd6',size:'150 × 69 × 15, ports down',kit:'bank',ghost:1},
+ {id:'bank',name:'INIU P50 power bank',kind:'ghost',c:'#c9cfd6',size:'84 × 53 × 26, ports down',kit:'bank',ghost:1},
  {id:'plug',name:'USB plugs: power out, charging in',kind:'ghost',c:'#5b6470',kit:'bank',ghost:1},
  {id:'socket',name:'USB-C charging socket',kind:'ghost',c:'#30343a',size:'Adafruit 4218',kit:'hilt'},
- {id:'board',name:'Adafruit Sparkle Motion',kind:'ghost',c:'#2a3340',size:'45 × 33',kit:'hilt',ghost:1},
+ {id:'board',name:'Adafruit Mini Sparkle Motion',kind:'ghost',c:'#2a3340',size:'32 × 20',kit:'hilt',ghost:1},
  {id:'usb_joint',name:'USB-A to USB-C cable joint',kind:'ghost',c:'#5b6470',kit:'hilt',ghost:1},
  {id:'switchbox',name:'On/off switch',kind:'ghost',c:'#d04a4a',size:'in its window',kit:'hilt',ghost:1},
  {id:'screws',name:'6 × M3 × 10 screws',kind:'metal',kit:'hilt',ghost:1},
- {id:'imu',name:'MPU-6050 motion sensor',kind:'ghost',c:'#2a6fd6',size:'26 × 18',kit:'dish',ghost:1},
+ {id:'imu',name:'LSM6DSOX motion sensor',kind:'ghost',c:'#2a6fd6',size:'26 × 18',kit:'dish',ghost:1},
  {id:'magnets',name:'3 magnets, 10 × 3 mm',kind:'metal',size:'in the dish',kit:'dish',ghost:1},
  {id:'pad',name:'Grass pad (v2)',kind:'black',mat:'Black PETG',size:'156 × 177 × 5.8',kit:'pad',grass:1},
  {id:'pad_washer',name:'2 in steel washer, sealed in',kind:'metal',size:'Ø50.8 × 2',kit:'washer',grass:1,ghost:1},
@@ -265,8 +265,8 @@ const PARTS=[
  {id:'rig_carabiner',name:'Carabiner',kind:'metal',mat:'Aluminium',rig:1}];
 const KIT=['foot','dish','hilt','bank','lid','core','crown','blade','disc','cap'],KIT2=['pad','washer'];
 const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it counts the hit at 30° of tilt. It lands on a corner of the hilt and the rim of the cap.',
-  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 30 km/h to blow it over, not 23. A slap still knocks it straight off.',
-  rig:'Hangs upside down from a paracord loop and a carabiner, hilt up, cap down. A slap makes it swing at about 0.8 Hz. A shaking bar barely moves it.',
+  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 33 km/h to blow it over, not 26. A slap still knocks it straight off.',
+  rig:'Hangs upside down from a paracord loop and a carabiner, hilt up, cap down. A slap makes it swing at about 0.9 Hz. A shaking bar barely moves it.',
   kit:'Every part laid out: foot ring, dish with the sensor and magnets, the hilt with the board, switch, socket and USB joint in their seats, the power bank and its plugs, the lid, the core with the strip wound on, the crown, the blade, the divider (or the open ring) and the cap. In front: the grass pad and its washer.'};
 // the firmware's colours (looks.h)
 const C={CYAN:[47,217,255],GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31],AMBER:[255,120,0],WHITE:[232,244,255],MAGENTA:[255,0,200]};
@@ -275,7 +275,7 @@ const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
 const KC={black:'#2a2f36',core:'#cfd5da',diffuser:'#5fe3ff',ringn:'#cfd5da',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
 // geometry from stick3.scad (part "info") and tools/check_stick3.py
 // LEDs 0-128 light the blade, 129-130 sit at the disc (dark), 131-143 light the cap
-const UP=52.6;   // stick3.scad: everything above the lid sits this much higher, for the 150 mm Anker 313 bank
+const UP=-13;    // stick3.scad: everything above the lid sits this much lower, for the 84 mm INIU P50 bank
 const N=144,CAP=13,GAP=2,BODY=N-CAP-GAP,HEL={r:14.8,a0:270,turns:11.5117,z0:181.23+UP,z1:407.69+UP,len:1020};
 const D2R=Math.PI/180,PIV=28.5,PAD_T=5,RIG_DROP=135,TH_F=91.23*D2R,TH_G=91.23*D2R;
 // outline on the falling side (the hilt's corner, then the cap's rim): r, z, beyond the pad when lying?
@@ -542,9 +542,9 @@ function pose(){
 function camPreset(){
   if(state.kit){const half=KIT_HALF,d=Math.max(700,half/Math.tan(cam.fov*D2R/2)/Math.min(cam.aspect,1.7));
     return [[-0.08*d,0.3*d+150,1.05*d+60],[0,125,60],[d*0.8,d*3]]}
-  if(state.mount==='rig')return [[-580,-150,1210],[0,-372,0],[1050,3700]];
-  if(state.mount==='grass')return [[-560,400,1080],[40,242,0],[1000,3400]];
-  return [[-530,380,1040],[40,242,0],[950,3300]];
+  if(state.mount==='rig')return [[-535,-125,1100],[0,-338,0],[1050,3700]];
+  if(state.mount==='grass')return [[-515,365,990],[40,208,0],[1000,3400]];
+  return [[-485,345,950],[40,208,0],[950,3300]];
 }
 function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
 let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
@@ -573,13 +573,13 @@ function step(now){
     else if(d<Tf+3.9){state.tip=TF*(1-ease((d-Tf-3.0)/0.9));state.fallen=false;say('Stood up: ready when it is still for 1 s')}
     else{state.tip=0;anim=null;say('Ready')}
   }else if(anim.type==='swing'){    // slap: a sudden jump in spin, then a damped 1 Hz swing
-    const w=2*Math.PI*0.82,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
+    const w=2*Math.PI*0.87,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
     state.swing=A*e*Math.sin(w*d);const rate=Math.abs(A*e*(w*Math.cos(w*d)-Math.sin(w*d)/tau))/D2R;
     if(!anim.hit&&d>0.04){anim.hit=1;anim.lit?(setLook('hit',now),say(`HIT: spin jumped to ${Math.round(A*w/D2R)}°/s`,'hit')):say('Swinging, but it wasn\'t lit: no hit','ign')}
     else if(anim.hit&&d>1.2&&anim.lit)say(`Swinging ${rate.toFixed(0)}°/s: already counted`);
     if(d>6.5){state.swing=0;anim=null;say('Ready')}
   }else if(anim.type==='shake'){    // bar rattles at 6 Hz; the slow pendulum barely follows
-    const e=Math.exp(-d/0.7),w=2*Math.PI*0.82;
+    const e=Math.exp(-d/0.7),w=2*Math.PI*0.87;
     state.shakeY=7*e*Math.sin(2*Math.PI*6*d);state.swing=2.2*D2R*Math.exp(-d/2.2)*Math.sin(w*d);
     anim.peak=Math.max(anim.peak||0,Math.abs(2.2*w*Math.exp(-d/2.2)*Math.cos(w*d)));
     if(d<3.2)say(`Bar shake: the stick peaks at ${anim.peak.toFixed(0)}°/s. Ignored: a hit needs 70°/s.`,'ign');

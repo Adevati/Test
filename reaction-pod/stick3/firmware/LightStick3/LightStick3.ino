@@ -1,13 +1,13 @@
-// LightStick3.ino - firmware for the Light Stick v3 (Adafruit Sparkle Motion).
+// LightStick3.ino - firmware for the Light Stick v3 (Adafruit Mini Sparkle Motion).
 //
 // Every stick runs this same sketch. The first stick switched on becomes the
 // hub: it makes the "LightSticks" Wi-Fi network with the phone page and runs
 // the drills. The others find it by ESP-NOW and take orders from it.
 //
 // Needs (Arduino IDE): board package "esp32" by Espressif (3.x), board
-// "Adafruit Sparkle Motion" (or "ESP32 Dev Module" if your list doesn't have
-// it), and the library "Adafruit NeoPixel". Everything else comes with the
-// board package.
+// "Adafruit Sparkle Motion Mini" (or "ESP32 Dev Module" if your list doesn't
+// have it), and the library "Adafruit NeoPixel". Everything else comes with
+// the board package.
 //
 // The hit detection is the v2 stick's, unchanged (stick_core.h); what the
 // strip shows is in looks.h. Both are unit-tested on a PC (../test).
@@ -19,6 +19,9 @@
 #include <esp_now.h>
 #include <esp_wifi.h>
 #include <Adafruit_NeoPixel.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#include <freertos/queue.h>
 
 #include "config.h"
 #include "stick_core.h"
@@ -144,72 +147,143 @@ void radioInit() {
     esp_now_add_peer(&peer);
 }
 
-// ===================================================================== MPU-6050
-static const uint8_t MPU = 0x68;
-bool mpuWrite(uint8_t reg, uint8_t v) {
-    Wire.beginTransmission(MPU);
+// ===================================================================== motion sensor
+// Any of these, on the STEMMA QT port: Adafruit LSM6DSOX (4438), LSM6DS3TR-C
+// (4503) or MPU-6050 (3886). Not the LSM6DSO32: it answers like the LSM6DSOX
+// but every reading would come out half size.
+//
+// A small task reads each new sample as soon as the sensor has one (208 a
+// second for the LSM6DS chips, 200 for the MPU-6050), stamps it with the time
+// and queues it. loop() takes them from the queue, so the few milliseconds the
+// strip takes to update never make it miss a sample.
+enum ImuKind : uint8_t { IMU_NONE, IMU_LSM6DS, IMU_MPU6050 };
+ImuKind imuKind = IMU_NONE;
+uint8_t imuAddr = 0;
+uint8_t imuWho = 0;
+QueueHandle_t imuQueue = nullptr;
+
+bool imuWrite(uint8_t reg, uint8_t v) {
+    Wire.beginTransmission(imuAddr);
     Wire.write(reg);
     Wire.write(v);
     return Wire.endTransmission() == 0;
 }
-bool mpuRead(uint8_t reg, uint8_t *buf, int n) {
-    Wire.beginTransmission(MPU);
+bool imuRead(uint8_t reg, uint8_t *buf, int n) {
+    Wire.beginTransmission(imuAddr);
     Wire.write(reg);
     if (Wire.endTransmission(false) != 0) return false;
-    if (Wire.requestFrom((int)MPU, n) != n) return false;
+    if (Wire.requestFrom((int)imuAddr, n) != n) return false;
     for (int i = 0; i < n; i++) buf[i] = Wire.read();
     return true;
 }
-void mpuFifoReset() {
-    mpuWrite(0x6A, 0x04);   // reset the FIFO
-    mpuWrite(0x6A, 0x40);   // and enable it
+bool i2cAnswers(uint8_t a) {
+    Wire.beginTransmission(a);
+    return Wire.endTransmission() == 0;
 }
-bool mpuInit() {
+
+// LSM6DS family at 0x6A or 0x6B. WHO_AM_I: 0x6C LSM6DSOX/DSO, 0x6B ISM330DHCX,
+// 0x6A LSM6DS3TR-C/DSL, 0x69 LSM6DS33. The registers used here are the same on all of them.
+bool lsmSetup() {
+    imuWrite(0x12, 0x01);   // CTRL3_C: software reset
+    delay(20);
+    imuWrite(0x12, 0x44);   // CTRL3_C: a sample's bytes always belong together (BDU), read them in one go (IF_INC)
+    if (imuWho == 0x6C || imuWho == 0x6B) imuWrite(0x18, 0xE2);   // CTRL9_XL: I3C off (LSM6DSOX family only)
+    imuWrite(0x10, 0x5A);   // CTRL1_XL: accel 208 a second, +-4 g, filtered to about 52 Hz
+    imuWrite(0x11, 0x58);   // CTRL2_G: gyro 208 a second, +-1000 deg/s
+    delay(50);
+    uint8_t v = 0;
+    return imuRead(0x10, &v, 1) && v == 0x5A;
+}
+
+bool mpuSetup() {
+    if (!imuWrite(0x6B, 0x80)) return false;   // reset
+    delay(100);
+    imuWrite(0x6B, 0x01);   // wake, clock from the X gyro
+    delay(10);
+    imuWrite(0x19, 4);      // 1 kHz / (1 + 4) = 200 samples a second
+    imuWrite(0x1A, 3);      // low-pass filter: 44 Hz accel, 42 Hz gyro
+    imuWrite(0x1B, 0x10);   // gyro +-1000 deg/s
+    imuWrite(0x1C, 0x08);   // accel +-4 g
+    imuWrite(0x38, 0x01);   // flag each new sample in INT_STATUS
+    uint8_t who = 0;
+    return imuRead(0x75, &who, 1);   // clones answer with other IDs, so only check it answers
+}
+
+// Read one sample if the sensor has a new one. Units: g and deg/s.
+bool imuTake(Sample &s) {
+    uint8_t b[14], st = 0;
+    if (imuKind == IMU_LSM6DS) {
+        if (!imuRead(0x1E, &st, 1) || !(st & 0x01)) return false;   // STATUS_REG: new accel sample?
+        if (!imuRead(0x22, b, 12)) return false;                      // gyro x, y, z then accel x, y, z, low byte first
+        int16_t v[6];
+        for (int a = 0; a < 6; a++) v[a] = (int16_t)(b[2 * a] | (b[2 * a + 1] << 8));
+        s.gyro = v3(v[0] * 0.035f, v[1] * 0.035f, v[2] * 0.035f);   // 35 mdeg/s a count at +-1000
+        s.acc = v3(v[3] * 0.000122f, v[4] * 0.000122f, v[5] * 0.000122f);   // 0.122 mg a count at +-4 g
+    } else {
+        if (!imuRead(0x3A, &st, 1) || !(st & 0x01)) return false;   // INT_STATUS: new sample?
+        if (!imuRead(0x3B, b, 14)) return false;                      // accel x, y, z, temperature, gyro x, y, z, high byte first
+        int16_t v[7];
+        for (int a = 0; a < 7; a++) v[a] = (int16_t)((b[2 * a] << 8) | b[2 * a + 1]);
+        s.acc = v3(v[0] / 8192.0f, v[1] / 8192.0f, v[2] / 8192.0f);
+        s.gyro = v3(v[4] / 32.8f, v[5] / 32.8f, v[6] / 32.8f);
+    }
+    s.t = millis();
+    return true;
+}
+
+void imuTask(void *) {
+    Sample s;
+    for (;;) {
+        if (imuTake(s)) xQueueSend(imuQueue, &s, 0);   // a full queue drops the sample
+        vTaskDelay(1);                                   // look again in 1 ms
+    }
+}
+
+// Find the sensor, set it up and start reading it.
+bool imuInit() {
     Wire.begin(PIN_SDA, PIN_SCL);
     Wire.setClock(400000);
-    if (!mpuWrite(0x6B, 0x80)) return false;   // reset
-    delay(100);
-    mpuWrite(0x6B, 0x01);   // wake, clock from the X gyro
-    delay(10);
-    mpuWrite(0x19, 4);      // 1 kHz / (1 + 4) = 200 samples a second
-    mpuWrite(0x1A, 3);      // low-pass filter: 44 Hz accel, 42 Hz gyro
-    mpuWrite(0x1B, 0x10);   // gyro +-1000 deg/s
-    mpuWrite(0x1C, 0x08);   // accel +-4 g
-    mpuWrite(0x23, 0x78);   // FIFO gets accel + gyro: 12 bytes a sample
-    mpuFifoReset();
-    uint8_t who = 0;
-    return mpuRead(0x75, &who, 1);   // clones answer with other IDs, so only check it answers
+    for (uint8_t a : {(uint8_t)0x6A, (uint8_t)0x6B}) {
+        if (!i2cAnswers(a)) continue;
+        imuAddr = a;
+        uint8_t who = 0;
+        if (imuRead(0x0F, &who, 1) && who >= 0x69 && who <= 0x6C) {
+            imuWho = who;
+            if (lsmSetup()) { imuKind = IMU_LSM6DS; break; }
+        }
+    }
+    if (imuKind == IMU_NONE && i2cAnswers(0x68)) {
+        imuAddr = 0x68;
+        if (mpuSetup()) imuKind = IMU_MPU6050;
+    }
+    if (imuKind == IMU_NONE) return false;
+    imuQueue = xQueueCreate(64, sizeof(Sample));   // 0.3 s of samples
+    if (!imuQueue) return false;
+    xTaskCreatePinnedToCore(imuTask, "imu", 4096, nullptr, 5, nullptr, 0);   // core 0, beside the radio; loop() runs on core 1
+    return true;
+}
+
+const char *imuName() {
+    if (imuKind == IMU_MPU6050) return "MPU-6050";
+    if (imuKind != IMU_LSM6DS) return "none";
+    switch (imuWho) {
+    case 0x6C: return "LSM6DSOX";
+    case 0x6B: return "ISM330DHCX";
+    case 0x6A: return "LSM6DS3TR-C";
+    default: return "LSM6DS33";
+    }
 }
 
 void onSample(const Sample &s);
 
-// Read every sample waiting in the FIFO. Times count back 5 ms a sample from now.
+// Hand every queued sample to the detector, oldest first.
 void imuLoop() {
-    uint8_t c[2];
-    if (!mpuRead(0x72, c, 2)) return;
-    int count = (c[0] << 8) | c[1];
-    if (count >= 1000) { mpuFifoReset(); return; }   // overflowed: start again
-    int n = count / 12;
-    if (!n) return;
     static uint32_t lastT = 0;
-    uint32_t now = millis();
-    uint8_t buf[120];
-    int i = 0;
-    while (i < n) {
-        int k = n - i > 10 ? 10 : n - i;
-        if (!mpuRead(0x74, buf, k * 12)) return;
-        for (int j = 0; j < k; j++, i++) {
-            const uint8_t *p = buf + j * 12;
-            int16_t v[6];
-            for (int a = 0; a < 6; a++) v[a] = (int16_t)((p[2 * a] << 8) | p[2 * a + 1]);
-            Sample s;
-            s.acc = v3(v[0] / 8192.0f, v[1] / 8192.0f, v[2] / 8192.0f);
-            s.gyro = v3(v[3] / 32.8f, v[4] / 32.8f, v[5] / 32.8f);
-            s.t = now - (uint32_t)(n - 1 - i) * 5;
-            if ((int32_t)(s.t - lastT) <= 0) s.t = lastT + 1;
-            lastT = s.t;
-            onSample(s);
-        }
+    Sample s;
+    while (xQueueReceive(imuQueue, &s, 0) == pdTRUE) {
+        if ((int32_t)(s.t - lastT) <= 0) s.t = lastT + 1;   // two samples in the same millisecond
+        lastT = s.t;
+        onSample(s);
     }
 }
 
@@ -658,7 +732,7 @@ void setup() {
     strip.begin();
     strip.clear();
     strip.show();
-    imuOk = mpuInit();
+    imuOk = imuInit();
     loadCal();
     radioInit();
     // look for a hub for 1.5-2.2 s; the top turn glows meanwhile so you know it's on
@@ -675,7 +749,7 @@ void setup() {
     if (!hubId) becomeHub();
     lastBeacon = millis();
     Serial.printf("Light Stick v3 %04x: %s, motion sensor %s, %s\n", myId, isHub ? "hub" : "stick",
-                  imuOk ? "ok" : "MISSING", calibrated ? "calibrated" : "not calibrated");
+                  imuOk ? imuName() : "MISSING", calibrated ? "calibrated" : "not calibrated");
 }
 
 void loop() {

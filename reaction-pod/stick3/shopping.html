@@ -62,7 +62,7 @@ footer{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var
 <body>
 <main>
   <h1>Light Sticks shopping list</h1>
-  <p class="lede">The sticks only: two plug-together v3 sticks with the 2.5 in blade and the glowing cap. Nothing for the timing gate. About <b>$195–210</b> for what they need, or about $230–240 with the optional charging sockets and grass hold-down. Filament is extra. No soldering, so no soldering kit. You already have the carabiners, straps, paracord, chargers, screwdrivers and printer, so they aren't listed.</p>
+  <p class="lede">The sticks only: two plug-together v3 sticks with the 2.5 in blade and the glowing cap. Nothing for the timing gate. About <b>$180–200</b> for what they need, or about $220–235 with the optional charging sockets and grass hold-down. Filament is extra. No soldering, so no soldering kit. You already have the carabiners, straps, paracord, chargers, screwdrivers and printer, so they aren't listed.</p>
   <p class="lede">Your old cart from the v2 design still has parts this build doesn't use: the last section lists what to take out.</p>
   <div class="warn">
     <b>Before you pay:</b> I could only see search results, not Amazon's or Adafruit's own pages. Check each Amazon item in the cart:
@@ -85,34 +85,34 @@ footer{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var
 {
 const AZ=a=>'https://www.amazon.com/dp/'+a, S=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q);
 const SECTIONS=[
- {id:'ada',t:'From Adafruit',sub:'One order, about $88 with shipping ($108 with the charging sockets). Adafruit only takes back <b>unopened</b> items: open one board and one sensor for the bench test, and keep the second set sealed until it passes.',items:[
-  {n:'2 × Adafruit Sparkle Motion (6100)',u:'https://www.adafruit.com/product/6100',p:'$24.95 each',d:'The brain: an ESP32 board made for LED strips, with screw terminals, a 5 V level shifter and a STEMMA QT socket. If Adafruit is out, search Amazon for "Adafruit Sparkle Motion 6100" (listed in Europe as B0F7H3YW29; a US listing isn\'t confirmed).'},
-  {n:'2 × Adafruit MPU-6050, STEMMA QT (3886)',u:'https://www.adafruit.com/product/3886',p:'$12.95 each',d:'The motion sensor. It plugs into the board.'},
-  {n:'2 × STEMMA QT cable, 200 mm',u:null,p:'≈ $1 each',d:'Search Adafruit for "STEMMA QT cable 200mm". The sensor doesn\'t come with one.'},
-  {n:'2 × USB-C round panel-mount extension, 30 cm (4218)',u:'https://www.adafruit.com/product/4218',p:'$9.95 each',d:'The charging socket on the back of the hilt: charge without opening the stick. <b>To save $20,</b> skip it and charge with the dish off (4 screws).',opt:1}]},
- {id:'amz',t:'From Amazon: electronics',sub:'About $86–109. Check each listing: delivery <b>by Dec 13</b> and <b>"Ships from Amazon"</b>.',items:[
+ {id:'ada',t:'From Adafruit',sub:'One order, about $76 with shipping ($96 with the charging sockets). Adafruit only takes back <b>unopened</b> items: open one board and one sensor for the bench test, and keep the second set sealed until it passes.',items:[
+  {n:'2 × Adafruit Mini Sparkle Motion with terminal block (6314)',u:'https://www.adafruit.com/product/6314',p:'$19.95 each',d:'The brain: a small ESP32 board made for LED strips, with a screw terminal block, a 5 V level shifter and a STEMMA QT socket. <b>6314, not 6160:</b> 6160 has no terminal block and needs soldering.',chk:1},
+  {n:'2 × Adafruit LSM6DSOX motion sensor, STEMMA QT (4438)',u:'https://www.adafruit.com/product/4438',p:'$11.95 each',d:'The motion sensor. It plugs into the board. If it\'s out of stock, get the <b>LSM6DS3TR-C (4503, $9.95)</b>: the firmware works with either, and with the MPU-6050 (3886). <b>Not the LSM6DSO32:</b> its readings would come out half size.',chk:1},
+  {n:'2 × STEMMA QT cable, 300 mm',u:null,p:'$1.25 each',d:'"QT to QT Cable – 300mm Long" on the STEMMA QT cable page. The sensor doesn\'t come with one. 200 mm also works if it\'s in stock. <b>50 mm is too short.</b>'},
+  {n:'2 × USB-C round panel-mount extension, 30 cm (4218)',u:'https://www.adafruit.com/product/4218',p:'$9.95 each',d:'The charging socket on the back of the hilt: charge with your USB-C laptop charger without opening the stick. Optional but worth it: without it you take the dish off (4 screws) to charge, every time.',opt:1}]},
+ {id:'amz',t:'From Amazon: electronics',sub:'About $98–113. Check each listing: delivery <b>by Dec 13</b> and <b>"Ships from Amazon"</b>.',items:[
   {n:'BTF-LIGHTING WS2812B, 1 m × 2',u:AZ('B01CDTEJR0'),p:'$16–22 each',d:'Choose <b>144 LEDs/m, 1 m, IP30, 5 V</b>. Not "ECO". <b>White PCB</b> if offered: it reflects light back out, for a brighter, more even glow. <b>Don\'t cut it.</b>',chk:1},
-  {n:'Anker 313 Power Bank (PowerCore 10K, A1229), 2-pack',u:S('Anker 313 Power Bank PowerCore 10K A1229 2 pack'),p:'≈ $46',d:'Anker\'s replacement for the 321, which isn\'t sold any more. Check: <b>model A1229, 10,000 mAh, about 150 × 69 × 15 mm</b> (<a href="https://www.anker.com/products/a1229">Anker</a>), with a USB-A port. The hilt is made for that size, and the timing gates use the same bank, so spares swap between them. <b>Sold by Anker or Amazon, new:</b> not "renewed", and not from another seller.',chk:1},
+  {n:'2 × INIU Pocket Rocket P50 power bank, 10,000 mAh',u:S('INIU P50 10000mAh power bank'),p:'≈ $22 each',d:'Check: <b>model P50, 10,000 mAh, about 83 × 52 × 26 mm</b> (3.3 × 2.0 × 1.0 in), with a <b>USB-A port</b> as well as its USB-C ports. The hilt is made for that size. Any colour. <b>Sold by INIU or Amazon, new:</b> not "renewed", and not from another seller. About 28 h switched on and waiting, or 7 h of non-stop drills.',chk:1},
   {n:'Short USB-A extension with an on/off switch, 2-pack',u:S('usb a extension cable on off switch short'),p:'$7–9',d:'The power switch. Box about <b>36 × 12 × 14 mm</b> or smaller, cable <b>30 cm or shorter</b>.',chk:1},
   {n:'Short USB-A to USB-C cable, right-angle C end, 2-pack',u:S('short usb a to usb c cable right angle 2 pack'),p:'$8',d:'15–30 cm. The right-angle end fits whichever edge the board\'s socket is on. A <b>data</b> cable, not charge-only.',chk:1},
   {n:'3-pin JST SM pigtails',u:S('BTF-LIGHTING JST SM 3 pin pigtail'),p:'$7–8',d:'One clicks into each strip. Get a pack with both halves.'}]},
  {id:'hw',t:'Hardware',sub:'The screws and zip ties are needed, about $8. The rest is only for the grass pad.',items:[
-  {n:'10 × 3 mm disc magnets',u:S('10mm x 3mm neodymium disc magnets'),p:'$8',d:'<b>Grass pad only:</b> 3 a stick, to hold it on the pad in wind (32 km/h instead of 25). Any grade: your 50-pack pick is fine. The size must be exactly 10 × 3 mm.',opt:1},
+  {n:'10 × 3 mm disc magnets',u:S('10mm x 3mm neodymium disc magnets'),p:'$8',d:'<b>Grass pad only:</b> 3 a stick, to hold it on the pad in wind (33 km/h instead of 26). Any grade: your 50-pack pick is fine. The size must be exactly 10 × 3 mm.',opt:1},
   {n:'6 in 11-gauge landscape staples',u:AZ('B09SYY7992'),p:'$6.50',d:'<b>Grass pad only:</b> 3 per pad. Or any garden centre.',opt:1},
-  {n:'Small zip ties, 100 mm × 2.5 mm',u:null,p:'$3–5',d:'4 a stick: 2 for the USB joint, 1 for the switch, 1 for the sensor. Skip if you have some.'},
+  {n:'Small zip ties, 100 mm × 2.5 mm',u:null,p:'$3–5',d:'5 a stick: 2 for the USB joint, 1 for the switch, 1 for the sensor, 1 for the sensor cable\'s spare length. Skip if you have some.'},
   {n:'14 × M3 × 10 pan-head screws (hardware store)',u:null,p:'$3–5',d:'6 a stick (4 for the dish, 2 for the lid) and 2 spare. Metric bins, M3-0.5. If you already bought some with the gate\'s 8, you need 14 on top of those.'},
   {n:'2 × ½ × 2 in zinc fender washers (hardware store)',u:null,p:'',d:'<b>Grass pad only,</b> with the magnets: 1 per pad. <b>Not stainless:</b> take a magnet.',chk:1,opt:1}]},
  {id:'fil',t:'Filament',sub:'Not in the total. The stock 0.4 mm nozzle prints all of it.',items:[
-  {n:'Elegoo black PETG, 1 kg (your pick)',u:null,p:'$15',d:'About 450 g for the hilts, dishes, lids and dividers, and 120 g for two grass pads. One spool covers it. The gate boxes are white, so they don\'t use this.'},
+  {n:'Elegoo black PETG, 1 kg (your pick)',u:null,p:'$15',d:'About 400 g for the hilts, dishes, lids and dividers, and 120 g for two grass pads. One spool covers it. The gate boxes are white, so they don\'t use this.'},
   {n:'Natural PETG, 1 kg',u:null,p:'$15–20',d:'About 480 g for the blades, caps, cores and crowns, with the test pieces. <b>Natural, not clear:</b> undyed PETG prints milky and spreads the light into a glow. Look for "natural" in the colour name. This replaces the Elegoo clear PETG in your old cart.',chk:1},
   {n:'Sunlu TPU 95A (your pick)',u:null,p:'$20',d:'A few grams for the two foot rings. Check it says <b>95A</b>. Skip it if it came with the gate order.'},
   {n:'Glue stick',u:null,p:'$2',d:'For the build plate.'},
   {n:'White PETG',u:null,p:'',d:'Only if the glow test shows the bands more than you like. If you bought Sunlu white PETG for the gate boxes, use that for a second glow test.',opt:1},
   {n:'Spare 0.4 mm Adventurer 5M nozzle',u:AZ('B0D4YJM7FS'),p:'$10',d:'Insurance if the year-old nozzle is partly clogged. Don\'t buy 0.6 mm or hardened.',opt:1}]},
  {id:'out',t:'Take out of your old cart',sub:'The v2 design\'s parts. The v3 sticks don\'t use any of them, and the new gate doesn\'t either. Tick each one as you remove it. If any already arrived, send it back unopened.',items:[
-  {n:'Seeed XIAO ESP32-C3, 3-pack',u:null,p:'−$18',x:1,d:'The Sparkle Motion replaces it.'},
-  {n:'XINLANTECH 18650 cells, 2-pack',u:null,p:'−$15–20',x:1,d:'The Anker power bank replaces them.'},
-  {n:'HiLetgo GY-521 sensors, 3-pack',u:null,p:'−$6',x:1,d:'The Adafruit MPU-6050 replaces them.'},
+  {n:'Seeed XIAO ESP32-C3, 3-pack',u:null,p:'−$18',x:1,d:'The Mini Sparkle Motion replaces it.'},
+  {n:'XINLANTECH 18650 cells, 2-pack',u:null,p:'−$15–20',x:1,d:'The INIU power bank replaces them.'},
+  {n:'HiLetgo GY-521 sensors, 3-pack',u:null,p:'−$6',x:1,d:'The Adafruit motion sensor replaces them.'},
   {n:'KCD11 rocker switches',u:null,p:'−$7',x:1,d:'The USB switch cable replaces them.'},
   {n:'Resistor kit',u:null,p:'−$8',x:1},
   {n:'26 AWG and 22 AWG silicone wire, heat-shrink',u:null,p:'−$27',x:1},

@@ -1,11 +1,11 @@
 // config.h - Light Stick v3 settings you might want to change.
-// Board: Adafruit Sparkle Motion (ESP32). Wiring: stick3/README.md.
+// Board: Adafruit Mini Sparkle Motion with terminal block (ESP32, product 6314). Wiring: stick3/README.md.
 #pragma once
 
-// ---------------------------------------------------------------- pins (Sparkle Motion)
-#define PIN_STRIP     21      // terminal block "21": the board shifts it to 5 V for the strip
-#define PIN_SDA       14      // STEMMA QT port: the MPU-6050 plugs in here
-#define PIN_SCL       13
+// ---------------------------------------------------------------- pins (Mini Sparkle Motion)
+#define PIN_STRIP     33      // terminal block "33": the board shifts it to 5 V for the strip
+#define PIN_SDA       19      // STEMMA QT port: the motion sensor plugs in here
+#define PIN_SCL       22
 
 // ---------------------------------------------------------------- LEDs
 #define NUM_LEDS      144     // one uncut 1 m strip of 144/m, wound in a spiral, input at the bottom
@@ -13,7 +13,7 @@
 #define GAP_LEDS      2       // the 2 under them (129, 130) sit at the disc between blade and cap: always dark
 #define CAP_COLOR     3       // the cap's own colour: 0 cyan, 1 blue, 2 purple, 3 pink, 4 white,
                               // 5 the same as the blade. Give each stick its own if you like.
-#define LED_MAX_MA    1500    // cap for the strip. The power bank gives 2.4 A; the board and radio use about 0.15 A
+#define LED_MAX_MA    1500    // cap for the strip. The power bank gives 3 A at 5 V; the board and radio use about 0.11 A
 #define LED_MA_PER_CH 15      // WS2812B at 5 V: mA per colour channel at full
 #define LED_IDLE_MA   0.6f    // quiescent mA per LED, even when dark
 

@@ -1,10 +1,10 @@
 // =====================================================================
-//  LIGHT STICK v3  -  plug-together Tron light stick, 47 cm tall
+//  LIGHT STICK v3  -  plug-together Tron light stick, 40 cm tall
 //  Parametric OpenSCAD model. Units: millimetres. OpenSCAD 2021.01+
 //
 //  Built like a light sabre: a black hex hilt and a glowing blade.
-//  - The hilt holds the power bank (standing up, ports down), the Sparkle
-//    Motion board, the motion sensor, the on/off switch and a USB-C
+//  - The hilt holds the power bank (standing up, ports down), the Mini
+//    Sparkle Motion board, the motion sensor, the on/off switch and a USB-C
 //    charging socket.
 //  - One uncut 1 m LED strip winds round a slim printed core and a short
 //    crown on top of it, in a spiral channel. It snaps in with its adhesive
@@ -39,9 +39,11 @@
 //    pad       black PETG     grass pad (the v2 part: ../stick/stl/print/pad.stl)
 //
 //  Bought parts:
-//  - Adafruit Sparkle Motion, Adafruit MPU-6050 (STEMMA QT), a STEMMA QT cable
-//    and a USB-C round panel-mount extension (Adafruit 4218)
-//  - Anker 313 power bank (PowerCore 10K, A1229)
+//  - Adafruit Mini Sparkle Motion with terminal block (6314), an Adafruit
+//    LSM6DSOX (4438) or LSM6DS3TR-C (4503) motion sensor (STEMMA QT; the
+//    MPU-6050 3886 fits too), a STEMMA QT cable and a USB-C round
+//    panel-mount extension (Adafruit 4218)
+//  - INIU Pocket Rocket P50 power bank (10,000 mAh)
 //  - USB-A extension with an on/off switch, and a short USB-A to USB-C cable
 //  - BTF-Lighting WS2812B strip, 1 m, 144 LEDs/m, and a JST SM 3-pin pigtail
 //  - 6 x M3 x 10 pan-head screws, 3 x 10 x 3 mm magnets, 4 small zip ties
@@ -74,17 +76,18 @@ module hexy2d(ri, rc = 5) offset(r = rc) offset(delta = -rc) circle(r = ri / cos
 module hexp(ri, z0, z1, rc = 5) translate([0, 0, z0]) linear_extrude(z1 - z0) hexy2d(ri, rc);
 
 // ---------------------------------------------------------------- bought parts
-BANK    = [68.6, 14.5, 149.6];   // Anker 313 (PowerCore 10K, A1229), Anker's largest listed size: ports on a 68 x 14 end, which faces DOWN
-UP      = BANK[2] - 97;          // 52.6: everything above the lid sits this much higher than with the 97 mm Anker 321
+BANK    = [53.2, 26, 84];        // INIU Pocket Rocket P50, the largest of its listed sizes (83-84 x 51-53 x 25-26): ports on a 53 x 26 end, which faces DOWN
+UP      = BANK[2] - 97;          // -13: everything above the lid sits this much lower than with the 97 mm Anker 321 the design started from
 PLUG_A  = [20, 11.5, 32];        // USB-A plug of the switch extension, in the bank's USB-A port
-PLUG_AX = -8;                    //   its centre (assumed: both ports within the middle 60 mm of the end)
+PLUG_AX = -8;                    //   its centre (assumed). The pillars sit at the end's corners, so the plugs can be anywhere along it
 PLUG_C  = [12, 7, 26];           // USB-C plug of the charging socket's cable, in the bank's USB-C port
 PLUG_CX = 11;
-BOARD   = [33, 45, 1.6];         // Sparkle Motion, standing on the +y wall: 33 across (x), 45 tall (z)
-BOARD_H = 10.3;                  // tallest part, from the back of the board
-BZ      = [72, 117];             // board bottom and top
+BOARD   = [19.7, 32.3, 1.6];     // Mini Sparkle Motion with terminal block (6314), standing on the +y wall: 19.7 across (x), 32.3 tall (z)
+BOARD_H = 12.4;                  // tallest part (the terminal block), from the back of the board
+BZ      = [72, 72 + BOARD[1]];   // board bottom and top
+SEAT_L  = 3;                     // each corner seat reaches 3 mm along the board's edges: the middle of every edge stays clear for its connectors
 BY      = [33.4, 35.0];          // board front (parts side, facing the middle) and back
-IMU     = [26, 17.8, 1.6];       // Adafruit MPU-6050 (3886), flat, chip up, long side along x
+IMU     = [26, 17.8, 1.6];       // Adafruit LSM6DSOX (4438), LSM6DS3TR-C (4503) or MPU-6050 (3886): all 1.0 x 0.7 in, flat, chip up, long side along x
 IMU_H   = 4.6;
 IMU_Z   = 17;                    // it sits in a 1 mm pocket in the sensor deck
 SWBOX   = [36, 12, 14];          // switch box on the USB extension, typical (x, y, z)
@@ -103,8 +106,8 @@ WALL    = 2.5;
 HXI     = HX - WALL;             // 37.5 inside
 PL_Z    = [2, 5];                // dish floor: same heights as the v2 plate (same foot, pad and cord)
 Z_JOINT = 16;                    // dish rim = bottom of the hilt
-Z_BANK  = [60, 60 + BANK[2]];    // 60 .. 209.6: the bank stands on two pillars, ports down
-Z_LID   = [Z_BANK[1], Z_BANK[1] + 8];   // 209.6 .. 217.6
+Z_BANK  = [60, 60 + BANK[2]];    // 60 .. 144: the bank stands on four corner pillars, ports down
+Z_LID   = [Z_BANK[1], Z_BANK[1] + 8];   // 144 .. 152
 COLLAR  = [32.2, 36.5, Z_LID[1], Z_LID[1] + 12];   // twist-lock collar on the lid: r0, r1, z0, z1
 BLADE_R = [29.8, 32];            // blade tube: 64 mm (2.5 in) outside, 2.2 mm wall (5 perimeters)
 Z_BT    = 381 + UP;              // top of the blade: 216 mm (8.5 in) of tube
@@ -120,11 +123,12 @@ CROWN_TOP = 414.5 + UP;
 BORE_R  = 8.5;                   // the strip's wires run down the middle of the core
 COL_R   = 15;                    // core column
 CONE_R  = [20, 16.5];            // core base: a 45 degree cone the lid clamps down on
-CONE_Z  = Z_LID[0] + CONE_R[0] - CONE_R[1];   // 213.1
+CONE_Z  = Z_LID[0] + CONE_R[0] - CONE_R[1];   // 147.5
 CONE_FLAT = -18;                 // a flat on the cone keeps the core from turning
 LID_HOLE = 16.7;                 // the core and its strip pass through the lid
-PILLAR  = [BANK[0] / 2 - 3.4, BANK[0] / 2 + 0.4, 6];   // pillars under the bank's ends: x from, x to, half width
-END_W   = [BANK[0] / 2 + 0.4, BANK[0] / 2 + 2.1, 9.5];   // end walls: x from, x to, half width
+PILLAR  = [BANK[0] / 2 - 7, BANK[0] / 2 + 1, 6.5, 9.5];   // pillars under the bank's four corners: x from, x to, y from, y to.
+                                 // The plugs (up to 11.5 mm thick, centred) pass between them, anywhere along the end
+END_W   = [BANK[0] / 2 + 0.4, BANK[0] / 2 + 2.1, max(9.5, BANK[1] / 2 + 2)];   // end walls: x from, x to, half width (they carry the returns)
 RET_Y   = [BANK[1] / 2 + 0.4, BANK[1] / 2 + 2];          // returns: they keep the bank centred in y
 WEB_Y   = 1.5;                   // webs from the end walls out to the corners: 3 mm thick
 DSCREW  = [[38, 0], [-38, 0], polar(40, 120), polar(40, 300)];   // dish screws, from below
@@ -189,7 +193,7 @@ module wire_slot(u, len = SLOT[0]) let(a = hel(u)[0], z = hel(u)[1])
 
 // symmetric parts at the +x and -x ends of the bank
 module bank_guides() for (s = [-1, 1]) {
-    box(s * PILLAR[0], s * PILLAR[1], -PILLAR[2], PILLAR[2], Z_JOINT, Z_BANK[0]);       // pillar: the bank stands on it
+    for (t = [-1, 1]) box(s * PILLAR[0], s * PILLAR[1], t * PILLAR[2], t * PILLAR[3], Z_JOINT, Z_BANK[0]);   // pillars: the bank stands on them
     box(s * END_W[0], s * END_W[1], -END_W[2], END_W[2], Z_JOINT, Z_BANK[1]);           // end wall
     box(s * END_W[0], s * (HX - 1), -WEB_Y, WEB_Y, Z_JOINT, Z_BANK[1]);                 // web out to the corner
     at_xy(DSCREW[s > 0 ? 0 : 1], Z_JOINT) cylinder(d = 7.5, h = 12);                    // boss: dish screw
@@ -213,17 +217,17 @@ module board_seat(sx, sz) {
     yw = HXI + 0.5;              // into the wall
     module uv(u0, u1, v0, v1, y0, y1) let(X = span(c[0], sx, u0, u1), Z = span(c[1], sz, v0, v1))
         box(X[0], X[1], y0, y1, Z[0], Z[1]);
-    uv(-5, 2.5, -5, 2.5, BY[1], yw);                                   // back pad
+    uv(-SEAT_L, 2.5, -SEAT_L, 2.5, BY[1], yw);                                   // back pad
     hull() {                                                           // post (45 degree gusset under a top one)
-        uv(0.3, 2.5, -5, 2.5, yl, yw);
-        if (sz > 0) uv(0.3, 2.5, -5 - (yw - yl), -5, yw - E, yw);
+        uv(0.3, 2.5, -SEAT_L, 2.5, yl, yw);
+        if (sz > 0) uv(0.3, 2.5, -SEAT_L - (yw - yl), -SEAT_L, yw - E, yw);
     }
     hull() {                                                           // end block (45 degree gusset under a bottom one)
-        uv(-5, 2.5, 0.3, 2.5, yl, yw);
-        if (sz < 0) uv(-5, 2.5, 2.5, 2.5 + yw - yl, yw - E, yw);
+        uv(-SEAT_L, 2.5, 0.3, 2.5, yl, yw);
+        if (sz < 0) uv(-SEAT_L, 2.5, 2.5, 2.5 + yw - yl, yw - E, yw);
     }
-    hull() { uv(-LIP[0], 0.3, -5, 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(0.3 - E, 0.3, -5, 0.3, yl, yl + 0.2); }   // side lip
-    hull() { uv(-5, 0.3, -LIP[0], 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(-5, 0.3, 0.3 - E, 0.3, yl, yl + 0.2); }   // end lip
+    hull() { uv(-LIP[0], 0.3, -SEAT_L, 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(0.3 - E, 0.3, -SEAT_L, 0.3, yl, yl + 0.2); }   // side lip
+    hull() { uv(-SEAT_L, 0.3, -LIP[0], 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(-SEAT_L, 0.3, 0.3 - E, 0.3, yl, yl + 0.2); }   // end lip
 }
 // cradle for the USB joint, standing on the +y wall; two zip ties go through
 // tunnels behind it and round its front
@@ -343,7 +347,7 @@ module dish() difference() {
 // pins for the blade's twist lock.
 BAY_A    = [90, 210, 330];
 BAY_TURN = 25;
-BAY_PIN  = [3.5, COLLAR[2] + 6];   // pin diameter, pin height (223.6)
+BAY_PIN  = [3.5, COLLAR[2] + 6];   // pin diameter, pin height (158)
 BAY_W    = BAY_PIN[0] + 0.4;       // slot width
 module cone(r0, r1, z0) translate([0, 0, z0]) cylinder(r1 = r0, r2 = r1, h = r0 - r1);
 module lid() difference() {
@@ -518,7 +522,7 @@ module plug() {
 }
 module board() {
     box(-BOARD[0] / 2, BOARD[0] / 2, BY[0], BY[1], BZ[0], BZ[1]);
-    box(-BOARD[0] / 2 + 4, BOARD[0] / 2 - 4, BY[1] - BOARD_H, BY[0], BZ[0] + 4, BZ[1] - 4);   // parts, clear of the corners
+    box(-BOARD[0] / 2 + SEAT_L + 0.5, BOARD[0] / 2 - SEAT_L - 0.5, BY[1] - BOARD_H, BY[0], BZ[0] + SEAT_L + 0.5, BZ[1] - SEAT_L - 0.5);   // parts, clear of the corners
 }
 module usb_joint() at_xy(JOINT_C) ccube(JOINT, JOINT_Z);
 module imu() { ccube(IMU, IMU_Z); ccube([IMU[0] - 2, IMU[1] - 4, IMU_H - IMU[2]], IMU_Z + IMU[2]); }

@@ -1,7 +1,7 @@
 // stick_core.h - the Light Stick's logic, with no Arduino code in it, so the
 // same file is unit-tested on a PC (see ../test/test_core.cpp).
 //
-//   Motion  - gyro bias, gravity, tilt and stillness from the MPU-6050
+//   Motion  - gyro bias, gravity, tilt and stillness from the motion sensor (LSM6DS or MPU-6050)
 //   Ground  - standing stick: a hit is a fall past 30 degrees
 //   Rig     - hanging stick: a hit is a sudden change in swing rate
 //   Drill   - the hub's game: countdown, pick a stick, time it, results

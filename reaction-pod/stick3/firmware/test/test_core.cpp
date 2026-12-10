@@ -3,6 +3,8 @@
 // (the same tests as the v2 stick: v3 keeps its hit detection unchanged)
 // The IMU is simulated: a standing stick that tips, and a hanging stick that
 // swings as a pendulum, with sensor noise, gyro bias and the MPU-6050's 42 Hz filter.
+// Build with -DSENSOR_LSM6DS to simulate the LSM6DSOX / LSM6DS3TR-C instead:
+// its gyro filter is wider (about 67 Hz), so more of a knock gets through.
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -31,7 +33,7 @@ static const V3 BIAS = v3(2.5f, -1.8f, 0.9f);   // a typical MPU-6050 gyro bias,
 
 // ---------------------------------------------------------------- sensor model
 struct Sensor {
-    V3 lp;   // gyro after the 42 Hz filter
+    V3 lp;   // gyro after the sensor's filter
     // tilt about X: theta (deg), rate (deg/s). hanging flips the stick upside down.
     Sample read(uint32_t t, float theta, float rate, bool hanging, V3 extraAcc = V3()) {
         float th = theta * D2R;
@@ -41,7 +43,11 @@ struct Sensor {
         s.acc = hanging ? v3(0, sinf(th), -cosf(th)) : v3(0, sinf(th), cosf(th));
         s.acc = s.acc + extraAcc + v3(noise(0.003f), noise(0.003f), noise(0.003f));
         V3 g = v3(rate, 0, 0);
+#ifdef SENSOR_LSM6DS
+        lp = lp + (g - lp) * 0.88f;                     // first-order 67 Hz at 200 Hz
+#else
         lp = lp + (g - lp) * 0.57f;                     // first-order 42 Hz at 200 Hz
+#endif
         s.gyro = lp + BIAS + v3(noise(0.3f), noise(0.3f), noise(0.3f));
         return s;
     }
@@ -387,6 +393,11 @@ static void testMsg() {
 }
 
 int main() {
+#ifdef SENSOR_LSM6DS
+    printf("sensor model: LSM6DS (67 Hz gyro filter)\n");
+#else
+    printf("sensor model: MPU-6050 (42 Hz gyro filter)\n");
+#endif
     testBiasCal();
     testGroundReadyAndHit();
     testGroundBumpThenSlap();

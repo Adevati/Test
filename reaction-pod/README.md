@@ -19,7 +19,7 @@ Each ring has its own LED strip and its own sealed light box, so the top and sid
 - **Magnetic base:** six 10 × 3 mm magnets in the floor let the pod stick to steel: posts, racks, fences with flat rails or a garage door. Nothing inside the pod is affected by them (see [Magnets](#magnets)).
 
 **Also here:**
-- [`stick3/`](stick3/README.md), **Light Stick v3**, the plug-together stick with no soldering: a 47 cm light-sabre-style stick with a Ø64 natural-PETG blade and a glowing Ø80 cap in its own colour, for the ninja rig, the ground and grass (built for two), with its firmware, bench test, [3D viewer](stick3/index.html) and [shopping list](stick3/SHOPPING.md)
+- [`stick3/`](stick3/README.md), **Light Stick v3**, the plug-together stick with no soldering: a 40 cm light-sabre-style stick with a Ø64 natural-PETG blade and a glowing Ø80 cap in its own colour, for the ninja rig, the ground and grass (built for two), with its firmware, bench test, [3D viewer](stick3/index.html) and [shopping list](stick3/SHOPPING.md)
 - [`stick/`](stick/README.md), the **Light Stick v2**, the soldered 30 cm version that v3 replaces. v3 uses its detection code, phone page, grass pad and rig kit
 - [`gate/`](gate/README.md), the **timing gate**: a one-post finish line with a LiDAR beam and a 32 × 16 full-colour LED board, with its firmware and printed parts
 - [`concepts/`](concepts/README.md), the touch-target mock-ups
