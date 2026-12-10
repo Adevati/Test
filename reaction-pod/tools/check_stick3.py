@@ -16,18 +16,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MESH = os.path.join(ROOT, "stick3", "mesh")
 STL = os.path.join(ROOT, "stick3", "stl", "print")
 
-STICK = ["hilt", "dish", "lid", "core", "blade", "foot",
+STICK = ["hilt", "dish", "lid", "core", "crown", "blade", "divider", "cap", "foot",
          "bank", "plug", "board", "usb_joint", "imu", "switchbox", "socket", "strip", "magnets", "screws"]
 RIG = ["rig_bar", "rig_carabiner", "rig_cord"]
 PAD = ["pad", "pad_washer", "staples"]     # grass pad: its top face is the stick's floor (z 0)
 EXPECTED = {("hilt", "screws")}            # self-tapping screws cut their thread in the hilt
 RIG_DROP = 135                              # z_rig = -z_stick - RIG_DROP
 BAY_A, BAY_TURN, NECK = [90, 210, 330], 25, 5.5   # stick3.scad: bayonet angles
-Z_TOP = 378                                 # stick3.scad: top of the blade
+Z_TOP = 417                                 # stick3.scad: top of the cap
+CAP_PIN_A, CAP_PIN_Z, CAP_NECK = [88.97, 208.97, 328.97], 411.5, 8.5   # stick3.scad: the cap's pins (part="info")
 
 PETG, TPU = 1.27e-3, 1.21e-3                # g/mm3
 # printed: (density, infill); bought: grams (estimates)
-MASS = {"hilt": (PETG, 0.2), "dish": (PETG, 1), "lid": (PETG, 0.4), "core": (PETG, 0.2), "blade": (PETG, 1),
+MASS = {"hilt": (PETG, 0.2), "dish": (PETG, 1), "lid": (PETG, 0.4), "core": (PETG, 0.2), "crown": (PETG, 0.2),
+        "blade": (PETG, 1), "cap": (PETG, 1), "divider": (PETG, 1),
         "foot": (TPU, 1),
         "bank": 128.5, "strip": 30, "board": 9, "imu": 2, "switchbox": 10, "plug": 12, "socket": 15,
         "usb_joint": 10, "magnets": 5, "screws": 3}
@@ -89,6 +91,14 @@ def main():
             if v > 0.02:
                 bad += 1
                 print(f"  {a:10s} x {n:10s} {v:8.2f}  CHECK (pad)")
+    P["ring"] = load("ring")                 # the open ring in place of the divider
+    for n in STICK:
+        if n == "divider":
+            continue
+        v = overlap(P["ring"], P[n])
+        if v > 0.02:
+            bad += 1
+            print(f"  ring       x {n:10s} {v:8.2f}  CHECK (open ring)")
     print("  none unexpected" if not bad else f"  {bad} to check")
 
     # ---- twist lock: turn the blade from the way in to locked, then lift it out
@@ -101,6 +111,21 @@ def main():
         ok = (v < 0.02) if want == "free" else (v > 0.02)
         print(f"  turned {deg:4.1f} deg, lifted {dz:2d} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
         bad += not ok
+
+    # ---- the cap's twist lock on the crown's pins
+    print("\nCap twist lock (cap against the crown, mm3):")
+    pins = trimesh.boolean.intersection([P["crown"], trimesh.creation.box(bounds=[[-25, -25, CAP_PIN_Z - 3], [25, 25, CAP_PIN_Z + 3]])],
+                                        engine="manifold")
+    for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (16, 0, "free"),
+                          (CAP_NECK, 0, "tight"), (0, 0, "free")]:
+        v = overlap(pins, rotz(P["cap"], deg, dz))
+        ok = (v < 0.02) if want == "free" else (v > 0.02)
+        print(f"  turned {deg:4.1f} deg, lifted {dz:2d} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
+        bad += not ok
+    # the divider drops past the pins when its notches line up with them
+    v = overlap(pins, P["divider"].copy().apply_translation([0, 0, CAP_PIN_Z - 381.5]))
+    print(f"  divider lowered past the pins: {v:6.2f}  {'ok' if v < 0.02 else 'CHECK'} (free)")
+    bad += v >= 0.02
 
     # ---- print sizes
     print("\nPrint sizes (Adventurer 5M: 220 x 220 x 220):")
@@ -127,7 +152,7 @@ def main():
     m, h, Ixx = M / 1000, C[2] / 1000, I[0, 0] * 1e-9
     gr = 9.81
     print(f"\nMass {M:.0f} g, centre of gravity {C[2]:.0f} mm up ({np.hypot(C[0], C[1]):.1f} mm off the axis)")
-    for n in ["hilt", "dish", "lid", "core", "blade", "foot"]:
+    for n in ["hilt", "dish", "lid", "core", "crown", "blade", "divider", "cap", "foot"]:
         print(f"  {n:9s} {parts[n][0]:5.1f} g")
     print(f"  {'pad':9s} {printed_mass(P['pad'], PETG, 0.2):5.1f} g  (grass pad, 20 % infill)")
     # wind area: the stick's outline seen from the side, from sections every 2 mm
@@ -135,7 +160,7 @@ def main():
     width = []
     for z in zs:
         ys = []
-        for n in ["hilt", "dish", "lid", "blade", "foot"]:
+        for n in ["hilt", "dish", "lid", "blade", "divider", "cap", "foot"]:
             s = P[n].section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
             if s is not None:
                 ys += [s.vertices[:, 1].min(), s.vertices[:, 1].max()]
@@ -166,7 +191,7 @@ def main():
     print(f"Rig:    swings at {f:.2f} Hz; a 0.1 N s slap 300 mm under the pivot gives "
           f"{np.degrees(0.1 * 0.3 / Ip):.0f} deg/s; a 0.1 m/s bar jolt about "
           f"{np.degrees(m * d * 0.1 / Ip):.0f} deg/s")
-    print(f"        the blade's tip hangs {(RIG_DROP + Z_TOP) / 10:.1f} cm under the bar")
+    print(f"        the cap hangs {(RIG_DROP + Z_TOP) / 10:.1f} cm under the bar")
     print("\nAll checks passed" if not bad else f"\n{bad} things to check")
 
 

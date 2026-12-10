@@ -42,7 +42,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 - [ ] **BTF-LIGHTING WS2812B LED strip, 1 m × 2:** [B01CDTEJR0](https://www.amazon.com/dp/B01CDTEJR0), about $16–22 each
   - On the listing, choose **144 LEDs/m, 1 m, IP30, 5 V**. Not the "ECO" version.
   - **White PCB** if it's offered: light that bounces back off the blade's inside reflects off a white strip, so the glow is brighter and more even. Black works too.
-  - **Don't cut it.** It winds round the core in one piece, so it stays returnable until the bench test passes.
+  - **Don't cut it.** It winds round the core and on into the cap in one piece, so it stays returnable until the bench test passes.
 - [ ] **Anker 321 power bank (PowerCore 5K) × 2:** [search](https://www.amazon.com/s?k=Anker+321+PowerCore+5K), about $16–20 each
   - Check: **5000 mAh**, about **97 × 46 × 22 mm** ([Anker specs](https://service.anker.com/product-description/a085g000004xeYYAAY)), with a USB-A port and a USB-C port.
   - The hilt is made for that size. A different bank won't fit.
@@ -81,11 +81,11 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 
 Not in the total. The stock 0.4 mm nozzle prints all of it.
 
-- [ ] **Black PETG, 1 kg:** about $15. The sticks use about 360 g, and the two grass pads about 120 g more.
-- [ ] **Natural PETG, 1 kg:** about $15–20. The blades and cores use about 330 g, test pieces included.
+- [ ] **Black PETG, 1 kg:** about $15. The sticks use about 400 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more.
+- [ ] **Natural PETG, 1 kg:** about $15–20. The blades, caps, cores and crowns use about 480 g, with the test pieces and the open rings.
   - **Natural, not clear.** Natural PETG is undyed and prints milky, which is what spreads the light into a glow. Look for "natural" in the colour name. Crystal-clear or "transparent" PETG prints more see-through, so the strip would show.
   - If clear PETG is already in your cart, swap it.
-- [ ] **White PETG:** only if the glow test shows too many spots. It spreads the light more than natural. If you already have some, print a second glow test in it and compare.
+- [ ] **White PETG:** only if the glow test shows the bands more than you like. It spreads the light more than natural. If you already have some, print a second glow test in it and compare.
 - [ ] **TPU 95A:** a few grams, for the two foot rings. Any brand.
 - [ ] **A glue stick,** for the build plate.
 

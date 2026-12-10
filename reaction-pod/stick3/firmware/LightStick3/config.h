@@ -9,7 +9,10 @@
 
 // ---------------------------------------------------------------- LEDs
 #define NUM_LEDS      144     // one uncut 1 m strip of 144/m, wound in a spiral, input at the bottom
-#define CROWN_LEDS    13      // the top turn of the spiral: about 12.6 LEDs a turn (stick3.scad "info")
+#define CAP_LEDS      13      // the top 13 (131-143) are inside the cap (stick3.scad "info")
+#define GAP_LEDS      2       // the 2 under them (129, 130) sit at the disc between blade and cap: always dark
+#define CAP_COLOR     3       // the cap's own colour: 0 cyan, 1 blue, 2 purple, 3 pink, 4 white,
+                              // 5 the same as the blade. Give each stick its own if you like.
 #define LED_MAX_MA    1500    // cap for the strip. The power bank gives 2.4 A; the board and radio use about 0.15 A
 #define LED_MA_PER_CH 15      // WS2812B at 5 V: mA per colour channel at full
 #define LED_IDLE_MA   0.6f    // quiescent mA per LED, even when dark

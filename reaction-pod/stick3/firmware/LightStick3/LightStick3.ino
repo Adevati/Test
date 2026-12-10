@@ -31,7 +31,7 @@ using namespace ls;
 static const int NLED = NUM_LEDS;
 Adafruit_NeoPixel strip(NLED, PIN_STRIP, NEO_GRB + NEO_KHZ800);
 uint8_t frameBuf[NLED * 3];
-Frame frame(frameBuf, NLED, CROWN_LEDS);
+Frame frame(frameBuf, NLED, CAP_LEDS, GAP_LEDS);
 
 Motion motion;
 Ground ground;
@@ -396,6 +396,7 @@ void ledLoop(uint32_t now) {
     v.t = now - lookAt;
     v.now = now;
     v.target = lightCmd.color;
+    v.cap = capColor(CAP_COLOR, lightCmd.color);
     v.left = lightCmd.pending ? 1.0f : 1.0f - (float)(int32_t)(now - lightCmd.litAt) / lightCmd.timeoutMs;
     v.imuOk = imuOk;
     bool hang = motion.hanging();

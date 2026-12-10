@@ -1,15 +1,21 @@
 // =====================================================================
-//  LIGHT STICK v3  -  plug-together Tron light stick, 37.8 cm tall
+//  LIGHT STICK v3  -  plug-together Tron light stick, 41.7 cm tall
 //  Parametric OpenSCAD model. Units: millimetres. OpenSCAD 2021.01+
 //
 //  Built like a light sabre: a black hex hilt and a glowing blade.
 //  - The hilt holds the power bank (standing up, ports down), the Sparkle
 //    Motion board, the motion sensor, the on/off switch and a USB-C
 //    charging socket.
-//  - One uncut 1 m LED strip winds round a slim printed core in a spiral
-//    channel. It snaps in with its adhesive backing left on.
-//  - The blade is one natural-PETG print, tube and cap together, 51 mm
-//    across. It twists onto the lid's collar.
+//  - One uncut 1 m LED strip winds round a slim printed core and a short
+//    crown on top of it, in a spiral channel. It snaps in with its adhesive
+//    backing left on.
+//  - The blade is a natural-PETG tube, 64 mm (2.5 in) across and 216 mm
+//    (8.5 in) long. It twists onto the lid's collar.
+//  - The cap is a separate natural-PETG cup, 80 mm across, with the V on
+//    top. The top turn of the spiral lights it, in a colour of its own.
+//    It twists onto the crown.
+//  - Between the blade and the cap sits a drop-in disc: a black divider
+//    keeps the two colours apart, a natural open ring lets them blend.
 //  - To charge, plug a USB-C charger into the socket on the back of the hilt.
 //  No soldering: everything plugs in, screws down or is held by a zip tie.
 //
@@ -24,7 +30,11 @@
 //    dish      black PETG     bottom: cord bar, magnets, sensor deck
 //    lid       black PETG     closes the hilt, clamps the core, carries the blade's twist-lock collar
 //    core      natural PETG   slim column with the spiral channel for the strip
-//    blade     natural PETG   the glowing tube and its cap, one piece
+//    crown     natural PETG   carries the spiral on into the cap; snaps onto the core
+//    blade     natural PETG   the glowing tube
+//    cap       natural PETG   the glowing cap with the V; twists onto the crown
+//    divider   black PETG     drop-in disc between blade and cap: two clean colours
+//    ring      natural PETG   the open version of the disc: the colours blend
 //    foot      TPU 95A        foot ring (the same as v2)
 //    pad       black PETG     grass pad (the v2 part: ../stick/stl/print/pad.stl)
 //
@@ -94,11 +104,18 @@ PL_Z    = [2, 5];                // dish floor: same heights as the v2 plate (sa
 Z_JOINT = 16;                    // dish rim = bottom of the hilt
 Z_BANK  = [60, 60 + BANK[2]];    // 60 .. 157: the bank stands on two pillars, ports down
 Z_LID   = [Z_BANK[1], Z_BANK[1] + 8];   // 157 .. 165
-COLLAR  = [25.7, 31, Z_LID[1], Z_LID[1] + 12];   // twist-lock collar on the lid: r0, r1, z0, z1
-BLADE_R = [23.3, 25.5];          // blade tube: 51 mm outside, 2.2 mm wall (5 perimeters)
-Z_TOP   = 378;                   // top of the blade's cap
-CAP_T   = 3;
-CORE_TOP = 372;
+COLLAR  = [32.2, 36.5, Z_LID[1], Z_LID[1] + 12];   // twist-lock collar on the lid: r0, r1, z0, z1
+BLADE_R = [29.8, 32];            // blade tube: 64 mm (2.5 in) outside, 2.2 mm wall (5 perimeters)
+Z_BT    = 381;                   // top of the blade: 216 mm (8.5 in) of tube
+DISC_Z  = [380, 383, 382];       // drop-in disc: bottom, top, top of its black rim (the cap sits on the rim)
+DISC_R  = [16.4, 37.6, 40];      // divider hole, edge of its raised middle (centres the cap), outside
+DISC_G  = [29.6, 32.2];          // groove in its underside: the blade's top edge sits in it
+RING_R  = 28.6;                  // the open ring's hole
+CAP_R   = 40;                    // cap: 80 mm across, as wide as the hilt
+CAP_W   = 2.2;                   // cap wall and top
+Z_TOP   = 417;                   // top of the cap: it is 35 mm tall (382 .. 417)
+CORE_TOP = 376;                  // the core's top: 219 mm, the most the printer takes. The crown carries on
+CROWN_TOP = 414.5;
 BORE_R  = 8.5;                   // the strip's wires run down the middle of the core
 COL_R   = 15;                    // core column
 CONE_R  = [20, 16.5];            // core base: a 45 degree cone the lid clamps down on
@@ -110,7 +127,7 @@ END_W   = [23.3, 25, 13];        // end walls: x from, x to, half width
 RET_Y   = [11.4, 13];            // returns: they keep the bank centred in y
 WEB_Y   = 1.5;                   // webs from the end walls out to the corners: 3 mm thick
 DSCREW  = [[38, 0], [-38, 0], polar(40, 120), polar(40, 300)];   // dish screws, from below
-LSCREW  = [[35, 0], [-35, 0]];   // lid screws, from above
+LSCREW  = [[40.7, 0], [-40.7, 0]];   // lid screws, from above, in the corners outside the collar
 HEAD_Z  = 13;                    // dish screw heads seat here
 MAG_A   = [0, 120, 240];
 MAG_R   = 19.5;
@@ -124,11 +141,14 @@ WIN     = [SW_C[0] - 15, SW_C[0] + 15, 22.5, 32];   // switch window in the -y f
 STRIP   = [12, 0.5, 1.6];        // IP30 strip: width, board + tape + backing, LED height (12 mm wide at 144/m)
 HEL_R   = COL_R - 1.5;           // channel floor = the back of the strip: 13.5
 HEL_L   = 1020;                  // groove length: the 1000 mm strip and 20 mm to spare
-HEL_Z   = [185, 363];            // strip centre line, start and end
+HEL_Z   = [181.23, 407.69];      // strip centre line, start and end: LED 0 at z 182, LED 143 at z 402.5
 HEL_A0  = 270;                   // start angle: the input end
 HEL_N   = sqrt(HEL_L * HEL_L - pow(HEL_Z[1] - HEL_Z[0], 2)) / (2 * PI * (HEL_R + 0.25));
 function hel(u) = [HEL_A0 + 360 * HEL_N * u, HEL_Z[0] + (HEL_Z[1] - HEL_Z[0]) * u];
 U_END   = 1000 / HEL_L;          // where the strip ends
+// LEDs 0-128 light the blade, 129 and 130 are at the disc and stay dark, 131-143 light the cap
+function led_z(i) = hel((3.47 + 6.944 * i) / HEL_L)[1];
+A_END   = hel(U_END)[0];         // angle of the strip's end
 SLOT    = [13, 15];              // wire slots through the core wall: along the spiral, along z
 
 // A convex profile swept along the spiral from u0 to u1. prof: [[r, dz], ...]
@@ -156,7 +176,7 @@ CH = let(r0 = HEL_R, r1 = HEL_R + 1.1, rs = COL_R + 0.3) [
     [[r0, -5.5], [r1, -5.5], [r1, 5.5], [r0, 6.6]],                                        // channel
     [[r1 - 0.3, -5.3], [rs, -5.5 - (rs - r1)], [rs, 5.5 + (rs - r1)], [r1 - 0.3, 5.3]],    // lead-in at the surface
     [[r0, -6.2], [r0 + 0.7, -6.2], [r0 + 0.7, -5.2], [r0, -5.2]]];                         // undercut for the lower edge
-module groove() for (p = CH) helix_sweep(p, -0.006, 1.006);
+module groove(u1 = 1.006) for (p = CH) helix_sweep(p, -0.006, u1);
 // a slot through the core wall at spiral position u, len mm long along the spiral
 module wire_slot(u, len = SLOT[0]) let(a = hel(u)[0], z = hel(u)[1])
     rotate(a) translate([BORE_R - 1, -len / 2, z - SLOT[1] / 2]) cube([COL_R - BORE_R + 2, len, SLOT[1]]);
@@ -348,61 +368,145 @@ module lid() difference() {
     translate([0, 0, Z_LID[0]]) cylinder(r = LID_HOLE, h = 20);
     for (p = LSCREW) at_xy(p) {
         translate([0, 0, Z_LID[0] - 1]) cylinder(d = 3.4, h = 20);
-        translate([0, 0, Z_LID[1] - 4]) cylinder(d = 6.6, h = 5);
+        translate([0, 0, Z_LID[1] - 4]) cylinder(d = 6.4, h = 5);
     }
 }
 
 // ===================================================================== CORE
 // Natural PETG, printed upright on its cone. The strip's input wires go in
 // through a slot at the bottom of the spiral, down the bore and out under
-// the cone towards the board; the strip's far end tucks into the top slot.
+// the cone towards the board. At the top, a groove and a key inside the bore
+// take the crown's snap.
+SNAP    = [CORE_TOP - 12, CORE_TOP - 9.8, 9.3];   // snap groove in the bore: bottom, top, radius
+KEY_A   = 90;                    // the key: a rib in the bore that fits the crown's wide slot
+KEY_W   = [2.6, 3.2];            // rib width, slot width
 module core() difference() {
     union() {
-        intersection() {
-            cone(CONE_R[0], CONE_R[1], Z_LID[0]);
-            box(-30, 30, CONE_FLAT, 30, Z_LID[0] - 1, CONE_Z + 1);
+        difference() {
+            union() {
+                intersection() {
+                    cone(CONE_R[0], CONE_R[1], Z_LID[0]);
+                    box(-30, 30, CONE_FLAT, 30, Z_LID[0] - 1, CONE_Z + 1);
+                }
+                translate([0, 0, CONE_Z - E]) cylinder(r = COL_R, h = CORE_TOP - CONE_Z + E);
+            }
+            translate([0, 0, Z_LID[0] - 1]) cylinder(r = BORE_R, h = CORE_TOP - Z_LID[0] + 2);
         }
-        translate([0, 0, CONE_Z - E]) cylinder(r = COL_R, h = CORE_TOP - CONE_Z + E);
+        rotate(KEY_A) hull() {                                    // key rib, its bottom at 45 degrees
+            translate([BORE_R - 1.3, -KEY_W[0] / 2, CORE_TOP - 14]) cube([1.4, KEY_W[0], 14]);
+            translate([BORE_R - 0.1, -KEY_W[0] / 2, CORE_TOP - 15.3]) cube([0.2, KEY_W[0], 15.3]);
+        }
     }
-    translate([0, 0, Z_LID[0] - 1]) cylinder(r = BORE_R, h = CORE_TOP - Z_LID[0] + 2);
+    translate([0, 0, SNAP[0]]) cylinder(r = SNAP[2], h = SNAP[1] - SNAP[0]);          // snap groove
+    translate([0, 0, SNAP[1] - E]) cylinder(r1 = SNAP[2], r2 = BORE_R - 0.01, h = SNAP[2] - BORE_R);   // 45 degree roof
     box(-3.5, 3.5, 0, 16, Z_LID[0] - 1, Z_LID[0] + 2.5);          // wire groove under the cone, towards the board
     groove();
     wire_slot(0);                // strip input
-    wire_slot(U_END, 34);        // strip output end: its connector tucks in here
+}
+
+// ===================================================================== CROWN
+// Natural PETG, printed upside down (its top on the bed). It carries the
+// spiral on from the core's top into the cap. Three fingers snap into the
+// core's bore, and the wide slot between two of them fits the core's key, so
+// the channel lines up. The strip's far end and its plug tuck into the bore
+// through the slot at the end of the spiral. Three pins near the top take
+// the cap's twist lock.
+FING    = [6.6, 8.3, 0.7];       // snap fingers: inner and outer radius, barb
+CAP_PIN = [BAY_PIN[0], 411.5];   // cap pins: diameter, height
+CAP_PIN_A = [A_END + 76, A_END + 196, A_END + 316];   // clear of the strip's top edge
+module crown() difference() {
+    union() {
+        translate([0, 0, CORE_TOP]) cylinder(r = COL_R, h = CROWN_TOP - CORE_TOP);
+        translate([0, 0, SNAP[0] - 0.2]) difference() {           // fingers
+            union() {
+                cylinder(r = FING[1], h = CORE_TOP - SNAP[0] + 0.2 + E);
+                translate([0, 0, 0.7]) cylinder(r = FING[1] + FING[2], h = SNAP[1] - SNAP[0] - 0.5);   // barbs
+                cylinder(r1 = FING[1], r2 = FING[1] + FING[2], h = 0.7 + E);                            // lead-in
+            }
+            translate([0, 0, -1]) cylinder(r = FING[0], h = 20);
+            for (i = [0 : 2]) rotate(KEY_A + i * 120) translate([0, -(i ? 2 : KEY_W[1]) / 2, -1])
+                cube([12, i ? 2 : KEY_W[1], CORE_TOP - SNAP[0] + 1.2]);   // three slots, the key slot wider
+        }
+        for (a = CAP_PIN_A) rotate(a) {
+            translate([COL_R - 0.5, 0, CAP_PIN[1]]) rotate([0, 90, 0])
+                cylinder(d = CAP_PIN[0], h = CAP_RING[1] - COL_R + 0.5 - 0.8, $fn = 24);
+            // a fin from each pin to the crown's top, so the pin prints on it and not in mid-air
+            // (the crown prints top down). It stops inside the cap's slotted ring and fits the divider's notches.
+            translate([COL_R - 0.5, -CAP_PIN[0] / 2, CAP_PIN[1]]) cube([CAP_RING[0] - 0.4 - COL_R + 0.5, CAP_PIN[0], CROWN_TOP - CAP_PIN[1]]);
+        }
+    }
+    translate([0, 0, SNAP[0] - 1]) cylinder(r = FING[0], h = CORE_TOP + 4 - SNAP[0] + 1);   // bore: narrow at the bottom,
+    translate([0, 0, CORE_TOP + 4 - E]) cylinder(r1 = FING[0], r2 = BORE_R, h = BORE_R - FING[0]);   // 45 degrees out,
+    translate([0, 0, CORE_TOP + 4 + BORE_R - FING[0] - E]) cylinder(r = BORE_R, h = 40);             // then full width
+    groove(U_END + 10 / HEL_L);
+    wire_slot(U_END, 24);        // strip output end: its plug tucks in here
 }
 
 // ===================================================================== BLADE
-// Natural PETG, tube and cap in one print, cap down: 5 perimeters, so the
-// wall is solid. L slots at its bottom take the collar's pins: push down,
-// turn clockwise (seen from above) until it clicks. A ring under the cap
-// keeps the top of the core centred.
-module blade_slots() for (a = BAY_A) {
-    r0 = BLADE_R[0] - 1;
-    t = BLADE_R[1] - BLADE_R[0] + 2;
-    z0 = BAY_PIN[1] - BAY_W / 2;
-    z1 = BAY_PIN[1] + BAY_W / 2;
-    rotate(a - BAY_TURN) translate([r0, -BAY_W / 2, Z_LID[1] - 1]) cube([t, BAY_W, z1 - Z_LID[1] + 1]);   // way in, from the bottom edge
+// Natural PETG, printed upside down (top edge on the bed), 5 perimeters, so
+// the wall is solid. L slots at its bottom take the collar's pins: push down,
+// turn clockwise (seen from above) until it clicks.
+module bay_slots(angles, r0, t, pin_z, z_edge, neck = 5.5, margin = 4.5) for (a = angles) {
+    z0 = pin_z - BAY_W / 2;
+    z1 = pin_z + BAY_W / 2;
+    // way in, from the bottom edge
+    rotate(a - BAY_TURN) translate([r0, -BAY_W / 2, min(z_edge, pin_z)]) cube([t, BAY_W, abs(pin_z - z_edge) + BAY_W / 2]);
     difference() {
-        rotate(a - BAY_TURN - 4.5) translate([0, 0, z0]) rotate_extrude(angle = BAY_TURN + 9, $fn = 360)
+        rotate(a - BAY_TURN - margin) translate([0, 0, z0]) rotate_extrude(angle = BAY_TURN + 2 * margin, $fn = 360)
             translate([r0, 0]) square([t, BAY_W]);
         // the neck: 0.35 mm bumps on both edges of the slot, just before the locked position
-        rotate(a - 5.5) {
+        rotate(a - neck) {
             translate([r0 - 1, -0.6, z0 - 1]) cube([t + 2, 1.2, 1.35]);
             translate([r0 - 1, -0.6, z1 - 0.35]) cube([t + 2, 1.2, 1.35]);
         }
     }
 }
+module blade_slots() bay_slots(BAY_A, BLADE_R[0] - 1, BLADE_R[1] - BLADE_R[0] + 2, BAY_PIN[1], Z_LID[1] - 1);
 module blade() difference() {
-    union() {
-        ring(BLADE_R[0], BLADE_R[1], Z_LID[1], Z_TOP - 1);
-        translate([0, 0, Z_TOP - CAP_T]) cylinder(r = BLADE_R[1], h = CAP_T - 1 + E);
-        translate([0, 0, Z_TOP - 1]) cylinder(r1 = BLADE_R[1], r2 = BLADE_R[1] - 1, h = 1);
-        ring(COL_R + 0.3, COL_R + 2, CORE_TOP - 3, Z_TOP - CAP_T + E);              // centres the core's top
-    }
+    ring(BLADE_R[0], BLADE_R[1], Z_LID[1], Z_BT);
     blade_slots();
-    v_mark(1);
 }
-module v_mark(extra = 0) translate([0, 0, Z_TOP - 0.8]) linear_extrude(0.8 + extra) scale(0.55) v_glyph();   // V engraved 0.8 mm
+
+// ===================================================================== DISC
+// Drops in between the blade and the cap. Its underside has a groove that
+// the blade's top edge sits in; the cap's wall sits on its rim, round the
+// raised middle. Printed bottom down.
+//   divider: black PETG, closed round the crown (notches let it past the
+//            cap pins): the blade and the cap each keep their own colour.
+//   ring:    natural PETG, open in the middle: the colours blend.
+module disc(open = false) difference() {
+    union() {
+        ring(open ? RING_R : DISC_R[0], DISC_R[2], DISC_Z[0], DISC_Z[2]);
+        ring(open ? RING_R : DISC_R[0], DISC_R[1], DISC_Z[0], DISC_Z[1]);
+    }
+    ring(DISC_G[0], DISC_G[1], DISC_Z[0] - 1, Z_BT);                                   // groove for the blade
+    if (!open) for (a = CAP_PIN_A) rotate(a) translate([0, -2.25, DISC_Z[0] - 1]) cube([CAP_RING[1], 4.5, 5]);   // pin notches
+}
+module divider() disc(false);
+module open_ring() disc(true);
+
+// ===================================================================== CAP
+// Natural PETG, printed upside down (top on the bed), 5 perimeters, solid.
+// A ring under its top has three L slots for the crown's pins: set it on,
+// push down onto the disc and turn clockwise until it clicks.
+CAP_RING = [19.4, 21.6, 404.5];  // the slotted ring under the cap's top: r0, r1, bottom
+CAP_NECK = 8.5;                  // its click, degrees before locked
+module cap() difference() {
+    union() {
+        ring(CAP_R - CAP_W, CAP_R, DISC_Z[2], Z_TOP - 1);
+        translate([0, 0, Z_TOP - CAP_W]) cylinder(r = CAP_R, h = CAP_W - 1 + E);
+        translate([0, 0, Z_TOP - 1]) cylinder(r1 = CAP_R, r2 = CAP_R - 1, h = 1);   // chamfered top edge
+        ring(CAP_RING[0], CAP_RING[1], CAP_RING[2], Z_TOP - CAP_W + E);
+    }
+    bay_slots(CAP_PIN_A, CAP_RING[0] - 1, CAP_RING[1] - CAP_RING[0] + 2, CAP_PIN[1], CAP_RING[2] - 1, CAP_NECK, 7);   // pins sit closer in: more angle
+    v_mark(1);
+    translate([0, 0, DISC_Z[2] - E]) difference() {                                 // small chamfer at the bottom edge
+        cylinder(r = CAP_R + 1, h = 0.5);
+        translate([0, 0, -E]) cylinder(r1 = CAP_R - 0.5, r2 = CAP_R, h = 0.5 + 2 * E);
+    }
+}
+V_SCALE = 0.85;
+module v_mark(extra = 0) translate([0, 0, Z_TOP - 0.8]) linear_extrude(0.8 + extra) scale(V_SCALE) v_glyph();   // V engraved 0.8 mm
 
 // ===================================================================== BOUGHT PARTS (ghosts)
 module bank() ccube(BANK, Z_BANK[0]);
@@ -471,8 +575,8 @@ module glow_test() {
     for (a = [0, 120, 240]) rotate(a) translate([COL_R + 1.2, -2, 0]) cube([BLADE_R[0] - COL_R - 1.2 + 0.5, 4, 2]);
 }
 module lock_test() {   // the collar, and the bottom 20 mm of the blade: try the twist lock first
-    drop(Z_LID[0]) intersection() { lid(); cylinder(r = 33, h = COLLAR[3] + 1); }
-    translate([70, 0, 0]) drop(Z_LID[1]) intersection() { blade(); translate([0, 0, Z_LID[1]]) cylinder(r = 30, h = 20); }
+    drop(Z_LID[0]) intersection() { lid(); cylinder(r = COLLAR[1] + 0.5, h = COLLAR[3] + 1); }
+    translate([85, 0, 0]) drop(Z_LID[1]) intersection() { blade(); translate([0, 0, Z_LID[1]]) cylinder(r = 34, h = 20); }
 }
 
 module printable(p) {
@@ -480,7 +584,11 @@ module printable(p) {
     if (p == "dish")  pose(PL_Z[0]) dish();
     if (p == "lid")   pose(Z_LID[0]) lid();
     if (p == "core")  pose(Z_LID[0]) core();
-    if (p == "blade") { if (print_orient) flip(Z_TOP) blade(); else blade(); }
+    if (p == "crown") { if (print_orient) flip(CROWN_TOP) crown(); else crown(); }
+    if (p == "blade") { if (print_orient) flip(Z_BT) blade(); else blade(); }
+    if (p == "cap")   { if (print_orient) flip(Z_TOP) cap(); else cap(); }
+    if (p == "divider") pose(DISC_Z[0]) divider();
+    if (p == "ring")  pose(DISC_Z[0]) open_ring();
     if (p == "foot")  foot();
     if (p == "clip_test") pose(CLIP_Z[0]) clip_test();
     if (p == "glow_test") glow_test();
@@ -489,7 +597,7 @@ module printable(p) {
 
 // ===================================================================== select
 if (part == "assembly") {
-    hilt(); dish(); lid(); core(); blade(); foot();
+    hilt(); dish(); lid(); core(); crown(); blade(); divider(); cap(); foot();
     %bank(); %plug(); %board(); %usb_joint(); %imu(); %switchbox(); %socket(); %strip(); %magnets(); %screws();
 }
 printable(part);
@@ -511,7 +619,8 @@ if (part == "staples")    staples();
 if (part == "rig_bar")       rig_bar();
 if (part == "rig_carabiner") rig_carabiner();
 if (part == "rig_cord")      rig_cord();
-if (part == "info") echo(str("spiral: ", HEL_N, " turns; start ", HEL_A0, " deg; strip ends at ", hel(U_END)[0] % 360,
-                             " deg, z ", hel(U_END)[1], "; pitch ", (HEL_Z[1] - HEL_Z[0]) / HEL_N, " mm; LEDs per turn ",
-                             144 / (HEL_N * U_END), "; LED tops r ", HEL_R + STRIP[1] + STRIP[2],
-                             ", blade inside r ", BLADE_R[0]));
+if (part == "info") echo(str("spiral: ", HEL_N, " turns; pitch ", (HEL_Z[1] - HEL_Z[0]) / HEL_N, " mm; LEDs per turn ",
+                             144 / (HEL_N * U_END), "; strip ends at ", A_END % 360, " deg, z ", hel(U_END)[1],
+                             "; LED 0 z ", led_z(0), ", LED 128 z ", led_z(128), ", LEDs 129/130 z ", led_z(129), "/", led_z(130),
+                             ", LED 131 z ", led_z(131), ", LED 143 z ", led_z(143), "; LED tops r ", HEL_R + STRIP[1] + STRIP[2],
+                             ", blade inside r ", BLADE_R[0], "; cap pins at ", [for (a = CAP_PIN_A) a % 360]));

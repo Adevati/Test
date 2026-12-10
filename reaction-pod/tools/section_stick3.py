@@ -25,7 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BG, TXT, LEAD = "#0b0f14", "#c9d1da", "#ffb14a"
 GLOW = "#5fe3ff"
 PRINTED = [("hilt", "#2b2f36", "#9aa3ad"), ("dish", "#2b2f36", "#9aa3ad"), ("lid", "#3a4049", "#9aa3ad"),
-           ("foot", "#111111", "#666"), ("core", "#d8dde2", "#ffffff"), ("blade", GLOW, "#e8fbff")]
+           ("foot", "#111111", "#666"), ("core", "#d8dde2", "#ffffff"), ("crown", "#d8dde2", "#ffffff"),
+           ("blade", GLOW, "#e8fbff"), ("divider", "#2b2f36", "#9aa3ad"), ("cap", "#ff7ad9", "#ffe3f6")]
 BOUGHT = {"bank": "#c0c6cc", "plug": "#888", "board": "#3bd16f", "usb_joint": "#aaa", "socket": "#b08cff",
           "imu": "#e0b040", "switchbox": "#ff6a6a", "strip": "#fff4c2", "magnets": "#9aa0a8", "screws": "#d0d4da"}
 MESH = {}
@@ -72,7 +73,7 @@ def patch(geo, **kw):
 
 def draw_cut(ax, axis, at, alpha_bought=0.45):
     for name, fc, ec in PRINTED:
-        for pp in patch(cut(mesh(name), axis, at), fc=fc, ec=ec, lw=0.6, alpha=0.55 if fc == GLOW else 0.95):
+        for pp in patch(cut(mesh(name), axis, at), fc=fc, ec=ec, lw=0.6, alpha=0.55 if name in ("blade", "cap") else 0.95):
             ax.add_patch(pp)
     for name, c in BOUGHT.items():
         for pp in patch(cut(mesh(name), axis, at), fc=c, ec=c, lw=0.6, alpha=alpha_bought, hatch="////"):
@@ -101,11 +102,14 @@ def labels(ax, items, tx_r, tx_l):
 # (target across, target z, label[, label z[, label on the right]])
 CUTS = {
     "x": ("Front to back, through the middle (x = 0), mm", [
-        (0, 377, "V engraved in the cap", 384),
-        (-24.4, 300, "blade: natural PETG, one print", 300),
+        (0, 416.6, "V engraved in the cap", 428),
+        (-38.9, 402, "cap: natural PETG, glows in its own colour", 408),
+        (13, 394, "crown: snaps into the core; its pins hold the cap", 396),
+        (-34, 381.5, "divider: black, keeps the two colours apart", 368),
+        (-30.9, 300, "blade: natural PETG", 300),
         (14.5, 270, "LED strip, clipped into its spiral channel", 278),
         (0, 240, "core: natural PETG, wires run down the middle", 252),
-        (-28.4, 171, "collar: the blade twists on", 190),
+        (-34, 171, "collar: the blade twists on", 190),
         (5, 161, "lid clamps the core's cone", 164),
         (0, 110, "power bank, ports down", 120),
         (16, 160, "strip wires: under the cone, down to the board", 140),
@@ -118,9 +122,11 @@ CUTS = {
         (0, 5.5, "cord bar", -12),
         (-27, 1.5, "foot ring (TPU)", -20)]),
     "y": ("Side to side, through the middle (y = 0), mm", [
-        (24.4, 330, "blade", 330),
+        (38.9, 400, "cap", 404),
+        (35, 381.5, "divider (or the open ring)", 380),
+        (30.9, 330, "blade", 330),
         (-15.6, 300, "strip", 300),
-        (-35, 163, "lid screw", 170),
+        (-40.7, 160, "lid screw, in a corner", 172),
         (24.2, 110, "end wall + web: locates the bank", 118),
         (-21.4, 52, "pillar: the bank stands on it", 76),
         (11, 45, "USB-C plug (charging)", 66),
@@ -161,14 +167,14 @@ SLICES = [
 
 def main():
     os.makedirs(os.path.join(ROOT, "stick3", "images"), exist_ok=True)
-    fig, axs = plt.subplots(1, 2, figsize=(13, 11), dpi=150, facecolor=BG)
+    fig, axs = plt.subplots(1, 2, figsize=(13, 12), dpi=150, facecolor=BG)
     for ax, axis in zip(axs, ["x", "y"]):
         draw_cut(ax, axis, 0)
         title, items = CUTS[axis]
         labels(ax, items, 48, -48)
-        ax.set_xlim(-135, 140); ax.set_ylim(-26, 392); ax.set_aspect("equal")
+        ax.set_xlim(-135, 140); ax.set_ylim(-26, 436); ax.set_aspect("equal")
         style(ax, title)
-    axs[0].text(-130, 384, "back: switch, socket", color="#7f8c99", fontsize=7, va="center")
+    axs[0].text(-130, 428, "back: switch, socket", color="#7f8c99", fontsize=7, va="center")
     fig.tight_layout()
     out = os.path.join(ROOT, "stick3", "images", "section.png")
     fig.savefig(out, facecolor=fig.get_facecolor())

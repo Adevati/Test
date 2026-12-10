@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Light Stick v3</title>
-<meta name="claude:search" content="An interactive 3D viewer of a plug-together LED light stick: a black hex hilt with a glowing 2 inch blade, shown on the ground, on grass or hanging from a bar. You orbit the model, run the countdown and hit light patterns, pick a target colour, see an X-ray of the battery and board, and lay out the parts kit. Also called a reaction target or light sabre style training stick.">
+<meta name="claude:search" content="An interactive 3D viewer of a plug-together LED light stick: a black hex hilt with a glowing 2.5 inch blade and a wider glowing cap, shown on the ground, on grass or hanging from a bar. You orbit the model, run the countdown and hit light patterns, pick a target colour, see an X-ray of the battery and board, and lay out the parts kit. Also called a reaction target or light sabre style training stick.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +87,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 <body>
 <header class="band wrap">
   <h1>Light Stick v3: plug it together</h1>
-  <p class="lede">A 38 cm Tron light stick for kids of about 6–14, built like a light sabre: a black hex hilt and a glowing blade 51 mm across. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round a slim core in a spiral, inside a natural-PETG blade. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick a colour, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
+  <p class="lede">A 42 cm Tron light stick for kids of about 6–14, built like a light sabre: a black hex hilt, a glowing blade 64 mm (2.5 in) across and a glowing cap 80 mm across with a V on top. It has no soldering: a ready-made LED board, a plug-in motion sensor and a USB power bank, in a printed case. One uncut strip of 144 LEDs winds round a slim core in a spiral, inside natural-PETG parts. The top 13 LEDs light the cap in a colour of its own. It counts down, lights up in the colour you pick, turns green when it's hit and glows softly while it waits. Press <b>Countdown</b>, then <b>Slap</b> before the light runs out. Pick the colours, try the divider on and off, try <b>Grass</b> or <b>Rig</b>, or open the <b>Kit</b>. Drag to orbit.</p>
 </header>
 
 <section class="stage" aria-label="3D model">
@@ -112,6 +112,8 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <aside class="side">
     <p class="mnote" id="mnote"></p>
     <div><div class="lbl">Target colour (set from the phone page)</div><div class="sws" id="cols"></div><div class="swn" id="colname"></div></div>
+    <div><div class="lbl">Cap colour (set in config.h, per stick)</div><div class="sws" id="capcols"></div><div class="swn" id="capname"></div></div>
+    <label class="chk"><input type="checkbox" id="divider" checked> Black divider between the blade and the cap. Untick it for the open ring: the colours blend</label>
     <label class="chk"><input type="checkbox" id="xray"> X-ray: see the power bank, board and wiring</label>
     <div><div class="lbl">Parts (tap to isolate)</div><div class="plist" id="plist"></div></div>
   </aside>
@@ -119,11 +121,11 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
 
 <section class="band wrap" aria-label="Key figures">
   <div class="facts">
-    <div><b>37.8 cm</b><span>tall: a Ø51 glowing blade on an 80 mm hex hilt</span></div>
-    <div><b>144</b><span>LEDs: one uncut 1 m strip in 11.6 turns</span></div>
-    <div><b>≈ 590 g</b><span>with its 5000 mAh power bank</span></div>
-    <div><b>11.5°</b><span>it tips past this: a light slap knocks it over</span></div>
-    <div><b>28 km/h</b><span>of wind to blow it over (38 on the grass pad)</span></div>
+    <div><b>41.7 cm</b><span>tall: a 64 mm blade and an 80 mm cap on an 80 mm hex hilt</span></div>
+    <div><b>144</b><span>LEDs: one uncut 1 m strip in 11.5 turns, the top 13 in the cap</span></div>
+    <div><b>≈ 670 g</b><span>with its 5000 mAh power bank</span></div>
+    <div><b>9.6°</b><span>it tips past this: a light slap knocks it over</span></div>
+    <div><b>25 km/h</b><span>of wind to blow it over (32 on the grass pad)</span></div>
     <div><b>≈ 14 h</b><span>idle, or about 3.4 h of drills, per charge</span></div>
   </div>
 </section>
@@ -132,11 +134,12 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
   <div>
     <h2>What it shows</h2>
     <ul>
-      <li><b>Idle:</b> the top turn of the spiral breathes a dim cyan, so you can see it's on.</li>
-      <li><b>Countdown:</b> 3, 2, 1 in orange. The whole spiral, then the lower two thirds, then the lower third.</li>
-      <li><b>Target:</b> the whole spiral lights in the target colour. It drains from the top as the time runs out, and the top turn stays lit to the end.</li>
+      <li><b>Idle:</b> the cap breathes softly in its own colour, so you can see it's on.</li>
+      <li><b>Countdown:</b> 3, 2, 1 in orange. The whole blade, then its lower two thirds, then its lower third. The cap pulses with each count.</li>
+      <li><b>Target:</b> the blade lights in the target colour and drains from the top as the time runs out. The cap stays lit in its own colour to the end.</li>
+      <li><b>Cap colour:</b> one line in <code>config.h</code> picks it: cyan, blue, purple, pink (the default), white, or the same as the blade. Give each stick its own so kids can tell them apart.</li>
       <li><b>Colours:</b> pick <span class="dot" style="--c:#2fd9ff"></span>cyan, <span class="dot" style="--c:#2850ff"></span>blue, <span class="dot" style="--c:#a032ff"></span>purple, <span class="dot" style="--c:#ff28c8"></span>pink, <span class="dot" style="--c:#e8f4ff"></span>white or <b>mix</b> on the phone page. Mix picks a new colour each time and never repeats one twice in a row. None of them looks like hit green, miss red or countdown orange.</li>
-      <li><b>Hit:</b> the whole spiral flashes green.</li>
+      <li><b>Hit:</b> the blade and the cap flash green.</li>
       <li><b>Miss:</b> red blinks when the time runs out.</li>
       <li><b>Stand me up:</b> amber blinks while it lies on its side. After 30 s lying still, it drops to a small blip every 4 s.</li>
       <li><b>No sensor:</b> magenta blinks. Check the sensor cable.</li>
@@ -145,16 +148,17 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2 style="margin-top:28px">A glow, not a row of dots</h2>
     <ul>
       <li><b>Natural PETG, not clear.</b> Natural (undyed) PETG prints milky and spreads the light much more than clear, which lets each LED show through. White spreads it further but lets less light out.</li>
-      <li><b>Distance does the rest.</b> The blade's inside is 7.7 mm in front of the LEDs. About 9 mm hides the dots completely, so expect a soft band of light that follows the spiral, with faint brighter spots, rather than sharp dots.</li>
-      <li><b>No liner, no sanding.</b> The blade is one solid print with 5 walls and no seams.</li>
-      <li><b>Test before the long print:</b> clip a piece of strip into <code>clip_test</code>, stand <code>glow_test</code> over it and run the bench test. If the spots show too much, print another <code>glow_test</code> in white PETG and compare.</li>
+      <li><b>Distance does the rest.</b> The blade's inside is 14 mm in front of the LEDs, well past the 9 mm that hides the dots. Expect an even glow with faint bands where the spiral runs, about a tenth brighter and dimmer.</li>
+      <li><b>The cap</b> is lit by the top 13 LEDs, 22 mm from its wall. It glows about half as bright as the blade, and its side and outer rim glow most. The middle of its top stays dim, so the V shows dark on a glowing ring.</li>
+      <li><b>Divider or not:</b> the black divider gives a sharp line and two clean colours. Swap in the natural open ring and the cap's colour tints the top 1–2 cm of the blade. Both are small prints: try each.</li>
+      <li><b>Test before the long print:</b> clip a piece of strip into <code>clip_test</code>, stand <code>glow_test</code> over it and run the bench test.</li>
     </ul>
   </div>
   <div>
     <h2>How it counts a hit</h2>
     <ul>
       <li><b>On the ground:</b> a slap knocks it over, and it counts the hit as it tilts past 30°. The time is taken from when it <b>starts</b> to tip.</li>
-      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 38 km/h to blow it off, not 28. A slap still knocks it straight off.</li>
+      <li><b>On grass:</b> it stands on the v2 grass pad. Three magnets in its base hold it to a steel washer sealed in the pad, so wind needs about 32 km/h to blow it off, not 25. A slap still knocks it straight off.</li>
       <li><b>On the rig:</b> it hangs upside down from a cord and swings at 0.9 Hz. A slap is a sudden jump in its swing rate. A shaking bar barely moves it, and the other stick on the bar vetoes it.</li>
       <li><b>The same detection as v2:</b> v3 keeps the tested v2 code, the phone page (Wi-Fi <b>LightSticks</b>, <b>192.168.4.1</b>), the drills, the age settings and the rig tuning.</li>
     </ul>
@@ -178,7 +182,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><span class="price">$8</span> 14 × M3 × 10 pan-head screws and small zip ties.</li>
       <li><span class="price">$16</span> optional, for the grass pads: 10 × 3 mm magnets, 6 in landscape staples and 2 zinc fender washers.</li>
     </ul>
-    <p class="tot"><b>≈ $180–205</b>for both sticks, or about $215–235 with the charging sockets and the grass pad's magnets, staples and washers. Filament is extra: about 360 g of black PETG (and 120 g more for two grass pads), about 330 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
+    <p class="tot"><b>≈ $180–205</b>for both sticks, or about $215–235 with the charging sockets and the grass pad's magnets, staples and washers. Filament is extra: about 400 g of black PETG (and 120 g more for two grass pads), about 480 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
   </div>
   <div class="card">
     <h2>What to print on the Adventurer 5M</h2>
@@ -187,8 +191,9 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>First, three test pieces:</b> <code>clip_test.stl</code> in natural PETG (a ring of the core: the strip should click into its channel), <code>glow_test.stl</code> in natural PETG (a ring of the blade that stands over it: check the glow), and <code>lock_test.stl</code> in any PETG (the collar and the bottom of the blade: it should twist on and click).</li>
       <li><b>Hilt:</b> black PETG, upright, 3 walls, 20 % infill. Roughly 6 hours each.</li>
       <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar. <b>Lid:</b> black PETG, upright, 40 %.</li>
-      <li><b>Core:</b> natural PETG, standing on its cone, 3 walls, 20 %.</li>
-      <li><b>Blade:</b> natural PETG, cap down, <b>5 walls</b> so it is solid. It is 213 mm tall and fits the 220 mm build height.</li>
+      <li><b>Core:</b> natural PETG, standing on its cone, 3 walls, 20 %. It is 219 mm tall. <b>Crown:</b> natural PETG, upside down, 3 walls, 20 %.</li>
+      <li><b>Blade:</b> natural PETG, top edge down, <b>5 walls</b> so it is solid. It is 216 mm tall and fits the 220 mm build height. <b>Cap:</b> natural PETG, top down, 5 walls.</li>
+      <li><b>Divider:</b> black PETG, flat. <b>Open ring:</b> natural PETG, flat. Print both and swap them whenever you like.</li>
       <li><b>Foot ring:</b> TPU 95A at 20–25 mm/s. The <b>grass pad</b> is the v2 pad, unchanged.</li>
     </ul>
     <p class="note">The STLs are in <code>stick3/stl/print</code>, and the CAD is <code>stick3/stick3.scad</code>.</p>
@@ -210,11 +215,13 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>Build it</h2>
     <ol class="steps">
       <li><b>Bench test</b> one set on the table before printing: every LED, the sensor and the Boot button.</li>
-      <li><b>Wind the strip.</b> Push its input plug in through the bottom slot of the core and down the middle. Click the strip into the spiral channel turn by turn, backing left on, and tuck the far end into the top slot.</li>
+      <li><b>Wind the strip.</b> Push its input plug in through the bottom slot of the core and down the middle. Click the strip into the spiral channel turn by turn, backing left on, up to the core's top. Leave the last 15 cm loose for now.</li>
       <li><b>Fit out the hilt.</b> Snap the board into its 4 corner seats, parts facing in. Zip-tie the USB joint into its cradle and the switch box onto its shelf, button in the window. Bolt the charging socket into its hole.</li>
       <li><b>Load the power.</b> Drop the bank in from the top, ports down, onto its two pillars. From below, plug in the switch cable and the socket's cable.</li>
-      <li><b>Core and lid.</b> Lay the strip's wires in the groove under the core's cone and stand the core on the bank. Lower the lid over the core and fix it with 2 × M3 × 10 screws.</li>
-      <li><b>Close the bottom.</b> Wire it all up. Zip-tie the sensor to the dish's deck, chip up, fix the dish with 4 × M3 × 10 screws and press on the foot ring. Twist on the blade.</li>
+      <li><b>Core and lid.</b> Lay the strip's wires in the groove under the core's cone and stand the core on the bank. Lower the lid over the core and fix it with 2 × M3 × 10 screws in its corners.</li>
+      <li><b>Crown.</b> Push the crown into the top of the core, wide slot onto the key, until it snaps. Click the rest of the strip round it, and tuck the far end and its plug into the crown's slot.</li>
+      <li><b>Close the bottom.</b> Wire it all up. Zip-tie the sensor to the dish's deck, chip up, fix the dish with 4 × M3 × 10 screws and press on the foot ring.</li>
+      <li><b>Blade and cap.</b> Twist on the blade. Drop the divider (or the open ring) onto it, its notches past the crown's pins. Set the cap on, push it down and turn it clockwise until it clicks.</li>
     </ol>
     <p class="note">The full guide is in <code>stick3/README.md</code>.</p>
   </div>
@@ -229,9 +236,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---------------- content -----------------
 // Stick parts are in stick coordinates (floor z 0); rig parts in bar coordinates. kit: group in the laid-out view.
 const PARTS=[
- {id:'blade',name:'Blade, twist lock',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø51 × 213',kit:'blade'},
- {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'blade'},
- {id:'core',name:'Core',kind:'core',mat:'Natural PETG',size:'Ø30 × 215',kit:'core'},
+ {id:'cap',name:'Cap, twist lock',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø80 × 35',kit:'cap'},
+ {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'cap'},
+ {id:'divider',name:'Divider',kind:'black',mat:'Black PETG',size:'Ø80 × 3',kit:'disc',div:1},
+ {id:'ring',name:'Open ring',kind:'ringn',mat:'Natural PETG',size:'Ø80 × 3',kit:'disc',div:0},
+ {id:'blade',name:'Blade, twist lock',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø64 × 216',kit:'blade'},
+ {id:'crown',name:'Crown',kind:'core',mat:'Natural PETG',size:'Ø30 × 51',kit:'crown'},
+ {id:'core',name:'Core',kind:'core',mat:'Natural PETG',size:'Ø30 × 219',kit:'core'},
  {id:'strip',name:'LED strip, 144 LEDs',kind:'strip',size:'1 m, uncut',kit:'core',ghost:1},
  {id:'leds',name:'LEDs',kind:'leds',nolist:1,kit:'core',ghost:1},
  {id:'lid',name:'Lid and collar',kind:'black',mat:'Black PETG',size:'80 × 91 × 20',kit:'lid'},
@@ -252,29 +263,33 @@ const PARTS=[
  {id:'staples',name:'3 landscape staples',kind:'metal',size:'6 in, flush',grass:1,nokit:1},
  {id:'rig_cord',name:'Paracord loops',kind:'cord',mat:'3–4 mm paracord',rig:1},
  {id:'rig_carabiner',name:'Carabiner',kind:'metal',mat:'Aluminium',rig:1}];
-const KIT=['foot','dish','hilt','bank','lid','core','blade'],KIT2=['pad','washer'];
-const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it counts the hit at 30° of tilt. It lands on a corner of the hilt and the rim of the blade\'s cap.',
-  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 38 km/h to blow it over, not 28. A slap still knocks it straight off.',
-  rig:'Hangs upside down from a paracord loop and a carabiner, hilt up, blade down. A slap makes it swing at about 0.9 Hz. A shaking bar barely moves it.',
-  kit:'Every part laid out: foot ring, dish with the sensor and magnets, the hilt with the board, switch, socket and USB joint in their seats, the power bank and its plugs, the lid, the core with the strip wound on, and the blade. In front: the grass pad and its washer.'};
+const KIT=['foot','dish','hilt','bank','lid','core','crown','blade','disc','cap'],KIT2=['pad','washer'];
+const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it counts the hit at 30° of tilt. It lands on a corner of the hilt and the rim of the cap.',
+  grass:'On grass it stands on the v2 grass pad. Three staples hold the pad flat, and a steel washer sealed in the pad pulls on 3 magnets in the base. Wind then needs about 32 km/h to blow it over, not 25. A slap still knocks it straight off.',
+  rig:'Hangs upside down from a paracord loop and a carabiner, hilt up, cap down. A slap makes it swing at about 0.9 Hz. A shaking bar barely moves it.',
+  kit:'Every part laid out: foot ring, dish with the sensor and magnets, the hilt with the board, switch, socket and USB joint in their seats, the power bank and its plugs, the lid, the core with the strip wound on, the crown, the blade, the divider (or the open ring) and the cap. In front: the grass pad and its washer.'};
 // the firmware's colours (looks.h)
 const C={CYAN:[47,217,255],GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31],AMBER:[255,120,0],WHITE:[232,244,255],MAGENTA:[255,0,200]};
 const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['White',[232,244,255]]];
 const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
-const KC={black:'#2a2f36',core:'#cfd5da',diffuser:'#5fe3ff',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
+const KC={black:'#2a2f36',core:'#cfd5da',diffuser:'#5fe3ff',ringn:'#cfd5da',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
 // geometry from stick3.scad (part "info") and tools/check_stick3.py
-const N=144,CROWN=13,HEL={r:14.8,a0:270,turns:11.6252,z0:185,z1:363,len:1020};
-const D2R=Math.PI/180,PIV=28.5,PAD_T=5,RIG_DROP=135,TH_F=95.37*D2R,TH_G=95.37*D2R;
+// LEDs 0-128 light the blade, 129-130 sit at the disc (dark), 131-143 light the cap
+const N=144,CAP=13,GAP=2,BODY=N-CAP-GAP,HEL={r:14.8,a0:270,turns:11.5117,z0:181.23,z1:407.69,len:1020};
+const D2R=Math.PI/180,PIV=28.5,PAD_T=5,RIG_DROP=135,TH_F=91.23*D2R,TH_G=91.23*D2R;
 // outline on the falling side (the hilt's corner, then the cap's rim): r, z, beyond the pad when lying?
-const HULL=[[28.5,0,0],[31,2,0],[45.4,15,0],[45.4,70,0],[45.4,90,1],[45.4,165,1],[31,177,1],[25.5,377,1]];
-const DIFF={r:25.5,z0:165,z1:375};   // the blade's tube (its cap is added as a disc)
+const HULL=[[28.5,0,0],[31,2,0],[45.4,15,0],[45.4,70,0],[45.4,90,1],[45.4,165,1],[36.5,177,1],[32,380,1],[40,382,1],[40,416,1]];
+const DIFF={r:32,z0:165,z1:381};     // the blade's tube
+const CAPG={r:40,z0:382,z1:417,ri:37.8,zi:414.8};   // the cap: outside, and the inside its light falls on
 
-const state={mount:'ground',kit:false,xray:false,iso:null,choice:0,last:-1,tip:0,swing:0,shakeY:0,kitK:0,
+const state={mount:'ground',kit:false,xray:false,iso:null,choice:0,capChoice:3,divider:true,last:-1,tip:0,swing:0,shakeY:0,kitK:0,
   look:'idle',lookT0:0,target:TARGETS[0][1],targetName:'Cyan',drill:false,fallen:false,fallT:0};
 
 function renderSide(){
   $('#cols').innerHTML=[0,1,2,3,4,5].map(i=>`<button type="button" class="sw" data-c="${i}" style="--c:${SWC[i]||'#fff'}" aria-label="${i<5?TARGETS[i][0]:'Mix'}" aria-pressed="${state.choice===i}"></button>`).join('');
   $('#colname').textContent=state.choice<5?TARGETS[state.choice][0]:'Mix: a new colour each time';
+  $('#capcols').innerHTML=[0,1,2,3,4,5].map(i=>`<button type="button" class="sw" data-c="${i}" style="--c:${SWC[i]||'#fff'}" aria-label="${i<5?TARGETS[i][0]:'Same as the blade'}" aria-pressed="${state.capChoice===i}"></button>`).join('');
+  $('#capname').textContent=state.capChoice<5?TARGETS[state.capChoice][0]:'The same as the blade';
   $('#mnote').textContent=NOTE[state.kit?'kit':state.mount];
   $$('[data-mount]').forEach(b=>b.setAttribute('aria-pressed',!state.kit&&b.dataset.mount===state.mount));
   $('#kit').setAttribute('aria-pressed',state.kit);
@@ -286,6 +301,7 @@ function visible(p){
   if(p.rig)return state.mount==='rig'&&!state.kit;
   if(p.grass){if(state.kit)return !p.nokit;if(state.mount!=='grass')return false}
   if(p.ghost&&!state.xray&&!state.kit&&p.id!=='strip'&&p.id!=='leds')return false;
+  if(p.div!==undefined&&!!p.div!==state.divider)return false;
   return true;
 }
 renderSide();
@@ -297,21 +313,23 @@ function setLed(i,c,k){LED[i*3]=c[0]/255*k;LED[i*3+1]=c[1]/255*k;LED[i*3+2]=c[2]
 function range(a,b,c,k){for(let i=a;i<b;i++)setLed(i,c,k)}
 const LOOK_MS={hit:450,miss:700,countdown:3000,show:1200};
 const TARGET_MS=4000;   // the viewer gives you 4 s to slap (the phone page sets the real time)
+const capCol=()=>state.capChoice<5?TARGETS[state.capChoice][1]:state.target;   // looks.h capColor()
 function render(now){
-  LED.fill(0);const t=now-state.lookT0,body=N-CROWN;
+  LED.fill(0);const t=now-state.lookT0,body=BODY,cap0=N-CAP;
   switch(state.look){
-  case 'target':{const left=Math.max(0,1-t/TARGET_MS);range(0,Math.ceil(body*left),state.target,1);range(body,N,state.target,1);break}
+  case 'target':{const left=Math.max(0,1-t/TARGET_MS);range(0,Math.ceil(body*left),state.target,1);range(cap0,N,capCol(),1);break}
   case 'hit':range(0,N,C.GREEN,1-0.5*Math.min(1,t/450));break;
   case 'miss':if(Math.floor(t/140)%2===0)range(0,N,C.RED,1);break;
-  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),top=N-Math.floor(s*N/3),ms=t%1000;range(0,top,C.ORANGE,ms<600?1-ms/600:0);break}
+  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),top=body-Math.floor(s*body/3),ms=t%1000,k=ms<600?1-ms/600:0;range(0,top,C.ORANGE,k);range(cap0,N,C.ORANGE,k);break}
   case 'show':range(0,N,state.target,0.8);break;
   default:
     if(state.fallen){const still=now-state.fallT;
       if(!state.drill&&still>30000){if(now%4000<200)setLed(N-1,C.AMBER,0.1)}
       else if(Math.floor(now/400)%2)range(0,N,C.AMBER,0.25)}
-    else if(state.drill)range(body,N,C.CYAN,0.06);
-    else range(body,N,C.CYAN,0.02+0.06*pulse(now,3000));
+    else if(state.drill)range(cap0,N,capCol(),0.10);
+    else range(cap0,N,capCol(),0.03+0.09*pulse(now,3000));
   }
+  range(body,cap0,[0,0,0],0);   // the two LEDs at the disc stay dark
 }
 function pickColor(){
   if(state.choice<5)return state.choice;
@@ -370,15 +388,16 @@ const mats={
  tpu:()=>new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:0.9}),
  cord:()=>new THREE.MeshStandardMaterial({color:'#2a3038',roughness:0.95}),
  core:()=>new THREE.MeshStandardMaterial({color:'#cfd5da',roughness:0.6}),
- cap:()=>new THREE.MeshStandardMaterial({color:'#8a969e',roughness:0.45,transparent:true,opacity:0.9,emissive:'#000'}),
- v:()=>new THREE.MeshStandardMaterial({color:'#c9d6e2',roughness:0.5,emissive:'#000'}),
+ ringn:()=>new THREE.MeshStandardMaterial({color:'#1c2126',roughness:0.5,emissive:'#000'}),
+ v:()=>new THREE.MeshStandardMaterial({color:'#11161b',roughness:0.5,emissive:'#000',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),
  diffuser:()=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.88,depthWrite:false}),
  strip:()=>new THREE.MeshStandardMaterial({color:'#15181c',roughness:0.6}),   // black PCB
  leds:()=>new THREE.MeshBasicMaterial({vertexColors:true}),
  metal:()=>new THREE.MeshStandardMaterial({color:'#9aa6b2',metalness:0.85,roughness:0.3,envMapIntensity:1}),
  ghost:p=>new THREE.MeshStandardMaterial({color:p.c,roughness:0.6})
 };
-for(const k in mats){const f=mats[k];mats[k]=p=>{const m=f(p);m.side=THREE.DoubleSide;if('envMapIntensity' in m)m.envMapIntensity=ENV;return m}}
+// the glowing parts are drawn from the front only: drawing their back faces too showed a seam
+for(const k in mats){const f=mats[k];mats[k]=p=>{const m=f(p);m.side=k==='diffuser'?THREE.FrontSide:THREE.DoubleSide;if('envMapIntensity' in m)m.envMapIntensity=ENV;return m}}
 
 const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
 function geom(buf){const d=JSON.parse(new TextDecoder().decode(buf));const g=new THREE.BufferGeometry();
@@ -396,25 +415,53 @@ try{bufs=await fetchAll(PARTS.map(p=>p.id))}catch(e){$('#load').textContent='Cou
 
 // LED centres along the spiral (stick3.scad: leds())
 const LC=[];for(let i=0;i<N;i++){const u=(3.47+6.944*i)/HEL.len,a=(HEL.a0+360*HEL.turns*u)*D2R;LC.push([HEL.r*Math.cos(a),HEL.r*Math.sin(a),HEL.z0+(HEL.z1-HEL.z0)*u,a])}
-// the diffuser: a fine tube whose vertex colours are worked out from the LEDs behind it
+// The blade: a fine tube whose vertex colours come from the LEDs behind it. A Gaussian spread of
+// 7.8 mm matches the light model (faint bands, about a tenth). W: the blade's own LEDs.
+// X: the cap's LEDs, which reach the blade's top only through the open ring.
 function diffuserGeom(){
-  const g=new THREE.CylinderGeometry(DIFF.r,DIFF.r,DIFF.z1-DIFF.z0,160,150,true);g.rotateX(Math.PI/2);g.translate(0,0,(DIFF.z0+DIFF.z1)/2);
-  const p=g.attributes.position,n=p.count,W=[],S=5;
-  for(let v=0;v<n;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v),a=Math.atan2(y,x),list=[];
-    for(let i=0;i<N;i++){const dz=z-LC[i][2];if(Math.abs(dz)>3*S)continue;let da=a-LC[i][3];da=Math.atan2(Math.sin(da),Math.cos(da));const ds=da*DIFF.r;
-      if(Math.abs(ds)>3*S)continue;const w=Math.exp(-(dz*dz+ds*ds)/(2*S*S));if(w>0.03)list.push(i,w)}
-    W.push(list)}
-  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));g.userData.W=W;return g;
+  const g=new THREE.CylinderGeometry(DIFF.r,DIFF.r,DIFF.z1-DIFF.z0,160,170,true);g.rotateX(Math.PI/2);g.translate(0,0,(DIFF.z0+DIFF.z1)/2);
+  const p=g.attributes.position,n=p.count,W=[],X=[],S=7.8;let sum=0,cnt=0;
+  for(let v=0;v<n;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v),a=Math.atan2(y,x),list=[],xl=[];let t=0;
+    for(let i=0;i<N;i++){if(i>=BODY&&i<N-CAP)continue;const dz=z-LC[i][2];if(Math.abs(dz)>3*S)continue;let da=a-LC[i][3];da=Math.atan2(Math.sin(da),Math.cos(da));const ds=da*DIFF.r;
+      if(Math.abs(ds)>3*S)continue;const w=Math.exp(-(dz*dz+ds*ds)/(2*S*S));if(w<0.03)continue;
+      if(i<BODY){list.push(i,w);t+=w}else xl.push(i,0.6*w)}
+    if(z>220&&z<320){sum+=t;cnt++}
+    W.push(list);X.push(xl)}
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));g.userData.W=W;g.userData.X=X;g.userData.mid=sum/cnt;return g;
+}
+// The cap: its side and top, lit by the LEDs facing out from the crown (Lambertian, onto the
+// inside of the cap) plus some light bounced round inside it. The open ring also lets the blade's
+// top turn shine in, past the blade's rim. Scaled so the cap glows about half as bright as the blade.
+function capGeom(){
+  const side=new THREE.CylinderGeometry(CAPG.r,CAPG.r,CAPG.z1-CAPG.z0,160,34,true);side.rotateX(Math.PI/2);side.translate(0,0,(CAPG.z0+CAPG.z1)/2);
+  const top=new THREE.RingGeometry(0.01,CAPG.r,160,40);top.translate(0,0,CAPG.z1);
+  const g=api.BGU.mergeGeometries([side.toNonIndexed(),top.toNonIndexed()]);
+  const p=g.attributes.position,n=p.count,W=[],X=[];let sideSum=0,sideN=0;
+  const lam=(P,nr,i,blade)=>{const a=LC[i][3],L=[15.6*Math.cos(a),15.6*Math.sin(a),LC[i][2]],d=[P[0]-L[0],P[1]-L[1],P[2]-L[2]],dd=Math.hypot(...d);
+    const ce=(d[0]*Math.cos(a)+d[1]*Math.sin(a))/dd,cr=-(d[0]*nr[0]+d[1]*nr[1]+d[2]*nr[2])/dd;if(ce<=0||cr<=0)return 0;
+    if(blade){// past the blade's rim: where the ray crosses r 29.8 it must be above z 381
+      const A=d[0]*d[0]+d[1]*d[1],B=2*(L[0]*d[0]+L[1]*d[1]),Cc=L[0]*L[0]+L[1]*L[1]-29.8*29.8,t=(-B+Math.sqrt(B*B-4*A*Cc))/(2*A);
+      if(t>0&&t<1&&L[2]+t*d[2]<381)return 0}
+    return ce*cr/(dd*dd)};
+  for(let v=0;v<n;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v),r=Math.hypot(x,y);let P,nr;
+    if(z>CAPG.z1-0.01){const k=Math.min(1,CAPG.ri/Math.max(r,0.01));P=[x*k,y*k,CAPG.zi];nr=[0,0,-1]}
+    else{P=[x/r*CAPG.ri,y/r*CAPG.ri,Math.min(CAPG.zi-0.3,Math.max(383.4,z))];nr=[-x/r,-y/r,0]}
+    const list=[],xl=[];let t=0;
+    for(let i=N-CAP;i<N;i++){const w=lam(P,nr,i,false);if(w>0){list.push(i,w);t+=w}}
+    for(let i=BODY-26;i<BODY;i++){const w=0.6*lam(P,nr,i,true);if(w>0)xl.push(i,w)}
+    if(z<CAPG.z1-0.01&&z>386){sideSum+=t;sideN++}
+    W.push(list);X.push(xl)}
+  const fill=0.25*sideSum/sideN/CAP;   // bounce light: every cap LED adds a little everywhere
+  for(const l of W)for(let i=N-CAP;i<N;i++){const j=l.indexOf(i);if(j>=0&&j%2===0)l[j+1]+=fill;else l.push(i,fill)}
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));g.userData.W=W;g.userData.X=X;g.userData.side=sideSum/sideN*1.25;return g;
 }
 const objs={};
-for(const p of PARTS){let g=p.id==='blade'?diffuserGeom():geom(bufs[p.id]);g.computeBoundingBox();
+for(const p of PARTS){let g=p.id==='blade'?diffuserGeom():p.id==='cap'?capGeom():geom(bufs[p.id]);g.computeBoundingBox();
   if(p.id==='leds'){const pos=g.attributes.position,col=new Float32Array(pos.count*3),idx=new Uint16Array(pos.count);
     for(let v=0;v<pos.count;v++){let best=0,bd=1e9;for(let i=0;i<N;i++){const d=(pos.getX(v)-LC[i][0])**2+(pos.getY(v)-LC[i][1])**2+(pos.getZ(v)-LC[i][2])**2;if(d<bd){bd=d;best=i}}idx[v]=best}
     g.setAttribute('color',new THREE.BufferAttribute(col,3));g.userData.idx=idx}
   const o=new THREE.Mesh(g,mats[p.kind](p));o.userData.part=p;
-  if(p.id==='blade'){o.renderOrder=2;   // the cap: lit by the top turn
-    const cg=new THREE.CylinderGeometry(DIFF.r,DIFF.r,3,72);cg.rotateX(Math.PI/2);cg.translate(0,0,DIFF.z1+1.5);
-    const cap=new THREE.Mesh(cg,mats.cap(p));cap.userData.part=p;o.add(cap);o.userData.cap=cap}
+  if(p.kind==='diffuser')o.renderOrder=2;
   (p.rig?G.hang:p.grass?G.pad:G.S).add(o);objs[p.id]=o;
   if(p.kind==='black'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:'#2a3a48',transparent:true,opacity:0.55}));e.userData.edge=1;o.add(e)}}
 // kit layout: each group stands on the floor in a row, in build order
@@ -437,15 +484,20 @@ function applyLight(){
   for(let v=0;v<li.length;v++){const i=li[v]*3;const on=LED[i]+LED[i+1]+LED[i+2]>0;
     lc.array[v*3]=on?SHOW(LED[i]):0.25;lc.array[v*3+1]=on?SHOW(LED[i+1]):0.24;lc.array[v*3+2]=on?SHOW(LED[i+2]):0.22}
   lc.needsUpdate=true;
-  // diffuser
-  const dg=objs.blade.geometry,W=dg.userData.W,dc=dg.attributes.color.array,gain=xr?0.35:0.75;
-  for(let v=0;v<W.length;v++){const l=W[v];let r=0,g=0,b=0;
-    for(let j=0;j<l.length;j+=2){const i=l[j]*3,w=l[j+1];r+=w*SHOW(LED[i]);g+=w*SHOW(LED[i+1]);b+=w*SHOW(LED[i+2])}
-    dc[v*3]=Math.min(1,BASE[0]+gain*r);dc[v*3+1]=Math.min(1,BASE[1]+gain*g);dc[v*3+2]=Math.min(1,BASE[2]+gain*b)}
-  dg.attributes.color.needsUpdate=true;
-  // cap and V: lit by the top turn
-  let cr=0,cg=0,cb=0;for(let i=N-CROWN;i<N;i++){cr+=SHOW(LED[i*3]);cg+=SHOW(LED[i*3+1]);cb+=SHOW(LED[i*3+2])}
-  cr/=CROWN;cg/=CROWN;cb/=CROWN;objs.blade.userData.cap.material.emissive.setRGB(cr*0.55,cg*0.55,cb*0.55);objs.v_mark.material.emissive.setRGB(cr*1.4,cg*1.4,cb*1.4);
+  // blade and cap: each vertex sums the LEDs that light it; through the open ring they light each other too
+  const open=!state.divider,top=xr?0.3:0.55;
+  const paint=(geo,gain)=>{const W=geo.userData.W,X=geo.userData.X,dc=geo.attributes.color.array;
+    for(let v=0;v<W.length;v++){let r=0,g=0,b=0;
+      for(const l of open?[W[v],X[v]]:[W[v]])for(let j=0;j<l.length;j+=2){const i=l[j]*3,w=l[j+1];r+=w*SHOW(LED[i]);g+=w*SHOW(LED[i+1]);b+=w*SHOW(LED[i+2])}
+      dc[v*3]=Math.min(1,BASE[0]+gain*r);dc[v*3+1]=Math.min(1,BASE[1]+gain*g);dc[v*3+2]=Math.min(1,BASE[2]+gain*b)}
+    geo.attributes.color.needsUpdate=true};
+  paint(objs.blade.geometry,top/objs.blade.geometry.userData.mid);
+  paint(objs.cap.geometry,0.45*top/objs.cap.geometry.userData.side);
+  // V: in the dim middle of the cap's top. Open ring: lit by both colours where they meet
+  let cr=0,cg=0,cb=0;for(let i=N-CAP;i<N;i++){cr+=SHOW(LED[i*3]);cg+=SHOW(LED[i*3+1]);cb+=SHOW(LED[i*3+2])}
+  cr/=CAP;cg/=CAP;cb/=CAP;objs.v_mark.material.emissive.setRGB(cr*0.06,cg*0.06,cb*0.06);
+  let br=0,bg=0,bb=0;for(let i=BODY-13;i<BODY;i++){br+=SHOW(LED[i*3]);bg+=SHOW(LED[i*3+1]);bb+=SHOW(LED[i*3+2])}
+  br/=13;bg/=13;bb/=13;objs.ring.material.emissive.setRGB(0.3*(br+cr),0.3*(bg+cg),0.3*(bb+cb));
   // the light it throws
   let ar=0,ag=0,ab=0;for(let i=0;i<N*3;i+=3){ar+=LED[i];ag+=LED[i+1];ab+=LED[i+2]}
   const s=Math.max(ar,ag,ab)/N;
@@ -459,14 +511,14 @@ function applyVis(){
   const onGrass=state.mount==='grass'&&!state.kit;grid.visible=!onGrass;gridG.visible=lawn.visible=onGrass;
   const lt=state.xray;if(lawn.material.transparent!==lt){lawn.material.transparent=lt;lawn.material.depthWrite=!lt;lawn.material.needsUpdate=true}lawn.material.opacity=lt?0.45:1;
   for(const p of PARTS){const o=objs[p.id];o.visible=visible(p);
-    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='blade')&&!(p.id==='leds'&&state.iso==='strip');
+    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='cap')&&!(p.id==='leds'&&state.iso==='strip');
     const shell=!p.ghost&&!p.rig&&p.kind!=='v';const xr=state.xray&&shell&&!state.kit;
     o.traverse(n=>{if(!n.material)return;const edge=n.userData.edge;
       let op=n.isMesh?1:0.55;   // the blade is drawn opaque: its colours are the glow you would see
       if(xr)op=n.isMesh?(p.kind==='diffuser'?0.35:0.14):0.22;
       if(iso)op=n.isMesh?0.07:0;
       const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;
-      n.material.depthWrite=edge||p.kind==='diffuser'?false:!(iso||xr);});}
+      n.material.depthWrite=edge?false:p.kind==='diffuser'?!tr:!(iso||xr);});}   // opaque glow hides the floor lines behind it
 }
 const thFall=()=>state.mount==='grass'?TH_G:TH_F;
 // how far the stick must rise, turned th about its foot edge, so no part of it goes through the floor
@@ -489,9 +541,9 @@ function pose(){
 function camPreset(){
   if(state.kit){const half=KIT_HALF,d=Math.max(700,half/Math.tan(cam.fov*D2R/2)/Math.min(cam.aspect,1.7));
     return [[-0.08*d,0.3*d+150,1.05*d+60],[0,125,60],[d*0.8,d*3]]}
-  if(state.mount==='rig')return [[-520,-110,1060],[0,-320,0],[1000,3600]];
-  if(state.mount==='grass')return [[-500,350,940],[40,195,0],[950,3300]];
-  return [[-470,330,900],[40,200,0],[900,3200]];
+  if(state.mount==='rig')return [[-540,-130,1120],[0,-345,0],[1000,3600]];
+  if(state.mount==='grass')return [[-520,370,1000],[40,215,0],[950,3300]];
+  return [[-490,350,960],[40,215,0],[900,3200]];
 }
 function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
 let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
@@ -520,13 +572,13 @@ function step(now){
     else if(d<Tf+3.9){state.tip=TF*(1-ease((d-Tf-3.0)/0.9));state.fallen=false;say('Stood up: ready when it is still for 1 s')}
     else{state.tip=0;anim=null;say('Ready')}
   }else if(anim.type==='swing'){    // slap: a sudden jump in spin, then a damped 1 Hz swing
-    const w=2*Math.PI*0.91,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
+    const w=2*Math.PI*0.86,A=30*D2R,tau=2.4,e=Math.exp(-d/tau);
     state.swing=A*e*Math.sin(w*d);const rate=Math.abs(A*e*(w*Math.cos(w*d)-Math.sin(w*d)/tau))/D2R;
     if(!anim.hit&&d>0.04){anim.hit=1;anim.lit?(setLook('hit',now),say(`HIT: spin jumped to ${Math.round(A*w/D2R)}°/s`,'hit')):say('Swinging, but it wasn\'t lit: no hit','ign')}
     else if(anim.hit&&d>1.2&&anim.lit)say(`Swinging ${rate.toFixed(0)}°/s: already counted`);
     if(d>6.5){state.swing=0;anim=null;say('Ready')}
   }else if(anim.type==='shake'){    // bar rattles at 6 Hz; the slow pendulum barely follows
-    const e=Math.exp(-d/0.7),w=2*Math.PI*0.91;
+    const e=Math.exp(-d/0.7),w=2*Math.PI*0.86;
     state.shakeY=7*e*Math.sin(2*Math.PI*6*d);state.swing=2.2*D2R*Math.exp(-d/2.2)*Math.sin(w*d);
     anim.peak=Math.max(anim.peak||0,Math.abs(2.2*w*Math.exp(-d/2.2)*Math.cos(w*d)));
     if(d<3.2)say(`Bar shake: the stick peaks at ${anim.peak.toFixed(0)}°/s. Ignored: a hit needs 70°/s.`,'ign');
@@ -542,6 +594,8 @@ $('#cols').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)re
 $$('[data-mount]').forEach(b=>b.addEventListener('click',()=>{if(state.mount===b.dataset.mount&&!state.kit)return;reset(now());state.mount=b.dataset.mount;state.kit=false;state.kitK=0;state.iso=null;sync(true)}));
 $('#kit').addEventListener('click',()=>{reset(now());state.kit=!state.kit;state.iso=null;anim={type:'kit',t0:now(),from:state.kitK,to:state.kit?1:0};sync(true)});
 $('#xray').addEventListener('change',e=>{state.xray=e.target.checked;sync()});
+$('#divider').addEventListener('change',e=>{state.divider=e.target.checked;if(state.iso==='divider'||state.iso==='ring')state.iso=null;sync()});
+$('#capcols').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;state.capChoice=+b.dataset.c;renderSide();});
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.iso=state.iso===b.dataset.id?null:b.dataset.id;sync();});
 $('#count').addEventListener('click',()=>{const t=now();reset(t);pose();const k=pickColor();state.last=k;state.target=TARGETS[k][1];state.targetName=TARGETS[k][0];
   state.drill=true;setLook('countdown',t);say('Countdown: 3, 2, 1')});
@@ -567,7 +621,7 @@ R.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX
 function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);bloom.setSize(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();}
 const ro=new ResizeObserver(()=>{size();if(state.kit&&!ct)frameCam()});ro.observe(view);size();
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-window.__ls3={state,setLook,now};   // for scripted screenshots
+window.__ls3={state,setLook,now,cam,ctl,sync,objs,scene};   // for scripted screenshots
 function frame(t){
   if(ct){const k=Math.min(1,(t-ct.s)/ct.d),e=ease(k);cam.position.lerpVectors(ct.p0,ct.p1,e);ctl.target.lerpVectors(ct.t0v,ct.t1,e);if(k>=1)ct=null}
   if(anim?.type==='kit'){const k=reduce?1:Math.min(1,(t-anim.t0)/1100);state.kitK=anim.from+(anim.to-anim.from)*ease(k);if(k>=1)anim=null;pose()}

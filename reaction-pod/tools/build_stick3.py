@@ -21,8 +21,9 @@ SCAD = os.path.join(ROOT, "stick3", "stick3.scad")
 STL = os.path.join(ROOT, "stick3", "stl", "print")
 MESH = os.path.join(ROOT, "stick3", "mesh")
 
-PRINT = ["hilt", "dish", "lid", "core", "blade", "foot", "clip_test", "glow_test", "lock_test"]
-VIEW = ["hilt", "dish", "lid", "core", "blade", "v_mark", "foot",
+PRINT = ["hilt", "dish", "lid", "core", "crown", "blade", "cap", "divider", "ring", "foot",
+         "clip_test", "glow_test", "lock_test"]
+VIEW = ["hilt", "dish", "lid", "core", "crown", "blade", "cap", "divider", "ring", "v_mark", "foot",
         "bank", "plug", "board", "usb_joint", "imu", "switchbox", "socket", "strip", "leds", "magnets", "screws",
         "pad", "pad_washer", "staples", "rig_bar", "rig_carabiner", "rig_cord"]
 

@@ -15,6 +15,7 @@ g++ -std=gnu++17 -fsyntax-only -Wall -Wextra -Wno-unused-parameter -Imock -x c++
   - It also covers tuning, the LED current cap, the drill and the messages.
   - The motion sensor is simulated: a stick that tips over, and a pendulum on the rig. The simulation adds sensor noise, gyro bias and the MPU-6050's 42 Hz filter.
 - `test_looks.cpp` tests `looks.h`, what the 144-LED spiral shows: idle, target, countdown, hit, miss and the warnings.
+  - It checks the three zones: the blade (LEDs 0-128), the 2 dark LEDs at the disc and the cap (131-143) in its own colour.
   - It also checks the target colours: none can be mistaken for hit green, miss red or countdown orange, and "mix" never repeats a colour.
   - It checks that no frame goes over the current cap, and prints the power bank run times.
 - The last two lines compile-check the sketches against `mock/`, small stand-ins for the ESP32 Arduino headers.

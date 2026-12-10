@@ -2,8 +2,11 @@
 // it is unit-tested on a PC (../test/test_looks.cpp).
 //
 // The strip is one uncut 1 m strip wound in a spiral with its input at the
-// bottom: LED 0 is the lowest, the last LED the highest, and the last
-// `crown` LEDs make the top turn of the spiral.
+// bottom: LED 0 is the lowest, the last LED the highest. From the bottom:
+//   the blade:  every LED up to the disc between the blade and the cap
+//   the gap:    the `gap` LEDs at the disc, always dark
+//   the cap:    the top `cap` LEDs, the last part-turn of the spiral, inside the cap.
+// The cap has a colour of its own (config.h CAP_COLOR).
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -33,6 +36,12 @@ static const NamedColor TARGETS[] = {
 };
 const int NTARGETS = sizeof(TARGETS) / sizeof(TARGETS[0]);
 const int MIX = NTARGETS;   // the colour choice that means "mix"
+
+// The cap's colour: one of the target colours, or (any other setting) the
+// same as the blade's target colour.
+inline Rgb capColor(int setting, Rgb target) {
+    return setting >= 0 && setting < NTARGETS ? TARGETS[setting].c : target;
+}
 
 // The colour index for the next target. `last` is the previous one, so mix
 // never shows the same colour twice in a row.
@@ -73,6 +82,7 @@ struct View {
     uint32_t t = 0;          // ms since the look started
     uint32_t now = 0;        // ms clock, for the idle animations
     Rgb target = CYAN;
+    Rgb cap = TARGETS[3].c;  // the cap's own colour
     float left = 1;          // target: share of its time left, 1 at the start, 0 at the end
     bool imuOk = true;
     bool fallen = false;     // lying down when nobody hit it: stand me up
@@ -91,8 +101,9 @@ inline float pulse(uint32_t t, uint32_t period) {
 class Frame {
   public:
     uint8_t *rgb;
-    int n, crown;
-    Frame(uint8_t *buf, int leds, int crownLeds) : rgb(buf), n(leds), crown(crownLeds) {}
+    int n, cap, gap;
+    Frame(uint8_t *buf, int leds, int capLeds, int gapLeds) : rgb(buf), n(leds), cap(capLeds), gap(gapLeds) {}
+    int blade() const { return n - cap - gap; }   // LEDs 0 .. blade()-1 light the blade
     void clear() { memset(rgb, 0, (size_t)n * 3); }
     void set(int i, Rgb c, float k) {
         if (i < 0 || i >= n) return;
@@ -104,23 +115,23 @@ class Frame {
     }
     void range(int a, int b, Rgb c, float k) { for (int i = a; i < b; i++) set(i, c, k); }   // LEDs a to b-1
     void fill(Rgb c, float k) { range(0, n, c, k); }
-    void crownRing(Rgb c, float k) { range(n - crown, n, c, k); }
+    void capRing(Rgb c, float k) { range(n - cap, n, c, k); }
+    void darkGap() { range(blade(), n - cap, Rgb{0, 0, 0}, 0); }
 };
 
-inline void render(Frame &f, const View &v) {
-    f.clear();
+inline void renderLook(Frame &f, const View &v) {
     const uint32_t t = v.t, now = v.now;
-    const int body = f.n - f.crown;
+    const int body = f.blade();
     if (!v.imuOk) {                                   // no motion sensor: blink magenta
         if ((now / 300) % 2) f.fill(MAGENTA, 0.15f);
         return;
     }
     switch (v.look) {
     case L_TARGET: {
-        // The spiral drains from the top as the time runs out. The top turn stays lit.
+        // The blade drains from the top as the time runs out. The cap stays lit in its own colour.
         int lit = (int)ceilf(body * clamp01(v.left));
         f.range(0, lit, v.target, 1);
-        f.crownRing(v.target, 1);
+        f.capRing(v.cap, 1);
         break;
     }
     case L_HIT: f.fill(GREEN, 1.0f - 0.5f * clamp01(t / 450.0f)); break;
@@ -128,12 +139,15 @@ inline void render(Frame &f, const View &v) {
         if ((t / 140) % 2 == 0) f.fill(RED, 1);
         break;
     case L_COUNTDOWN: {
-        // 3, 2, 1: the whole spiral, then the lower two thirds, then the lower third, each a fading pulse
+        // 3, 2, 1: the whole blade, then its lower two thirds, then its lower third, each a fading
+        // pulse. The cap pulses with each count.
         uint32_t s = t / 1000;
         if (s > 2) s = 2;
-        int top = f.n - (int)(s * f.n / 3);
+        int top = body - (int)(s * body / 3);
         uint32_t ms = t % 1000;
-        f.range(0, top, ORANGE, ms < 600 ? 1.0f - ms / 600.0f : 0);
+        float k = ms < 600 ? 1.0f - ms / 600.0f : 0;
+        f.range(0, top, ORANGE, k);
+        f.capRing(ORANGE, k);
         break;
     }
     case L_DONE: f.fill(GREEN, pulse(t, 800)); break;
@@ -155,15 +169,21 @@ inline void render(Frame &f, const View &v) {
                 f.fill(AMBER, 0.25f);                                // stand me up
             }
         } else if (v.moving) {
-            f.crownRing(CYAN, 0.08f);                                // being set out: no warning yet
+            f.capRing(v.cap, 0.12f);                                 // being set out: no warning yet
         } else if (v.leaning) {
             if ((now / 700) % 2) f.fill(AMBER, 0.2f);
         } else if (v.drill) {
-            f.crownRing(CYAN, 0.06f);                                // waiting its turn
+            f.capRing(v.cap, 0.10f);                                 // waiting its turn
         } else {
-            f.crownRing(CYAN, 0.02f + 0.06f * pulse(now, 3000));     // idle: the top turn breathes slowly
+            f.capRing(v.cap, 0.03f + 0.09f * pulse(now, 3000));      // idle: the cap breathes slowly
         }
     }
+}
+
+inline void render(Frame &f, const View &v) {
+    f.clear();
+    renderLook(f, v);
+    f.darkGap();
 }
 
 }  // namespace ls

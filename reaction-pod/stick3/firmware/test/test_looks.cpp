@@ -22,9 +22,9 @@ static int failures = 0, checks = 0;
         }                                                                  \
     } while (0)
 
-static const int N = NUM_LEDS, CR = CROWN_LEDS;
+static const int N = NUM_LEDS, CAP = CAP_LEDS, GAP = GAP_LEDS, BODY = N - CAP - GAP;
 static uint8_t buf[N * 3];
-static Frame f(buf, N, CR);
+static Frame f(buf, N, CAP, GAP);
 
 static bool lit(int i) { return buf[i * 3] || buf[i * 3 + 1] || buf[i * 3 + 2]; }
 static int countLit(int a = 0, int b = N) {
@@ -55,14 +55,21 @@ static View base(Look l, uint32_t t) {
 static void testLayout() {
     printf("layout\n");
     CHECK(N == 144, "one 1 m strip of 144/m");
-    CHECK(CR >= 12 && CR <= 14, "the crown is the top turn (12.6 LEDs a turn on the slim core): %d LEDs", CR);
-    // idle lights only the top turn
+    CHECK(CAP == 13 && GAP == 2 && BODY == 129, "blade 0-128, dark 129-130, cap 131-143 (stick3.scad info)");
+    // idle lights only the cap
     View v = base(L_IDLE, 0);
     for (uint32_t now = 0; now < 6000; now += 50) {
         v.now = now;
         render(f, v);
-        CHECK(countLit(0, N - CR) == 0, "idle: nothing below the crown at %u ms", now);
+        CHECK(countLit(0, N - CAP) == 0, "idle: nothing below the cap at %u ms", now);
+        CHECK(countLit(N - CAP, N) == CAP, "idle: the whole cap glows at %u ms", now);
     }
+    // the cap's colour
+    CHECK(DEFAULT_COLOR >= 0 && CAP_COLOR >= 0 && CAP_COLOR <= NTARGETS, "cap colour setting in range");
+    Rgb x = {1, 2, 3};
+    Rgb c3 = capColor(3, x), c5 = capColor(NTARGETS, x);
+    CHECK(c3.r == TARGETS[3].c.r && c3.g == TARGETS[3].c.g && c3.b == TARGETS[3].c.b, "cap colour 3 is pink");
+    CHECK(c5.r == 1 && c5.g == 2 && c5.b == 3, "cap colour 5 follows the blade");
 }
 
 static void testTarget() {
@@ -70,18 +77,21 @@ static void testTarget() {
     Rgb c = TARGETS[2].c;
     View v = base(L_TARGET, 0);
     v.target = c;
+    v.cap = TARGETS[4].c;
     v.left = 1;
     render(f, v);
-    CHECK(countLit() == N, "full time left: every LED lit (%d)", countLit());
-    CHECK(is(0, c, 1) && is(N - 1, c, 1), "in the target colour");
+    CHECK(countLit() == N - GAP, "full time left: every LED lit but the dark gap (%d)", countLit());
+    CHECK(countLit(BODY, N - CAP) == 0, "the gap at the disc stays dark");
+    CHECK(is(0, c, 1) && is(BODY - 1, c, 1), "the blade in the target colour");
+    CHECK(is(N - CAP, TARGETS[4].c, 1) && is(N - 1, TARGETS[4].c, 1), "the cap in its own colour");
     v.left = 0.5f;
     render(f, v);
-    int body = N - CR;
-    CHECK(countLit(0, body) == (body + 1) / 2, "half the time: lower half of the spiral (%d of %d)", countLit(0, body), body);
-    CHECK(countLit(N - CR, N) == CR, "half the time: crown still lit");
+    int body = BODY;
+    CHECK(countLit(0, body) == (body + 1) / 2, "half the time: lower half of the blade (%d of %d)", countLit(0, body), body);
+    CHECK(countLit(N - CAP, N) == CAP, "half the time: cap still lit");
     v.left = 0;
     render(f, v);
-    CHECK(countLit(0, body) == 0 && countLit(N - CR, N) == CR, "no time left: only the crown");
+    CHECK(countLit(0, body) == 0 && countLit(N - CAP, N) == CAP, "no time left: only the cap");
     v.left = -0.3f;
     render(f, v);
     CHECK(countLit(0, body) == 0, "overdue: clamps");
@@ -102,15 +112,16 @@ static void testCountdown() {
     for (int s = 0; s < 3; s++) {
         View v = base(L_COUNTDOWN, s * 1000 + 50);
         render(f, v);
-        tops[s] = countLit();
-        CHECK(countLit(tops[s], N) == 0, "second %d: a solid bar from the bottom", s + 1);
+        tops[s] = countLit(0, BODY);
+        CHECK(countLit(tops[s], BODY) == 0 && countLit(BODY, N - CAP) == 0, "second %d: a solid bar from the bottom", s + 1);
         CHECK(is(0, ORANGE, 1.0f - 50 / 600.0f), "second %d: orange, bright at the start", s + 1);
+        CHECK(countLit(N - CAP, N) == CAP && is(N - 1, ORANGE, 1.0f - 50 / 600.0f), "second %d: the cap pulses too", s + 1);
         View d = base(L_COUNTDOWN, s * 1000 + 700);
         render(f, d);
         CHECK(countLit() == 0, "second %d: dark gap before the next count", s + 1);
     }
-    CHECK(tops[0] == N && tops[1] == N - N / 3 && tops[2] == N - 2 * N / 3, "3, 2, 1: %d, %d, %d LEDs", tops[0], tops[1],
-          tops[2]);
+    CHECK(tops[0] == BODY && tops[1] == BODY - BODY / 3 && tops[2] == BODY - 2 * BODY / 3, "3, 2, 1: %d, %d, %d LEDs",
+          tops[0], tops[1], tops[2]);
     CHECK(expire(L_COUNTDOWN, 2999, false) == L_COUNTDOWN && expire(L_COUNTDOWN, 3001, false) == L_IDLE,
           "lasts 3 s");
 }
@@ -119,25 +130,25 @@ static void testFlashes() {
     printf("hit, miss and the rest\n");
     View v = base(L_HIT, 0);
     render(f, v);
-    CHECK(countLit() == N && is(0, GREEN, 1), "hit: whole spiral green");
+    CHECK(countLit() == N - GAP && is(0, GREEN, 1) && is(N - 1, GREEN, 1), "hit: blade and cap green");
     CHECK(expire(L_HIT, 451, false) == L_IDLE, "hit ends after 450 ms");
     CHECK(expire(L_HIT, 451, true) == L_TARGET, "back to the target if one is lit");
     v = base(L_MISS, 0);
     render(f, v);
-    CHECK(countLit() == N && is(0, RED, 1), "miss: red");
+    CHECK(countLit() == N - GAP && is(0, RED, 1), "miss: red");
     v.t = 150;
     render(f, v);
     CHECK(countLit() == 0, "miss: blinks");
     v = base(L_SHOW, 100);
     v.target = TARGETS[3].c;
     render(f, v);
-    CHECK(countLit() == N && is(0, TARGETS[3].c, 0.8f), "colour preview shows the picked colour");
+    CHECK(countLit() == N - GAP && is(0, TARGETS[3].c, 0.8f), "colour preview shows the picked colour");
     CHECK(expire(L_SHOW, 1201, false) == L_IDLE, "preview ends");
     v = base(L_IDLE, 0);
     v.imuOk = false;
     v.now = 301;
     render(f, v);
-    CHECK(countLit() == N && is(0, MAGENTA, 0.15f), "no sensor: magenta blink");
+    CHECK(countLit() == N - GAP && is(0, MAGENTA, 0.15f), "no sensor: magenta blink");
     v.now = 0;
     v.look = L_TARGET;
     render(f, v);
@@ -150,7 +161,7 @@ static void testStates() {
     v.fallen = true;
     v.now = 400;
     render(f, v);
-    CHECK(countLit() == N && is(0, AMBER, 0.25f), "fallen: amber blink");
+    CHECK(countLit() == N - GAP && is(0, AMBER, 0.25f), "fallen: amber blink");
     v.stillFor = 31000;
     v.now = 6000;
     render(f, v);
@@ -161,16 +172,16 @@ static void testStates() {
     v.drill = true;
     v.now = 400;
     render(f, v);
-    CHECK(countLit() == N, "in a drill it keeps asking to be stood up");
+    CHECK(countLit() == N - GAP, "in a drill it keeps asking to be stood up");
     v = base(L_IDLE, 0);
     v.moving = true;
     render(f, v);
-    CHECK(countLit(0, N - CR) == 0 && countLit(N - CR, N) == CR, "moving: dim crown only");
+    CHECK(countLit(0, N - CAP) == 0 && countLit(N - CAP, N) == CAP, "moving: dim cap only");
     v = base(L_IDLE, 0);
     v.leaning = true;
     v.now = 700;
     render(f, v);
-    CHECK(countLit() == N && is(0, AMBER, 0.2f), "leaning: amber blink");
+    CHECK(countLit() == N - GAP && is(0, AMBER, 0.2f), "leaning: amber blink");
 }
 
 static void testColors() {
@@ -213,6 +224,7 @@ static void testPower() {
                 v.target = TARGETS[ci].c;
                 v.left = 1;
                 render(f, v);
+                CHECK(countLit(BODY, N - CAP) == 0, "look %d: the gap stays dark", l);
                 float ma = cappedMa();
                 if (ma > worst) worst = ma;
                 CHECK(ma <= LED_MAX_MA + 1, "look %d colour %d t %u: %.0f mA", l, ci, t, ma);
