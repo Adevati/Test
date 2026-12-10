@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Light Stick v3 shopping list</title>
+<title>Light Sticks shopping list</title>
 <meta name="claude:search" content="A tick-off shopping list for building two plug-together LED light sticks: an LED board, motion sensor, LED strip, power bank, cables, hardware and filament, with prices and what to check on each listing. You tick items as they arrive, hide ticked ones and copy what is left. A dark parts checklist or bill of materials.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600&display=swap" rel="stylesheet">
@@ -61,8 +61,9 @@ footer{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var
 </head>
 <body>
 <main>
-  <h1>Light Stick v3 shopping list</h1>
-  <p class="lede">Everything for two plug-together v3 sticks: about <b>$180–205</b> for what they need, or about $215–235 with the optional charging sockets and grass hold-down. Filament is extra. No soldering, so no soldering kit. You already have the carabiners, straps, paracord, chargers, screwdrivers and printer, so they aren't listed.</p>
+  <h1>Light Sticks shopping list</h1>
+  <p class="lede">The sticks only: two plug-together v3 sticks with the 2.5 in blade and the glowing cap. Nothing for the timing gate. About <b>$180–205</b> for what they need, or about $215–235 with the optional charging sockets and grass hold-down. Filament is extra. No soldering, so no soldering kit. You already have the carabiners, straps, paracord, chargers, screwdrivers and printer, so they aren't listed.</p>
+  <p class="lede">Your old cart from the v2 design still has parts this build doesn't use: the last section lists what to take out.</p>
   <div class="warn">
     <b>Before you pay:</b> I could only see search results, not Amazon's or Adafruit's own pages. Check each Amazon item in the cart:
     <ul><li>delivery <b>by Dec 13</b> or sooner</li><li><b>"Ships from Amazon"</b></li></ul>
@@ -78,7 +79,7 @@ footer{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var
   </div>
   <p class="sub" id="note" role="status" aria-live="polite"></p>
   <div id="list"></div>
-  <footer>The same list, with more detail, is in <code>stick3/SHOPPING.md</code>. The build guide is <code>stick3/README.md</code>. Not needed for v3: the XIAOs, 18650 cells, GY-521s, rockers, resistors, soldering kit, wire, heat-shrink, PVC and clear PETG from the v2 list (the timing gate still needs some of them). Ticks are saved in this browser only.</footer>
+  <footer>The same list, with more detail, is in <code>stick3/SHOPPING.md</code>. The build guide is <code>stick3/README.md</code>. Ticks are saved in this browser only.</footer>
 </main>
 <script>
 {
@@ -91,22 +92,34 @@ const SECTIONS=[
   {n:'2 × USB-C round panel-mount extension, 30 cm (4218)',u:'https://www.adafruit.com/product/4218',p:'$9.95 each',d:'The charging socket on the back of the hilt: charge without opening the stick. <b>To save $20,</b> skip it and charge with the dish off (4 screws).',opt:1}]},
  {id:'amz',t:'From Amazon: electronics',sub:'About $86–109. Check each listing: delivery <b>by Dec 13</b> and <b>"Ships from Amazon"</b>.',items:[
   {n:'BTF-LIGHTING WS2812B, 1 m × 2',u:AZ('B01CDTEJR0'),p:'$16–22 each',d:'Choose <b>144 LEDs/m, 1 m, IP30, 5 V</b>. Not "ECO". <b>White PCB</b> if offered: it reflects light back out, for a brighter, more even glow. <b>Don\'t cut it.</b>',chk:1},
-  {n:'Anker 321 power bank (PowerCore 5K) × 2',u:S('Anker 321 PowerCore 5K'),p:'$16–20 each',d:'Check: <b>5000 mAh, about 97 × 46 × 22 mm</b>, a USB-A and a USB-C port. The hilt is made for that size.',chk:1},
+  {n:'Anker 321 power bank (PowerCore 5K) × 2',u:S('Anker 321 PowerCore 5K'),p:'$16–20 each',d:'Check: <b>5000 mAh, about 97 × 46 × 22 mm</b>, a USB-A and a USB-C port. The hilt is made for that size. <b>Sold by Anker or Amazon, new:</b> not "renewed", and not from another seller. Anker recalled one batch of this model in 2024, made in March and April 2023, for cells that could overheat (<a href="https://www.androidauthority.com/anker-321-power-bank-recall-3450049/">Android Authority</a>). New stock should be fine, but the day they arrive, check each serial number on Anker\'s recall form, and send back any that it flags. If it\'s only sold by other sellers, don\'t buy it: tell me, and I\'ll fit the hilt to another bank.',chk:1},
   {n:'Short USB-A extension with an on/off switch, 2-pack',u:S('usb a extension cable on off switch short'),p:'$7–9',d:'The power switch. Box about <b>36 × 12 × 14 mm</b> or smaller, cable <b>30 cm or shorter</b>.',chk:1},
   {n:'Short USB-A to USB-C cable, right-angle C end, 2-pack',u:S('short usb a to usb c cable right angle 2 pack'),p:'$8',d:'15–30 cm. The right-angle end fits whichever edge the board\'s socket is on. A <b>data</b> cable, not charge-only.',chk:1},
   {n:'3-pin JST SM pigtails',u:S('BTF-LIGHTING JST SM 3 pin pigtail'),p:'$7–8',d:'One clicks into each strip. Get a pack with both halves.'}]},
  {id:'hw',t:'Hardware',sub:'The screws and zip ties are needed, about $8. The rest is only for the grass pad.',items:[
-  {n:'10 × 3 mm disc magnets',u:S('10mm x 3mm neodymium disc magnets'),p:'$8',d:'<b>Grass pad only:</b> 3 a stick, to hold it on the pad in wind (38 km/h instead of 28). Any grade. The size must be exactly 10 × 3 mm.',opt:1},
+  {n:'10 × 3 mm disc magnets',u:S('10mm x 3mm neodymium disc magnets'),p:'$8',d:'<b>Grass pad only:</b> 3 a stick, to hold it on the pad in wind (32 km/h instead of 25). Any grade: your 50-pack pick is fine. The size must be exactly 10 × 3 mm.',opt:1},
   {n:'6 in 11-gauge landscape staples',u:AZ('B09SYY7992'),p:'$6.50',d:'<b>Grass pad only:</b> 3 per pad. Or any garden centre.',opt:1},
-  {n:'Small zip ties, 100 mm × 2.5 mm',u:null,p:'$3–5',d:'4 a stick: 2 for the USB joint, 1 for the switch, 1 for the sensor.'},
-  {n:'14 × M3 × 10 pan-head screws (hardware store)',u:null,p:'$3–5',d:'6 a stick (4 for the dish, 2 for the lid) and 2 spare. Metric bins, M3-0.5.'},
+  {n:'Small zip ties, 100 mm × 2.5 mm',u:null,p:'$3–5',d:'4 a stick: 2 for the USB joint, 1 for the switch, 1 for the sensor. Skip if you have some.'},
+  {n:'14 × M3 × 10 pan-head screws (hardware store)',u:null,p:'$3–5',d:'6 a stick (4 for the dish, 2 for the lid) and 2 spare. Metric bins, M3-0.5. If you already bought some with the gate\'s 8, you need 14 on top of those.'},
   {n:'2 × ½ × 2 in zinc fender washers (hardware store)',u:null,p:'',d:'<b>Grass pad only,</b> with the magnets: 1 per pad. <b>Not stainless:</b> take a magnet.',chk:1,opt:1}]},
  {id:'fil',t:'Filament',sub:'Not in the total. The stock 0.4 mm nozzle prints all of it.',items:[
-  {n:'Black PETG, 1 kg',u:null,p:'$15',d:'About 400 g for the hilts, dishes, lids and dividers, and 120 g for two grass pads.'},
-  {n:'Natural PETG, 1 kg',u:null,p:'$15–20',d:'About 480 g for the blades, caps, cores and crowns, with the test pieces. <b>Natural, not clear:</b> undyed PETG prints milky and spreads the light into a glow. Swap any clear PETG in your cart for it.',chk:1},
-  {n:'White PETG',u:null,p:'',d:'Only if the glow test shows the bands more than you like. Try a glow test in it if you have some.',opt:1},
-  {n:'TPU 95A',u:null,p:'',d:'A few grams for the two foot rings. Any brand.'},
-  {n:'Glue stick',u:null,p:'$2',d:'For the build plate.'}]}
+  {n:'Elegoo black PETG, 1 kg (your pick)',u:null,p:'$15',d:'About 400 g for the hilts, dishes, lids and dividers, and 120 g for two grass pads. One spool covers it. The gate boxes are white, so they don\'t use this.'},
+  {n:'Natural PETG, 1 kg',u:null,p:'$15–20',d:'About 480 g for the blades, caps, cores and crowns, with the test pieces. <b>Natural, not clear:</b> undyed PETG prints milky and spreads the light into a glow. Look for "natural" in the colour name. This replaces the Elegoo clear PETG in your old cart.',chk:1},
+  {n:'Sunlu TPU 95A (your pick)',u:null,p:'$20',d:'A few grams for the two foot rings. Check it says <b>95A</b>. Skip it if it came with the gate order.'},
+  {n:'Glue stick',u:null,p:'$2',d:'For the build plate.'},
+  {n:'White PETG',u:null,p:'',d:'Only if the glow test shows the bands more than you like. If you bought Sunlu white PETG for the gate boxes, use that for a second glow test.',opt:1},
+  {n:'Spare 0.4 mm Adventurer 5M nozzle',u:AZ('B0D4YJM7FS'),p:'$10',d:'Insurance if the year-old nozzle is partly clogged. Don\'t buy 0.6 mm or hardened.',opt:1}]},
+ {id:'out',t:'Take out of your old cart',sub:'The v2 design\'s parts. The v3 sticks don\'t use any of them, and the new gate doesn\'t either. Tick each one as you remove it. If any already arrived, send it back unopened.',items:[
+  {n:'Seeed XIAO ESP32-C3, 3-pack',u:null,p:'−$18',x:1,d:'The Sparkle Motion replaces it.'},
+  {n:'XINLANTECH 18650 cells, 2-pack',u:null,p:'−$15–20',x:1,d:'The Anker power bank replaces them.'},
+  {n:'HiLetgo GY-521 sensors, 3-pack',u:null,p:'−$6',x:1,d:'The Adafruit MPU-6050 replaces them.'},
+  {n:'KCD11 rocker switches',u:null,p:'−$7',x:1,d:'The USB switch cable replaces them.'},
+  {n:'Resistor kit',u:null,p:'−$8',x:1},
+  {n:'26 AWG and 22 AWG silicone wire, heat-shrink',u:null,p:'−$27',x:1},
+  {n:'Gorilla epoxy, thin CA glue, foam tape',u:null,p:'−$14+',x:1},
+  {n:'WEP 926LED soldering station, HUAREW solder, flux pen',u:null,p:'',x:1,d:'Nothing in the sticks or the gate needs soldering now.'},
+  {n:'Elegoo clear PETG',u:null,p:'−$15',x:1,d:'Natural PETG, above, instead.'},
+  {n:'Hardware store: ¾ in PVC, M3 × 35 screws and nuts',u:null,p:'',x:1}]}
 ];
 const KEY='ls-shop-v3';let ticked={};
 try{ticked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ticked={}}
@@ -114,7 +127,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticked))}catch(e){}}
 const id=(s,i)=>s.id+'-'+i;
 const link=(t,u)=>u?`<a href="${u}">${t}</a>`:t;
 function itemHTML(s,it,i){
-  const k=id(s,i),tags=(it.chk?'<span class="tag chk">check listing</span>':'')+(it.sh?'<span class="tag">shared</span>':'')+(it.opt?'<span class="tag">optional</span>':'');
+  const k=id(s,i),tags=(it.chk?'<span class="tag chk">check listing</span>':'')+(it.sh?'<span class="tag">shared</span>':'')+(it.opt?'<span class="tag">optional</span>':'')+(it.x?'<span class="tag">take out</span>':'');
   const backs=(it.b||[]).map(([t,u])=>`<li>Backup: ${link(t,u)}</li>`).join('');
   return `<div class="item${ticked[k]?' done':''}" data-k="${k}"><label><input type="checkbox" id="c-${k}"${ticked[k]?' checked':''} aria-label="${it.n.replace(/"/g,'&quot;')}">
   <div><span class="name">${link(it.n,it.u)}</span> ${it.p?`<span class="price">${it.p}</span>`:''}${tags}</div></label>

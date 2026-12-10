@@ -75,6 +75,8 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 
 Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one power bank before you print anything big. If anything fails, the sealed set and the Amazon parts can still go back.
 
+**First, check both power banks' serial numbers** on Anker's recall form. Anker recalled one batch of the 321 in 2024, made in March and April 2023 ([Android Authority](https://www.androidauthority.com/anker-321-power-bank-recall-3450049/)). New stock should be fine. Send back any bank it flags.
+
 ### Set up the Arduino IDE (once)
 
 1. Install the [Arduino IDE 2](https://www.arduino.cc/en/software).

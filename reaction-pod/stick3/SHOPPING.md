@@ -1,6 +1,8 @@
 # Shopping list: 2 Light Sticks v3
 
-Everything for two v3 sticks: the plug-together electronics, the hardware and the filament. There's **no soldering** in this build, so there's no soldering kit on this list.
+Everything for two v3 sticks (the 2.5 in blade with the glowing cap): the plug-together electronics, the hardware and the filament. Nothing for the timing gate. There's **no soldering** in this build, so there's no soldering kit on this list.
+
+Your old cart from the v2 design still has parts this build doesn't use: [section 5](#5-take-out-of-your-old-cart) lists them.
 
 **Total: about $180–205 for both sticks** for what they need, plus filament. The charging sockets ($20) and the grass hold-down (about $16) are optional and bring it to about $215–235. Prices are estimates and move about.
 
@@ -46,6 +48,9 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 - [ ] **Anker 321 power bank (PowerCore 5K) × 2:** [search](https://www.amazon.com/s?k=Anker+321+PowerCore+5K), about $16–20 each
   - Check: **5000 mAh**, about **97 × 46 × 22 mm** ([Anker specs](https://service.anker.com/product-description/a085g000004xeYYAAY)), with a USB-A port and a USB-C port.
   - The hilt is made for that size. A different bank won't fit.
+  - **Buy it new, sold by Anker or Amazon:** not "renewed", and not from another seller.
+  - Anker recalled one batch of this model in 2024, made in March and April 2023, because the cells could overheat ([Android Authority](https://www.androidauthority.com/anker-321-power-bank-recall-3450049/), [Health Canada](https://recalls-rappels.canada.ca/en/alert-recall/anker-321-power-banks-powercore-5k-recalled-due-potential-fire-hazard)). New stock should be fine. The day they arrive, check each serial number on Anker's recall form, and send back any it flags.
+  - If only other sellers have it, don't buy it: tell me, and I'll fit the hilt to another bank.
 - [ ] **Short USB-A extension with an on/off switch, 2-pack:** [search](https://www.amazon.com/s?k=usb+a+extension+cable+on+off+switch+short), about $7–9
   - The stick's power switch. A push button in a small box on the cable.
   - Check: the box is about **36 × 12 × 14 mm** or smaller, and the cable is **30 cm (1 ft) or shorter**.
@@ -70,7 +75,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 - [ ] **Small zip ties, about 100 mm (4 in) long and 2.5 mm wide:** about $3–5
   - 4 per stick: 2 for the USB joint, 1 for the switch and 1 for the sensor. Take spares.
 - From the hardware store, the metric bins (M3-0.5 thread):
-  - [ ] **14 × M3 × 10 mm Phillips pan-head screws:** 6 per stick and 2 spare (4 hold the dish, 2 hold the lid). About $3–5.
+  - [ ] **14 × M3 × 10 mm Phillips pan-head screws:** 6 per stick and 2 spare (4 hold the dish, 2 hold the lid). About $3–5. If you already bought some with the gate's 8, you need 14 on top of those.
   - [ ] *Grass pad only:* **2 × ½ in × 2 in zinc-plated steel fender washers,** 1 per grass pad. **Not stainless:** take a magnet to the store. It must snap on hard.
 
 **Hardware: about $8 for the screws and zip ties,** and about $16 more for the grass pad's magnets, staples and washers.
@@ -81,24 +86,28 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 
 Not in the total. The stock 0.4 mm nozzle prints all of it.
 
-- [ ] **Black PETG, 1 kg:** about $15. The sticks use about 400 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more.
+- [ ] **Elegoo black PETG, 1 kg (your pick):** about $15. The sticks use about 400 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more. The gate boxes are white, so they don't use it.
 - [ ] **Natural PETG, 1 kg:** about $15–20. The blades, caps, cores and crowns use about 480 g, with the test pieces and the open rings.
   - **Natural, not clear.** Natural PETG is undyed and prints milky, which is what spreads the light into a glow. Look for "natural" in the colour name. Crystal-clear or "transparent" PETG prints more see-through, so the strip would show.
-  - If clear PETG is already in your cart, swap it.
-- [ ] **White PETG:** only if the glow test shows the bands more than you like. It spreads the light more than natural. If you already have some, print a second glow test in it and compare.
-- [ ] **TPU 95A:** a few grams, for the two foot rings. Any brand.
+  - It replaces the Elegoo clear PETG in your old cart.
+- [ ] **Sunlu TPU 95A (your pick):** about $20. A few grams, for the two foot rings. Skip it if it came with the gate order.
 - [ ] **A glue stick,** for the build plate.
+- [ ] *Optional:* **White PETG,** only if the glow test shows the bands more than you like. If you bought Sunlu white PETG for the gate boxes, use that for a second glow test.
+- [ ] *Optional:* **Spare 0.4 mm Adventurer 5M nozzle** ([B0D4YJM7FS](https://www.amazon.com/dp/B0D4YJM7FS)), about $10. Insurance if the year-old nozzle is partly clogged. Not 0.6 mm, not hardened.
 
 ---
 
-## 5. Not needed for v3
+## 5. Take out of your old cart
 
-If these are still in your cart from the v2 plan, the v3 sticks don't use them:
-- the XIAO boards, 18650 cells, GY-521 sensors, rocker switches and resistor kit
-- the soldering station, solder and flux pen
-- the silicone wire, heat-shrink, epoxy, CA glue and foam tape
-- the ¾ in PVC and the M3 × 35 screws and nuts
-- clear PETG
-- parchment paper
+The v2 design's parts. The v3 sticks don't use any of them, and the new timing gate doesn't either. If any already arrived, send it back unopened.
 
-**Building the timing gate too?** It still needs soldering and its own parts: see the v2 list's [timing gate section](../stick/SHOPPING.md#5-timing-gate) and keep what it needs.
+- [ ] Seeed XIAO ESP32-C3 3-pack: the Sparkle Motion replaces it.
+- [ ] XINLANTECH 18650 cells: the Anker power bank replaces them.
+- [ ] HiLetgo GY-521 sensors: the Adafruit MPU-6050 replaces them.
+- [ ] KCD11 rocker switches: the USB switch cable replaces them.
+- [ ] The resistor kit.
+- [ ] The 26 AWG and 22 AWG silicone wire, and the heat-shrink.
+- [ ] The Gorilla epoxy, thin CA glue and foam tape.
+- [ ] The WEP 926LED soldering station, HUAREW solder and flux pen: nothing in the sticks or the gate needs soldering now.
+- [ ] Elegoo clear PETG: natural PETG instead (section 4).
+- [ ] Hardware store: the ¾ in PVC, and the M3 × 35 screws and nuts.
