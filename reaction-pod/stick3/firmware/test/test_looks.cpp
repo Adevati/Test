@@ -249,8 +249,8 @@ static void testPower() {
     float idle = (float)(sum / n);
     printf("  idle strip: %.0f mA average (%.0f mA of it the LEDs' own standby)\n", idle, N * LED_IDLE_MA);
     CHECK(idle < 150, "idle strip under 150 mA (%.0f)", idle);
-    // bank: 5000 mAh at 3.7 V, about 85 % to 5 V
-    float bankMah = 5000 * 3.7f / 5 * 0.85f;
+    // bank: Anker 313 (A1229), 10,000 mAh at 3.7 V, about 85 % to 5 V
+    float bankMah = 10000 * 3.7f / 5 * 0.85f;
     float board = 110;   // ESP32 with the radio on, board LED, sensor
     printf("  power bank (about %.0f mAh at 5 V): idle %.1f h; drills (lit half the time) %.1f h\n", bankMah,
            bankMah / (idle + board), bankMah / (0.5f * LED_MAX_MA + 0.5f * idle + board));

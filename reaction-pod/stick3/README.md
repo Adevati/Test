@@ -10,25 +10,25 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 
 ![Light Stick v3: standing with a cyan target and a pink cap, and hung from a bar with a blue one](images/stick3_ground_rig.jpg)
 
-- **Size:** 41.7 cm (16.4 in) tall.
+- **Size:** 47 cm (18.5 in) tall.
   - **Blade:** Ø64 mm (2.5 in) and 21.6 cm (8.5 in) long, natural PETG.
   - **Cap:** Ø80 mm and 35 mm tall, natural PETG, with a V engraved on top. It glows in a colour of its own (pink unless you change it).
   - **Divider:** a thin black disc between the blade and the cap keeps the two colours apart. Swap in the **open ring** instead and they blend where they meet. Either one drops in under the cap.
-  - **Hilt:** a black hex, 80 mm across the flats and 16.5 cm tall with its lid and base.
+  - **Hilt:** a black hex, 80 mm across the flats and 21.8 cm tall with its lid and base. It's tall enough to hold the 15 cm power bank standing up.
 - **Light:** 144 LEDs. One uncut 1 m strip (144/m) winds 11.5 times round a slim printed core, clipped into a spiral channel.
   - The bottom 129 light the blade, and the top 13 light the cap.
   - The 2 in between, level with the divider, stay dark.
 - **The glow:** the blade and cap are natural (undyed) PETG, which prints milky. The blade sits 14 mm out from the LEDs, so you see an even glow with faint bands, not a row of dots ([why](#the-glow)). No liner and no sanding.
 - **Brain:** an [Adafruit Sparkle Motion](https://www.adafruit.com/product/6100), an ESP32 board made for LED strips. The strip's wires go into its screw terminals, and its built-in level shifter gives the strip a proper 5 V signal.
 - **Sensor:** an [Adafruit MPU-6050](https://www.adafruit.com/product/3886) that plugs into the board with a STEMMA QT cable.
-- **Power:** an Anker 321 power bank (5000 mAh), standing in the hilt. A USB cable with an on/off switch runs from it to the board. That's about **14 hours** switched on and idle, or about **3.4 hours** of drills.
+- **Power:** an Anker 313 power bank (PowerCore 10K, A1229, 10,000 mAh), standing in the hilt. It's the same bank as the timing gates, so spares swap between them. A USB cable with an on/off switch runs from it to the board. That's about **28 hours** switched on and idle, or about **7 hours** of drills.
 - **Charging:** a USB-C socket on the back of the hilt, wired to the bank. Plug in a phone charger. You never open the stick to charge it.
-- **Weight:** about 670 g. It tips past 9.6°, so a light slap knocks it over. A steady wind of 25 km/h (15 mph) does too.
-- **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 32 km/h (20 mph).
+- **Weight:** about 780 g. It tips past 8.5°, so a light slap knocks it over. A steady wind of 23 km/h (14 mph) does too.
+- **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 30 km/h (18 mph).
 - **On the rig:** it hangs upside down from a cord loop and a carabiner, under any bar, monkey bars included.
 - **Phone:** the same phone page and drills as v2. The sticks make their own Wi-Fi, so no app and no internet are needed.
 
-**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $180–205 for two sticks, plus filament, or about $215–235 with the optional charging sockets and grass hold-down.
+**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $195–210 for two sticks, plus filament, or about $230–240 with the optional charging sockets and grass hold-down.
 
 **3D viewer:** open `index.html` through a local web server. Run `python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick3/`. It shows:
 - the real CAD, on the ground, on grass or hung from a bar
@@ -75,7 +75,7 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 
 Open **one** Sparkle Motion and **one** sensor. Test them with one strip and one power bank before you print anything big. If anything fails, the sealed set and the Amazon parts can still go back.
 
-**First, check both power banks' serial numbers** on Anker's recall form. Anker recalled one batch of the 321 in 2024, made in March and April 2023 ([Android Authority](https://www.androidauthority.com/anker-321-power-bank-recall-3450049/)). New stock should be fine. Send back any bank it flags.
+**First, check both power banks:** the label on the back should say **A1229**, and each should be about 150 × 69 × 15 mm. The hilt is made for that size.
 
 ### Set up the Arduino IDE (once)
 
@@ -175,7 +175,7 @@ Print these before the long parts.
 
 ### The parts (for one stick; print two of each)
 
-- **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 143 mm, about 114 g, roughly 6 hours.
+- **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 196 mm, about 138 g, roughly 8 hours.
   - A hex shell, open at both ends, with every seat inside: the bank's pillars and end walls, the board's 4 corner seats, the switch shelf, the USB joint's cradle, the charging socket's hole and the screw bosses.
 - **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 32 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
 - **Lid** (`lid.stl`), black PETG, upright, 40 %. About 33 g. It closes the top of the hilt, clamps the core and carries the twist-lock collar for the blade.
@@ -188,7 +188,7 @@ Print these before the long parts.
 - **Foot ring** (`foot.stl`), TPU 95A, flat. About 2 g. The same as v2.
 - **Grass pad** (`pad.stl`), black PETG: the v2 pad, unchanged. If you already printed v2 pads, they fit.
 
-**Filament for two sticks:** about 400 g of black PETG (plus 120 g for two grass pads), about 480 g of natural PETG with the test pieces and both open rings, and a few grams of TPU. A 1 kg spool of each is plenty.
+**Filament for two sticks:** about 450 g of black PETG (plus 120 g for two grass pads), about 480 g of natural PETG with the test pieces and both open rings, and a few grams of TPU. A 1 kg spool of each is plenty.
 
 ---
 
@@ -277,7 +277,7 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
 2. Plug a USB-C phone charger into the socket on the back of the hilt.
 3. Leave it a few hours. Overnight is simplest.
 
-The bank's own charge lights are hidden inside the hilt, and the phone page doesn't show a battery level for v3. Charge it after every session or two.
+The bank's own charge lights are hidden inside the hilt, and the phone page doesn't show a battery level for v3. A full charge lasts several sessions, but charge it after every two or three to be safe.
 
 ---
 
@@ -337,15 +337,15 @@ Pick on the phone page: **cyan, blue, purple, pink, white** or **mix**. Mix pick
 ### On the ground
 
 It stands on its TPU foot ring, with no stake.
-- **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 9.6°. The time is taken from when it **starts** to tip.
-- **A light slap is enough:** about 0.1 N·s on the blade. That's a gentle tap with an open hand.
+- **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 8.5°. The time is taken from when it **starts** to tip.
+- **A light slap is enough:** about 0.13 N·s on the blade. That's a gentle tap with an open hand.
 - **Where it lands:** on a corner of the hilt and the rim of the cap, lying almost flat.
-- **Wind:** a steady 25 km/h (15 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count. On a windy day, use the grass pad.
+- **Wind:** a steady 23 km/h (14 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count. On a windy day, use the grass pad.
 
 ### On grass
 
 It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer sealed in the pad pulls on the 3 magnets in the dish.
-- It holds against about **32 km/h** (20 mph) of wind, or 29 km/h facing downhill on a 3° slope. N52 magnets raise that to about 35 km/h.
+- It holds against about **30 km/h** (18 mph) of wind, or 26 km/h facing downhill on a 3° slope. N52 magnets raise that to about 32 km/h.
 - A slap still knocks it straight off the pad.
 - Pad, washer and staples: see the [v2 guide](../stick/README.md#10-grass-and-the-rig).
 
@@ -356,14 +356,14 @@ It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer s
 1. **Cord:** tie a loop of paracord through the **cord bar** in the bottom of the dish (the pocket in the middle of the base).
 2. **Carabiner:** clip it to the loop.
 3. **Strap:** wrap a strap round the bar and clip the carabiner to it.
-4. **Keep the hang short:** about 13 cm from the bar to the base. The cap then hangs about 55 cm under the bar.
+4. **Keep the hang short:** about 13 cm from the bar to the base. The cap then hangs about 60 cm under the bar.
 
 **Monkey bars work.** Hang it from a rung or from the side rail. Pick a spot kids reach past, not a rung they grab, so their hands don't shake its strap. The firmware ignores most bar movement anyway:
-- **The cord filters the shaking.** A cord can't push, so a bar that bounces up and down doesn't rock the stick. It swings at about 0.86 Hz, so a frame rattling at 3–10 Hz moves it 10–100 times less than it moves the bar.
+- **The cord filters the shaking.** A cord can't push, so a bar that bounces up and down doesn't rock the stick. It swings at about 0.82 Hz, so a frame rattling at 3–10 Hz moves it 10–100 times less than it moves the bar.
 - **It looks for a sudden change,** not just motion. A smooth swing cancels out, so a stick that's already swinging can still be hit.
 - **The other stick vetoes the bar.** If both sticks see a jump at the same moment, it was the bar, not a hand. So **hang both sticks on the same bar.**
 - **Tune it on your rig** with the phone page: Setup → **Record quiet** (60 s of kids using the rig), then **Record slaps**. It suggests a threshold halfway between.
-- **It takes a firmer slap than the slim stick did,** because it's heavier: about 0.17 N·s for ages 6–8 and 0.26 N·s for 9–14. A moderate slap (about 0.3 N·s) clears both. If small kids' slaps don't count, the tuning above sets it for them.
+- **It takes a firmer slap than the slim stick did,** because it's heavier and longer: about 0.23 N·s for ages 6–8 and 0.35 N·s for 9–14. A firm slap (about 0.4 N·s) clears both. If small kids' slaps don't count, the tuning above sets it for them: it lowers the threshold to suit your rig.
 
 The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, the crown snaps in, and the blade and the cap lock.
 
@@ -429,7 +429,7 @@ The top 13 LEDs face outwards from the crown, 22 mm from the inside of the cap. 
 
 Adafruit's site is blocked from where I work, so a few details come from search results and photos. Check these when the parts arrive. Each one has a fix.
 
-- **The bank's ports, and that it starts by itself.** The CAD assumes the Anker 321 has its USB-A and USB-C ports side by side on one end, both within the middle 39 mm. It's built in for good, so it must **start by itself** and **stay on**. The bench test checks both.
+- **The bank's ports, and that it starts by itself.** The CAD assumes the Anker 313 (A1229) has its ports side by side on one 69 × 15 mm end, the USB-A and USB-C both within the middle 60 mm. Anker's photos show them there, but I couldn't measure one. It's built in for good, so it must **start by itself** and **stay on**. The bench test checks both.
 - **Which edge the board's USB-C socket is on.** Buy the USB-A to USB-C cable with a **right-angle** C end, and it fits whichever edge it is.
 - **How the strip takes the bend.** The core is 27 mm across under the strip, a tight bend for a 144/m strip. The clip test checks it. If LEDs lift or fail there, tell me and I'll make the core fatter, which brings the LEDs a little closer to the blade.
 - **The glow at 14 mm.** Natural PETG varies by brand. The glow test checks it, and white PETG is the fallback.
@@ -437,6 +437,7 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - **The crown's snap.** Its 3 fingers have 0.7 mm barbs. If it's too stiff or too loose, tell me and I'll change them.
 - **The charging socket's depth.** The CAD allows about 26 mm behind the wall for the socket's body before its cable turns.
 - **The switch box size.** The shelf takes a box of about 36 × 12 × 14 mm, which is typical for inline USB switches.
+- **The strip's input lead.** It runs from the bottom of the spiral, down the core and the side of the bank, to the board: about 15 cm. The strip's own lead and the JST SM pigtail together should reach. If they don't, a short 3-pin JST SM extension fixes it.
 - **The strip's width.** BTF's 144/m IP30 strip is 12 mm wide, and the channel is made for that. Check with the clip test.
 - **Falls on hard ground.** When it tips over, it lands on a corner of the hilt and the rim of the cap. PETG is tough, but on concrete, check the cap after the first few sessions.
 
@@ -445,12 +446,12 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 ## 13. Reference
 
 **Size and weight:**
-- Height 417 mm (16.4 in).
-- Hilt: 80 mm across the flats, 91 mm across the corners, 165 mm tall with the dish and lid.
+- Height 470 mm (18.5 in).
+- Hilt: 80 mm across the flats, 91 mm across the corners, 218 mm tall with the dish and lid.
 - Blade: Ø64 mm (2.5 in) outside, 2.2 mm wall, 216 mm (8.5 in) long, from the lid to the divider.
 - Divider or open ring: Ø80 mm, 3 mm thick.
 - Cap: Ø80 mm, 35 mm tall, 2.2 mm walls, with the V 0.8 mm deep in its top.
-- About 670 g, with the centre of gravity 168 mm up.
+- About 780 g, with the centre of gravity 191 mm up. The power bank is about 212 g of that.
 
 **The spiral:**
 - 144 LEDs in 11.5 turns, about 12.8 LEDs a turn, 19.7 mm from one turn to the next.
@@ -458,13 +459,13 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - The LEDs' tops sit at a radius of 15.6 mm. The blade's inside is at 29.8 mm, a 14.2 mm gap, and the cap's inside is at 37.8 mm.
 
 **Stability (from the CAD masses):**
-- Tips past 9.6°. A slap of 0.10 N·s at 300 mm knocks it over.
-- Wind to blow it over: 25 km/h bare, 32 km/h on the grass pad.
-- On the rig: swings at 0.86 Hz. A 0.1 N·s slap 300 mm under the pivot starts it at about 27°/s. A 0.1 m/s jolt of the bar gives about 17°/s.
+- Tips past 8.5°. A slap of 0.13 N·s at 300 mm knocks it over.
+- Wind to blow it over: 23 km/h bare, 30 km/h on the grass pad.
+- On the rig: swings at 0.82 Hz. A 0.1 N·s slap 300 mm under the pivot starts it at about 20°/s. A 0.1 m/s jolt of the bar gives about 16°/s.
 
 **Power:**
 - The strip is capped at 1.5 A in firmware, so a lit target runs at about a third of full brightness. That's still bright.
-- Idle: about 14 hours on a full bank. Drills (a stick lit half the time): about 3.4 hours.
+- Idle: about 28 hours on a full 10,000 mAh bank. Drills (a stick lit half the time): about 7 hours.
 
 ---
 

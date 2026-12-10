@@ -23,15 +23,16 @@ PAD = ["pad", "pad_washer", "staples"]     # grass pad: its top face is the stic
 EXPECTED = {("hilt", "screws")}            # self-tapping screws cut their thread in the hilt
 RIG_DROP = 135                              # z_rig = -z_stick - RIG_DROP
 BAY_A, BAY_TURN, NECK = [90, 210, 330], 25, 5.5   # stick3.scad: bayonet angles
-Z_TOP = 417                                 # stick3.scad: top of the cap
-CAP_PIN_A, CAP_PIN_Z, CAP_NECK = [88.97, 208.97, 328.97], 411.5, 8.5   # stick3.scad: the cap's pins (part="info")
+UP = 52.6                                   # stick3.scad: everything above the lid moved up for the A1229 bank
+Z_TOP = 417 + UP                            # stick3.scad: top of the cap
+CAP_PIN_A, CAP_PIN_Z, CAP_NECK = [88.97, 208.97, 328.97], 411.5 + UP, 8.5   # stick3.scad: the cap's pins (part="info")
 
 PETG, TPU = 1.27e-3, 1.21e-3                # g/mm3
 # printed: (density, infill); bought: grams (estimates)
 MASS = {"hilt": (PETG, 0.2), "dish": (PETG, 1), "lid": (PETG, 0.4), "core": (PETG, 0.2), "crown": (PETG, 0.2),
         "blade": (PETG, 1), "cap": (PETG, 1), "divider": (PETG, 1),
         "foot": (TPU, 1),
-        "bank": 128.5, "strip": 30, "board": 9, "imu": 2, "switchbox": 10, "plug": 12, "socket": 15,
+        "bank": 212.6, "strip": 30, "board": 9, "imu": 2, "switchbox": 10, "plug": 12, "socket": 15,
         "usb_joint": 10, "magnets": 5, "screws": 3}
 WIRES = (35, [0, 0, 45])                    # cables coiled in the hilt, and the strip's leads: grams, where
 FOOT_R = 0.0285                             # tipping edge: foot ring outer radius, m
@@ -103,7 +104,7 @@ def main():
 
     # ---- twist lock: turn the blade from the way in to locked, then lift it out
     print("\nBlade twist lock (blade against the lid, mm3):")
-    top = trimesh.boolean.intersection([P["lid"], trimesh.creation.box(bounds=[[-45, -45, 163], [45, 45, 180]])],
+    top = trimesh.boolean.intersection([P["lid"], trimesh.creation.box(bounds=[[-45, -45, 163 + UP], [45, 45, 180 + UP]])],
                                        engine="manifold")
     for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (15, 0, "free"),
                           (NECK, 0, "tight"), (0, 0, "free")]:
@@ -123,7 +124,7 @@ def main():
         print(f"  turned {deg:4.1f} deg, lifted {dz:2d} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
         bad += not ok
     # the divider drops past the pins when its notches line up with them
-    v = overlap(pins, P["divider"].copy().apply_translation([0, 0, CAP_PIN_Z - 381.5]))
+    v = overlap(pins, P["divider"].copy().apply_translation([0, 0, CAP_PIN_Z - (381.5 + UP)]))
     print(f"  divider lowered past the pins: {v:6.2f}  {'ok' if v < 0.02 else 'CHECK'} (free)")
     bad += v >= 0.02
 

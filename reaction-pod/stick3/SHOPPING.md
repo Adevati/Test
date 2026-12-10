@@ -4,7 +4,7 @@ Everything for two v3 sticks (the 2.5 in blade with the glowing cap): the plug-t
 
 Your old cart from the v2 design still has parts this build doesn't use: [section 5](#5-take-out-of-your-old-cart) lists them.
 
-**Total: about $180–205 for both sticks** for what they need, plus filament. The charging sockets ($20) and the grass hold-down (about $16) are optional and bring it to about $215–235. Prices are estimates and move about.
+**Total: about $195–210 for both sticks** for what they need, plus filament. The charging sockets ($20) and the grass hold-down (about $16) are optional and bring it to about $230–240. Prices are estimates and move about.
 
 **Before you check out:**
 - **Adafruit only takes back unopened items** ([policy](https://www.adafruit.com/shippinginfo)). Order both sets, but open only one board and one sensor for the bench test. Keep the second set sealed until the first one passes.
@@ -45,12 +45,12 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
   - On the listing, choose **144 LEDs/m, 1 m, IP30, 5 V**. Not the "ECO" version.
   - **White PCB** if it's offered: light that bounces back off the blade's inside reflects off a white strip, so the glow is brighter and more even. Black works too.
   - **Don't cut it.** It winds round the core and on into the cap in one piece, so it stays returnable until the bench test passes.
-- [ ] **Anker 321 power bank (PowerCore 5K) × 2:** [search](https://www.amazon.com/s?k=Anker+321+PowerCore+5K), about $16–20 each
-  - Check: **5000 mAh**, about **97 × 46 × 22 mm** ([Anker specs](https://service.anker.com/product-description/a085g000004xeYYAAY)), with a USB-A port and a USB-C port.
+- [ ] **Anker 313 Power Bank (PowerCore 10K, A1229), 2-pack:** [search](https://www.amazon.com/s?k=Anker+313+Power+Bank+PowerCore+10K+A1229+2+pack), about $46
+  - Anker's replacement for the 321, which isn't sold any more.
+  - Check: model **A1229**, **10,000 mAh**, about **150 × 69 × 15 mm** ([Anker](https://www.anker.com/products/a1229)), with a USB-A port.
   - The hilt is made for that size. A different bank won't fit.
+  - The timing gates use the same bank, so spares swap between them.
   - **Buy it new, sold by Anker or Amazon:** not "renewed", and not from another seller.
-  - Anker recalled one batch of this model in 2024, made in March and April 2023, because the cells could overheat ([Android Authority](https://www.androidauthority.com/anker-321-power-bank-recall-3450049/), [Health Canada](https://recalls-rappels.canada.ca/en/alert-recall/anker-321-power-banks-powercore-5k-recalled-due-potential-fire-hazard)). New stock should be fine. The day they arrive, check each serial number on Anker's recall form, and send back any it flags.
-  - If only other sellers have it, don't buy it: tell me, and I'll fit the hilt to another bank.
 - [ ] **Short USB-A extension with an on/off switch, 2-pack:** [search](https://www.amazon.com/s?k=usb+a+extension+cable+on+off+switch+short), about $7–9
   - The stick's power switch. A push button in a small box on the cable.
   - Check: the box is about **36 × 12 × 14 mm** or smaller, and the cable is **30 cm (1 ft) or shorter**.
@@ -86,7 +86,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 
 Not in the total. The stock 0.4 mm nozzle prints all of it.
 
-- [ ] **Elegoo black PETG, 1 kg (your pick):** about $15. The sticks use about 400 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more. The gate boxes are white, so they don't use it.
+- [ ] **Elegoo black PETG, 1 kg (your pick):** about $15. The sticks use about 450 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more. The gate boxes are white, so they don't use it.
 - [ ] **Natural PETG, 1 kg:** about $15–20. The blades, caps, cores and crowns use about 480 g, with the test pieces and the open rings.
   - **Natural, not clear.** Natural PETG is undyed and prints milky, which is what spreads the light into a glow. Look for "natural" in the colour name. Crystal-clear or "transparent" PETG prints more see-through, so the strip would show.
   - It replaces the Elegoo clear PETG in your old cart.

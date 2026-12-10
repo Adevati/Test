@@ -1,5 +1,5 @@
 // =====================================================================
-//  LIGHT STICK v3  -  plug-together Tron light stick, 41.7 cm tall
+//  LIGHT STICK v3  -  plug-together Tron light stick, 47 cm tall
 //  Parametric OpenSCAD model. Units: millimetres. OpenSCAD 2021.01+
 //
 //  Built like a light sabre: a black hex hilt and a glowing blade.
@@ -41,7 +41,7 @@
 //  Bought parts:
 //  - Adafruit Sparkle Motion, Adafruit MPU-6050 (STEMMA QT), a STEMMA QT cable
 //    and a USB-C round panel-mount extension (Adafruit 4218)
-//  - Anker 321 power bank (PowerCore 5K)
+//  - Anker 313 power bank (PowerCore 10K, A1229)
 //  - USB-A extension with an on/off switch, and a short USB-A to USB-C cable
 //  - BTF-Lighting WS2812B strip, 1 m, 144 LEDs/m, and a JST SM 3-pin pigtail
 //  - 6 x M3 x 10 pan-head screws, 3 x 10 x 3 mm magnets, 4 small zip ties
@@ -74,9 +74,10 @@ module hexy2d(ri, rc = 5) offset(r = rc) offset(delta = -rc) circle(r = ri / cos
 module hexp(ri, z0, z1, rc = 5) translate([0, 0, z0]) linear_extrude(z1 - z0) hexy2d(ri, rc);
 
 // ---------------------------------------------------------------- bought parts
-BANK    = [45.8, 22, 97];        // Anker 321 (PowerCore 5K): ports on a 46 x 22 end, which faces DOWN
+BANK    = [68.6, 14.5, 149.6];   // Anker 313 (PowerCore 10K, A1229), Anker's largest listed size: ports on a 68 x 14 end, which faces DOWN
+UP      = BANK[2] - 97;          // 52.6: everything above the lid sits this much higher than with the 97 mm Anker 321
 PLUG_A  = [20, 11.5, 32];        // USB-A plug of the switch extension, in the bank's USB-A port
-PLUG_AX = -8;                    //   its centre (assumed: both ports within the middle 39 mm of the end)
+PLUG_AX = -8;                    //   its centre (assumed: both ports within the middle 60 mm of the end)
 PLUG_C  = [12, 7, 26];           // USB-C plug of the charging socket's cable, in the bank's USB-C port
 PLUG_CX = 11;
 BOARD   = [33, 45, 1.6];         // Sparkle Motion, standing on the +y wall: 33 across (x), 45 tall (z)
@@ -102,29 +103,29 @@ WALL    = 2.5;
 HXI     = HX - WALL;             // 37.5 inside
 PL_Z    = [2, 5];                // dish floor: same heights as the v2 plate (same foot, pad and cord)
 Z_JOINT = 16;                    // dish rim = bottom of the hilt
-Z_BANK  = [60, 60 + BANK[2]];    // 60 .. 157: the bank stands on two pillars, ports down
-Z_LID   = [Z_BANK[1], Z_BANK[1] + 8];   // 157 .. 165
+Z_BANK  = [60, 60 + BANK[2]];    // 60 .. 209.6: the bank stands on two pillars, ports down
+Z_LID   = [Z_BANK[1], Z_BANK[1] + 8];   // 209.6 .. 217.6
 COLLAR  = [32.2, 36.5, Z_LID[1], Z_LID[1] + 12];   // twist-lock collar on the lid: r0, r1, z0, z1
 BLADE_R = [29.8, 32];            // blade tube: 64 mm (2.5 in) outside, 2.2 mm wall (5 perimeters)
-Z_BT    = 381;                   // top of the blade: 216 mm (8.5 in) of tube
-DISC_Z  = [380, 383, 382];       // drop-in disc: bottom, top, top of its black rim (the cap sits on the rim)
+Z_BT    = 381 + UP;              // top of the blade: 216 mm (8.5 in) of tube
+DISC_Z  = [380, 383, 382] + [UP, UP, UP];   // drop-in disc: bottom, top, top of its black rim (the cap sits on the rim)
 DISC_R  = [16.4, 37.6, 40];      // divider hole, edge of its raised middle (centres the cap), outside
 DISC_G  = [29.6, 32.2];          // groove in its underside: the blade's top edge sits in it
 RING_R  = 28.6;                  // the open ring's hole
 CAP_R   = 40;                    // cap: 80 mm across, as wide as the hilt
 CAP_W   = 2.2;                   // cap wall and top
-Z_TOP   = 417;                   // top of the cap: it is 35 mm tall (382 .. 417)
-CORE_TOP = 376;                  // the core's top: 219 mm, the most the printer takes. The crown carries on
-CROWN_TOP = 414.5;
+Z_TOP   = 417 + UP;              // top of the cap: it is 35 mm tall
+CORE_TOP = 376 + UP;             // the core's top: 219 mm, the most the printer takes. The crown carries on
+CROWN_TOP = 414.5 + UP;
 BORE_R  = 8.5;                   // the strip's wires run down the middle of the core
 COL_R   = 15;                    // core column
 CONE_R  = [20, 16.5];            // core base: a 45 degree cone the lid clamps down on
-CONE_Z  = Z_LID[0] + CONE_R[0] - CONE_R[1];   // 160.5
+CONE_Z  = Z_LID[0] + CONE_R[0] - CONE_R[1];   // 213.1
 CONE_FLAT = -18;                 // a flat on the cone keeps the core from turning
 LID_HOLE = 16.7;                 // the core and its strip pass through the lid
-PILLAR  = [19.5, 23.3, 6];       // pillars under the bank's ends: x from, x to, half width
-END_W   = [23.3, 25, 13];        // end walls: x from, x to, half width
-RET_Y   = [11.4, 13];            // returns: they keep the bank centred in y
+PILLAR  = [BANK[0] / 2 - 3.4, BANK[0] / 2 + 0.4, 6];   // pillars under the bank's ends: x from, x to, half width
+END_W   = [BANK[0] / 2 + 0.4, BANK[0] / 2 + 2.1, 9.5];   // end walls: x from, x to, half width
+RET_Y   = [BANK[1] / 2 + 0.4, BANK[1] / 2 + 2];          // returns: they keep the bank centred in y
 WEB_Y   = 1.5;                   // webs from the end walls out to the corners: 3 mm thick
 DSCREW  = [[38, 0], [-38, 0], polar(40, 120), polar(40, 300)];   // dish screws, from below
 LSCREW  = [[40.7, 0], [-40.7, 0]];   // lid screws, from above, in the corners outside the collar
@@ -141,7 +142,7 @@ WIN     = [SW_C[0] - 15, SW_C[0] + 15, 22.5, 32];   // switch window in the -y f
 STRIP   = [12, 0.5, 1.6];        // IP30 strip: width, board + tape + backing, LED height (12 mm wide at 144/m)
 HEL_R   = COL_R - 1.5;           // channel floor = the back of the strip: 13.5
 HEL_L   = 1020;                  // groove length: the 1000 mm strip and 20 mm to spare
-HEL_Z   = [181.23, 407.69];      // strip centre line, start and end: LED 0 at z 182, LED 143 at z 402.5
+HEL_Z   = [181.23, 407.69] + [UP, UP];   // strip centre line, start and end: LED 0 at z 182 + UP, LED 143 at z 402.5 + UP
 HEL_A0  = 270;                   // start angle: the input end
 HEL_N   = sqrt(HEL_L * HEL_L - pow(HEL_Z[1] - HEL_Z[0], 2)) / (2 * PI * (HEL_R + 0.25));
 function hel(u) = [HEL_A0 + 360 * HEL_N * u, HEL_Z[0] + (HEL_Z[1] - HEL_Z[0]) * u];
@@ -302,6 +303,7 @@ module dish_lip() difference() {
     hexp(HXI - 0.25, Z_JOINT - E, Z_JOINT + 3, 2.25);
     hexp(HXI - 1.75, Z_JOINT - 1, Z_JOINT + 4, 1);
     for (s = [-1, 1]) box(s * 28, s * 50, -WEB_Y - 1, WEB_Y + 1, Z_JOINT - 1, Z_JOINT + 4);          // webs
+    for (s = [-1, 1]) box(s * (END_W[0] - 1), s * 50, -END_W[2] - 1, END_W[2] + 1, Z_JOINT - 1, Z_JOINT + 4);   // the bank's end walls
     for (p = DSCREW) at_xy(p, Z_JOINT - 1) cylinder(d = 10, h = 6);                                // screw bosses
     box(SW_C[0] - SWBOX[0] / 2 - 5, SW_C[0] + SWBOX[0] / 2 + 5, -50, -20, Z_JOINT - 1, Z_JOINT + 4);   // switch shelf
     box(JOINT_C[0] - 12, JOINT_C[0] + 12, 20, 50, Z_JOINT - 1, Z_JOINT + 4);                        // joint cradle
@@ -341,7 +343,7 @@ module dish() difference() {
 // pins for the blade's twist lock.
 BAY_A    = [90, 210, 330];
 BAY_TURN = 25;
-BAY_PIN  = [3.5, COLLAR[2] + 6];   // pin diameter, pin height (171)
+BAY_PIN  = [3.5, COLLAR[2] + 6];   // pin diameter, pin height (223.6)
 BAY_W    = BAY_PIN[0] + 0.4;       // slot width
 module cone(r0, r1, z0) translate([0, 0, z0]) cylinder(r1 = r0, r2 = r1, h = r0 - r1);
 module lid() difference() {
@@ -412,7 +414,7 @@ module core() difference() {
 // through the slot at the end of the spiral. Three pins near the top take
 // the cap's twist lock.
 FING    = [6.6, 8.3, 0.7];       // snap fingers: inner and outer radius, barb
-CAP_PIN = [BAY_PIN[0], 411.5];   // cap pins: diameter, height
+CAP_PIN = [BAY_PIN[0], 411.5 + UP];   // cap pins: diameter, height
 CAP_PIN_A = [A_END + 76, A_END + 196, A_END + 316];   // clear of the strip's top edge
 module crown() difference() {
     union() {
@@ -489,7 +491,7 @@ module open_ring() disc(true);
 // Natural PETG, printed upside down (top on the bed), 5 perimeters, solid.
 // A ring under its top has three L slots for the crown's pins: set it on,
 // push down onto the disc and turn clockwise until it clicks.
-CAP_RING = [19.4, 21.6, 404.5];  // the slotted ring under the cap's top: r0, r1, bottom
+CAP_RING = [19.4, 21.6, 404.5 + UP];  // the slotted ring under the cap's top: r0, r1, bottom
 CAP_NECK = 8.5;                  // its click, degrees before locked
 module cap() difference() {
     union() {
@@ -567,7 +569,7 @@ module flip(ztop) translate([0, 0, ztop]) rotate([180, 0, 0]) children();
 module drop(z0) translate([0, 0, -z0]) children();
 module pose(z0) if (print_orient) drop(z0) children(); else children();
 
-CLIP_Z = [240, 270];
+CLIP_Z = [240, 270] + [UP, UP];
 module clip_test() intersection() { core(); translate([0, 0, CLIP_Z[0]]) cylinder(r = 30, h = CLIP_Z[1] - CLIP_Z[0]); }
 // a 40 mm ring of the blade: stand it over clip_test to see the glow; three tabs centre it
 module glow_test() {
