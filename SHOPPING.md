@@ -14,7 +14,7 @@ Tick-off version: `docs/shopping.html` (also published as a private page).
 - Make sure returns are allowed. Keep the boxes until the first bench test passes.
 - Prices are approximate.
 
-**Roughly $175 in all**, or about $155 if your Bosch tripod holds one gate.
+**Roughly $185 in all** with the Amazon Basics tripods, or about $155 with $7 tripods that pass the checks under Stands.
 
 ## Both gates
 
@@ -24,7 +24,7 @@ The start gate and the finish gate use the same parts.
 |---|---|---|---|
 | [Benewake TF-Luna LiDAR](https://www.amazon.com/dp/B086MJQSLR) (backup: [youyeetoo kit](https://www.amazon.com/dp/B088BBJ9SQ)) | 2 | $27 each | **Check listing.** Your stick cart already has one: change it to 2. In the photos, the cable's loose end must be **6 separate black sockets** (female Dupont). They push straight onto the ESP32's pins. |
 | [ESP32 dev boards, 3-pack](https://www.amazon.com/s?k=ESP32+WROOM-32+development+board+USB-C+30+pin+soldered+3+pack) (backup: [ShillehTek pre-soldered, CP2102, USB-C](https://shillehtek.com/products/esp32-wroom-dev-board-cp2102-usb-c-presoldered)) | 1 pack | $16–20 | **Check listing.** It must say **ESP32-WROOM-32** (not S2, S3 or C3), **pins already soldered**, and USB-C. 30-pin or 38-pin both work. One per gate, plus a spare. |
-| [Anker 321 Power Bank (PowerCore 5K)](https://www.amazon.com/s?k=Anker+321+Power+Bank+PowerCore+5K+A1112) | 2 | $14–18 each | **Check listing.** Model **A1112**: 97 × 46 × 22 mm, 5,200 mAh, with a USB-A port. Not "Fusion" or "MagGo". The gate boxes will be sized to it. |
+| [Anker 313 Power Bank (PowerCore 10K)](https://www.amazon.com/s?k=Anker+313+Power+Bank+PowerCore+10K+A1229) | 2 | $18–22 each | **Check listing.** Model **A1229**: 149 × 68 × 14 mm, 10,000 mAh, with a USB-A port. It is not on Anker's recall list. (The Anker 321 in the first version of this list was recalled.) Any 5,000–10,000 mAh bank **with a USB-A port** also works; send me its size, and I'll size the gate boxes to whatever you buy. Skip wireless and MagSafe banks. |
 | [Short USB-A to USB-C cables, 3-pack](https://www.amazon.com/s?k=short+USB+A+to+USB+C+cable+1+ft+data+sync+3+pack) | 1 pack | $8–10 | Must say **data** or **sync**. Use these, not C-to-C: some of these boards don't power up from a C-to-C cable. |
 
 ## Cheap insurance
@@ -38,6 +38,14 @@ The start gate and the finish gate use the same parts.
 ## Stands
 
 [Amazon Basics 50-inch lightweight tripod](https://www.amazon.com/s?k=Amazon+Basics+50+inch+lightweight+tripod): 2 at about $20–25 each.
+
+**A $7 phone tripod works too.** A gate weighs only about 11 oz, so it needs just three things:
+
+1. **Height:** the top reaches at least 18 in with the legs spread.
+   - Many $7 tripods are 6–12 in tabletop ones, and those are too low.
+   - A 40–50 in phone tripod, part extended, is right.
+2. **A standard ¼"-20 screw on top.** A phone clamp is fine if it unscrews and leaves that screw behind.
+3. **A head that locks firmly**, so the box stays level, and legs that spread wide enough not to tip if a runner brushes them.
 
 - With the legs closed, it stands about 16 in tall, so the beam sits at 18–24 in (shin to knee). That works best on grass.
 - A 6 in tabletop tripod puts the beam too close to the grass.
@@ -85,7 +93,7 @@ Remove any of these you added to a cart. The one-post scoreboard is replaced.
 
 - **Tablet hood and stand:** printed once you've picked the tablet. It will take a ¼"-20 nut, so it can go on a tripod or sit on a chair.
 - **LED result board:** an Adafruit Sparkle Motion (about $25) plus BTF 16 × 16 panels ($45–55 for two), with screw terminals and no soldering. It listens to the same radio messages as the tablet.
-- **More gates:** a split gate is one more TF-Luna, power bank, cable and tripod, about $65–70. The spare ESP32 covers the first one.
+- **More gates:** a split gate is one more TF-Luna, power bank, cable and tripod, about $60–75. The spare ESP32 covers the first one.
 
 **You already have:**
 
