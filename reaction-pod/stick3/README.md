@@ -24,7 +24,7 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 - **On the rig:** it hangs upside down from a cord loop and a carabiner, under any bar, monkey bars included.
 - **Phone:** the same phone page and drills as v2. The sticks make their own Wi-Fi, so no app and no internet are needed.
 
-**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $215–235 for two sticks, plus filament.
+**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $180–205 for two sticks, plus filament, or about $215–235 with the optional charging sockets and grass hold-down.
 
 **3D viewer:** open `index.html` through a local web server. Run `python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick3/`. It shows:
 - the real CAD, on the ground, on grass or hung from a bar

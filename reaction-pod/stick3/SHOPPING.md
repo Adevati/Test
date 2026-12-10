@@ -2,7 +2,7 @@
 
 Everything for two v3 sticks: the plug-together electronics, the hardware and the filament. There's **no soldering** in this build, so there's no soldering kit on this list.
 
-**Total: about $215–235 for both sticks,** plus filament. Prices are estimates and move about.
+**Total: about $180–205 for both sticks** for what they need, plus filament. The charging sockets ($20) and the grass hold-down (about $16) are optional and bring it to about $215–235. Prices are estimates and move about.
 
 **Before you check out:**
 - **Adafruit only takes back unopened items** ([policy](https://www.adafruit.com/shippinginfo)). Order both sets, but open only one board and one sensor for the bench test. Keep the second set sealed until the first one passes.
@@ -33,7 +33,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
   - **To save $20:** skip these, and charge by taking the dish off (4 screws) and plugging a charger into the bank from below.
 - Shipping: about $10.
 
-**Adafruit: about $108,** with shipping.
+**Adafruit: about $88 with shipping,** or $108 with the charging sockets.
 
 ---
 
@@ -63,17 +63,17 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 
 ## 3. Hardware
 
-- [ ] **10 × 3 mm neodymium disc magnets:** a pack of 20 or more ([search](https://www.amazon.com/s?k=10mm+x+3mm+neodymium+disc+magnets)), about $8
+- [ ] *Grass pad only:* **10 × 3 mm neodymium disc magnets:** a pack of 20 or more ([search](https://www.amazon.com/s?k=10mm+x+3mm+neodymium+disc+magnets)), about $8
   - 3 per stick, for the grass pad. Any grade works. The size must be exactly **10 × 3 mm**.
-- [ ] **6 in landscape staples, 11 gauge:** AAGUT [B09SYY7992](https://www.amazon.com/dp/B09SYY7992), about $6.50
+- [ ] *Grass pad only:* **6 in landscape staples, 11 gauge:** AAGUT [B09SYY7992](https://www.amazon.com/dp/B09SYY7992), about $6.50
   - 3 per grass pad. Or any garden centre.
 - [ ] **Small zip ties, about 100 mm (4 in) long and 2.5 mm wide:** about $3–5
   - 4 per stick: 2 for the USB joint, 1 for the switch and 1 for the sensor. Take spares.
 - From the hardware store, the metric bins (M3-0.5 thread):
   - [ ] **14 × M3 × 10 mm Phillips pan-head screws:** 6 per stick and 2 spare (4 hold the dish, 2 hold the lid). About $3–5.
-  - [ ] **2 × ½ in × 2 in zinc-plated steel fender washers,** 1 per grass pad. **Not stainless:** take a magnet to the store. It must snap on hard.
+  - [ ] *Grass pad only:* **2 × ½ in × 2 in zinc-plated steel fender washers,** 1 per grass pad. **Not stainless:** take a magnet to the store. It must snap on hard.
 
-**Hardware: about $20.**
+**Hardware: about $8 for the screws and zip ties,** and about $16 more for the grass pad's magnets, staples and washers.
 
 ---
 
