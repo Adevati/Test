@@ -83,6 +83,17 @@ Nothing in the sketch needs editing. It compiles with no warnings on ESP32 Ardui
 
 To give a gate a different job later, use the tablet (Setup → Job). Or hold the ESP32's **BOOT** button for 5 seconds to make it forget its job.
 
+### Switching on and off
+
+- **On:** plug the short USB cable into the power bank. If the blue LED stays dark, press the bank's button once.
+- **Off:** unplug the cable from the power bank. The bank switches itself off when nothing is plugged in.
+- **Pulling the plug is safe at any time.**
+  - Results are saved the moment each run finishes.
+  - Settings are saved as soon as you change them.
+  - Only a run that's still going is lost.
+- Once the gates know their jobs, switch them on in any order.
+- A charged bank runs a gate for about a day, so unplug the gates between sessions.
+
 ### The blue LED
 
 | LED | Meaning |
