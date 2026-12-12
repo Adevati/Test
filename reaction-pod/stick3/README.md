@@ -148,7 +148,7 @@ The ready-to-print files are in [`stl/print/`](stl/print), already turned to the
 
 ### First, the 3 test pieces
 
-Print these before the long parts.
+Print these before the long parts. All three are laid out on one plate in [`test_plate.3mf`](stl/print/test_plate.3mf): print it in natural PETG, with **5 walls and an aligned seam on `glow_test`** so it matches the blade.
 
 - **`clip_test.stl`**, natural PETG: a 30 mm ring of the core with its spiral channel.
   - Press about 10 cm of the strip into the channel, LEDs out, backing left on. Push the strip's lower edge into the groove under the channel first, then press the upper edge in under the ledge. It should click in and stay without glue.
