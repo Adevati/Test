@@ -15,7 +15,7 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
   - **Cap:** Ø80 mm and 35 mm tall, natural PETG, with a V engraved on top. It glows in a colour of its own (pink unless you change it).
   - **Divider:** a thin black disc between the blade and the cap keeps the two colours apart. Swap in the **open ring** instead and they blend where they meet. Either one drops in under the cap.
   - **Hilt:** a black hex, 80 mm across the flats and 15.2 cm tall with its lid and base. The pocket-sized power bank stands up inside it.
-- **Light:** 144 LEDs. One uncut 1 m strip (144/m) winds 11.5 times round a slim printed core, clipped into a spiral channel.
+- **Light:** 144 LEDs. One uncut 1 m strip (144/m) winds 11.5 times round a slim printed core, in a spiral channel.
   - The bottom 129 light the blade, and the top 13 light the cap.
   - The 2 in between, level with the divider, stay dark.
 - **The glow:** the blade and cap are natural (undyed) PETG, which prints milky. The blade sits 14 mm out from the LEDs, so you see an even glow with faint bands, not a row of dots ([why](#the-glow)). No liner and no sanding.
@@ -60,9 +60,9 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 1. **Order the parts** ([SHOPPING.md](SHOPPING.md)). Adafruit only takes back **unopened** items, so plan to open one board and one sensor first and keep the second set sealed.
 2. **While you wait:**
    - Install the Arduino IDE ([2](#2-bench-test-the-day-the-parts-arrive)) and the slicer.
-   - Print the **3 test pieces** ([3](#3-printing-on-the-adventurer-5m)). They're small and quick.
+   - Print the **4 test pieces** ([3](#3-printing-on-the-adventurer-5m)). They're small and quick.
 3. **Bench test** one set on the table, about 20 minutes ([2](#2-bench-test-the-day-the-parts-arrive)). Everything just plugs together.
-4. **Glow and fit tests:** clip a piece of the strip into the clip test, stand the glow test over it and switch on. If you like the glow and the lock test twists on and clicks, print the real parts.
+4. **Glow and fit tests:** stick a piece of the strip into the channel test, stand the glow test over it and switch on. If you like the glow, the lock test twists on and the cap test screws in, print the real parts.
 5. **Print** the 9 parts for each stick, plus the open ring if you want it ([3](#3-printing-on-the-adventurer-5m)). The hilt and the blade are the long prints, so run them overnight.
 6. **Assemble** ([6](#6-assembly)). Expect about an hour for the first stick.
 7. **Set up** with your phone ([7](#7-first-power-up-and-setup)).
@@ -144,31 +144,38 @@ The detection and the light patterns have their own tests that run on a computer
 
 ## 3. Printing on the Adventurer 5M
 
-The ready-to-print files are in [`stl/print/`](stl/print), already turned to their print orientation. All of them fit the 220 × 220 × 220 build volume: the tallest, the core and the blade, are 219 and 216 mm. The stock 0.4 mm nozzle prints everything, with **no supports**.
+The ready-to-print files are in [`stl/print/`](stl/print), already turned to their print orientation. All of them fit the 220 × 220 × 220 build volume: the tallest, the core and the blade, are 219 and 216 mm. The stock 0.4 mm nozzle prints everything.
 
-### First, the 3 test pieces
+**Turn supports off** (OrcaSlicer: the Support tab, untick Enable support), and leave them off for every part. Nothing needs them: every surface that faces down slopes at 45° or less, or bridges a gap between two walls. Supports in the slots and the channel are what spoiled the first test pieces.
 
-Print these before the long parts. All three are laid out on one plate in [`test_plate.3mf`](stl/print/test_plate.3mf): print it in natural PETG, with **5 walls and an aligned seam on `glow_test`** so it matches the blade.
+### First, the 4 test pieces
 
-- **`clip_test.stl`**, natural PETG: a 30 mm ring of the core with its spiral channel.
-  - Press about 10 cm of the strip into the channel, LEDs out, backing left on. Push the strip's lower edge into the groove under the channel first, then press the upper edge in under the ledge. It should click in and stay without glue.
-  - **Watch the strip as it bends round the core.** The core is slim (27 mm across under the strip), so the strip bends tightly. It should lie smoothly, with no LED lifting at one end. Run the bench test with it clipped in: every LED should still light.
-  - **Too tight to click in?** Print the core with horizontal expansion at -0.05 mm. **Loose?** Tell me and I'll narrow the channel.
-- **`glow_test.stl`**, natural PETG: a 40 mm ring of the blade. It stands over the clip test on 3 small tabs, at the real blade's distance from the LEDs.
-  - Run the bench test with the strip clipped in and the glow test over it. In a dim room, then in daylight, you should see an even glow with faint bands, and no dots.
+Print these before the long parts. All four are laid out on one plate in [`test_plate.3mf`](stl/print/test_plate.3mf): print it in natural PETG, with **supports off**, and **5 walls and an aligned seam on `glow_test`** so it matches the blade. About 3 hours.
+
+- **`channel_test.stl`**, natural PETG: a 30 mm ring of the core with its spiral channel.
+  - Both edges of the channel should be clean: a 45° slope along the top, and a thin lip along the bottom with a slot behind it.
+  - Peel the backing off about 10 cm of the strip. Tuck its lower edge into the slot behind the lip first, then press it flat onto the channel's floor, LEDs out. Its own tape holds it.
+  - **Watch the strip as it bends round the core.** The core is slim (27 mm across under the strip), so the strip bends tightly. It should lie smoothly, with no LED lifting at one end. Run the bench test with it in place: every LED should still light.
+- **`glow_test.stl`**, natural PETG: a 40 mm ring of the blade. It stands over the channel test on 3 small tabs, at the real blade's distance from the LEDs.
+  - Run the bench test with the strip in the channel and the glow test over it. In a dim room, then in daylight, you should see an even glow with faint bands, and no dots.
   - Want it more even? Print a second glow test in **white** PETG and compare. Use whichever you like for the blade.
-- **`lock_test.stl`**, any PETG: the lid's twist-lock collar and the bottom 20 mm of the blade, side by side.
-  - Line up the blade ring's slots with the 3 pins, push it down and turn it clockwise (seen from above) about 25°. It should turn freely, then click into place.
-  - The cap locks onto the crown the same way, so this tests both.
-  - **Too stiff to click?** Sand the small bumps in the slots lightly, a stroke at a time. **Rattles?** Tell me and I'll tighten it.
+- **`lock_test.stl`**, any PETG: a round slice of the lid with its collar, and the bottom 20 mm of the blade.
+  - The blade ring's foot drops into the gap between the collar and the ring inside it. Line up its 3 slots with the 3 bars across that gap, push it down, and turn it clockwise (seen from above) about 25°, to the end of the slots.
+  - It should go in and turn by hand with a little play, no force. Then try to lift it straight off: the bars hold it.
+  - There's no click. On the stick, the cap holds the blade down.
+  - **Won't go into the gap?** Look for a lip of squashed plastic round the bottom edge of the blade ring (elephant's foot). Scrape it off with a knife, or set Elephant foot compensation to 0.15 mm in Orca for the blade.
+- **`cap_test.stl`**, natural PETG: the top 12 mm of the crown and the middle of the cap, side by side.
+  - Screw the cap piece into the crown piece, clockwise, about 2 turns, until its face meets the crown's. It should run smoothly by hand.
+  - The big notches in the crown piece are where the strip's far end and its plug tuck in. They're meant to be there.
+  - **Stiff?** Screw it in and out a few times to wear the thread in. If it's still stiff, tell me and I'll open the thread up.
 
 ### Print settings
 
-- **PETG:** 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate.
+- **PETG:** 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate. **Supports off.**
 - **Black parts:** 3 walls, 20 % gyroid, unless listed otherwise.
 - **Natural parts:**
   - **The blade and the cap: 5 walls, so their 2.2 mm walls are solid** and no infill pattern shows through. Give the cap **100 % infill** as well, so its top is solid too.
-  - **Seam:** set it to **Aligned** (or "Back"), so it's one thin line, not spots all over the blade. The blade and the cap each twist on in one of 3 positions: pick the one that puts the seam at the back.
+  - **Seam:** set it to **Aligned** (or "Back"), so it's one thin line, not spots all over the blade. The blade twists on in one of 3 positions: pick the one that puts its seam at the back.
   - Printing a little cooler (230 °C) with the part fan up makes it milkier, which spreads the light more ([makers' notes](https://makerworld.com/en/models/1965637-photography-led-light-diffuser)).
 - **Tall parts:** the core and the blade are tall and narrow. Add a **5 mm brim**, and print them at normal speed or a bit slower.
 - **TPU 95A:** 20–25 mm/s, retraction short or off.
@@ -178,11 +185,11 @@ Print these before the long parts. All three are laid out on one plate in [`test
 - **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 130 mm, about 105 g, roughly 5–6 hours.
   - A hex shell, open at both ends, with every seat inside: the bank's pillars and end walls, the board's 4 corner seats, the switch shelf, the USB joint's cradle, the charging socket's hole and the screw bosses.
 - **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 32 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
-- **Lid** (`lid.stl`), black PETG, upright, 40 %. About 33 g. It closes the top of the hilt, clamps the core and carries the twist-lock collar for the blade.
-- **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 219 mm, about 50 g. The slim column the strip clips round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
-- **Crown** (`crown.stl`), natural PETG, as the file stands (top down), 3 walls, 20 %. About 10 g. It snaps into the top of the core and carries the strip's last turn, inside the cap. Its 3 pins hold the cap.
-- **Blade** (`blade.stl`), natural PETG, as the file stands (top edge down), 5 walls. Ø64 × 216 mm, about 116 g. A plain tube, with the twist-lock slots at its bottom.
-- **Cap** (`cap.stl`), natural PETG, as the file stands (top down), 5 walls, 100 %. Ø80 × 35 mm, about 39 g. The V is engraved in its top, and a slotted ring inside locks it onto the crown.
+- **Lid** (`lid.stl`), black PETG, upright, 40 %. About 37 g. It closes the top of the hilt and clamps the core. On top, the blade's foot fits between a collar and a ring inside it, and 3 bars across that gap are the twist lock.
+- **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 219 mm, about 50 g. The slim column the strip winds round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
+- **Crown** (`crown.stl`), natural PETG, as the file stands (top down), 3 walls, 20 %. About 10 g. It snaps into the top of the core and carries the strip's last turn, inside the cap. The top of its hole is threaded for the cap.
+- **Blade** (`blade.stl`), natural PETG, upright as the file stands (its foot, with the slots, on the bed), 5 walls. Ø64 × 216 mm, about 116 g. A plain tube, with the twist-lock slots at its foot.
+- **Cap** (`cap.stl`), natural PETG, as the file stands (top down), 5 walls, 100 %. Ø80 × 35 mm, about 39 g. The V is engraved in its top, and a threaded plug under the top screws into the crown.
 - **Divider** (`divider.stl`), **black** PETG, flat, 100 %. Ø80 × 3 mm, about 14 g. It sits on top of the blade, under the cap, and keeps the cap's colour off the blade.
 - **Open ring** (`ring.stl`), natural PETG, flat, 100 %. Optional: print it if you want to try the colours blending. About 8 g.
 - **Foot ring** (`foot.stl`), TPU 95A, flat. About 2 g. The same as v2.
@@ -209,12 +216,12 @@ The slices are seen from above, with the back of the stick (the switch and the c
 - **USB joint** (where the switch cable meets the USB-A to USB-C cable): it stands in a cradle against the front wall, held by 2 zip ties.
 - **Charging socket:** bolted through a hole in the back wall, above the switch window. Its nut is inside.
 - **The plugs:** the switch cable and the socket's cable plug up into the bank's ports from below, between the pillars. The pillars carry the bank, not the plugs.
-- **LED strip:** clipped into the spiral channel round the core, then on round the crown. Its input wires go in through a slot at the bottom of the spiral, down the middle of the core, and out through a groove under the core's cone to the board. Its far end tucks into a slot near the top of the crown.
+- **LED strip:** stuck into the spiral channel round the core by its own tape, then on round the crown. One edge tucks into a slot behind a lip: the lower edge on the core, the upper edge on the crown. Its input wires go in through a slot at the bottom of the spiral, down the middle of the core, and out through a groove under the core's cone to the board. Its far end tucks into a slot near the top of the crown.
 - **Core:** its cone stands on the bank's top end. The lid clamps the cone down, and a flat on the cone stops it turning.
 - **Crown:** 3 springy fingers snap into a groove inside the core's top. A rib in the core fits the wide gap between two fingers, so the crown's spiral lines up with the core's.
-- **Blade:** a twist lock with 3 pins on the lid's collar. Push it down and turn it clockwise until it clicks.
+- **Blade:** its foot drops into the gap between the lid's collar and a ring inside it. 3 bars across the gap are a twist lock: push it down and turn it clockwise to the end of the slots.
 - **Divider or open ring:** it rests on the blade's top edge, in a groove on its underside, and its raised middle centres the cap. That keeps the blade's top centred too.
-- **Cap:** the same twist lock, onto the 3 pins on the crown. It holds the divider down.
+- **Cap:** a plug under its top screws into the thread at the top of the crown's hole, until the cap's top meets the crown's. Its wall stops just above the divider's rim, so the divider and the blade sit under it with a little play.
 - **Magnets:** pressed into 3 pockets in the dish floor, with 0.4 mm of plastic under each.
 - **Screws:** the lid has 2 × M3 from above, in two of the hex's corners, and the dish 4 × M3 from below, into bosses in the hilt.
 
@@ -241,7 +248,7 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
 1. **Magnets.** Press the 3 magnets into the dish floor pockets from above, all the **same way up**. Check each one with another magnet before you press it in, so all 3 pull the grass pad's washer, not push it. A drop of super glue holds them for good.
 2. **Wind the strip onto the core.**
    1. Feed the strip's input plug and its spare wires in through the **slot at the bottom of the spiral**, from outside to inside the core. Pull them down the middle and out of the bottom of the cone.
-   2. Clip the strip into the channel, turn by turn, LEDs facing out, **backing left on**. It's the same click as the clip test: the lower edge into the groove first, then the upper edge under the ledge.
+   2. Stick the strip into the channel, turn by turn, LEDs facing out, peeling the backing as you go. It's the same as the channel test: the lower edge into the slot behind the lip first, then press it flat.
    3. Keep it snug as you go, up to the top of the core. **Leave the last 15 cm or so loose:** it goes round the crown later, once the lid is on.
 3. **Fit out the hilt.** Stand it on the table, top up. It's open at both ends, so you can reach every seat.
    1. **Board:** screw the pigtail's 3 wires into the board's terminals first (red `5V`, green `33`, white `G`), and tug each one. Then push the board into its 4 corner seats on the **front wall** (the one opposite the window), **parts facing in**, until all 4 lips click over its edges.
@@ -257,7 +264,7 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
    3. Lower the lid straight down over the core, threading the loose end of the strip up through its hole first. The hole just clears the LEDs, so go slowly and keep it centred.
    4. Seat the lid on the hilt's top lip and fix it with **2 × M3 × 10** pan-head screws, in the two corners.
    5. **Crown:** line up the wide gap between its fingers with the rib inside the core's top, and push it straight down until it snaps in.
-   6. Clip the rest of the strip round the crown, the same way. Tuck its far end, its plug and its taped spare wires into the **slot near the crown's top**.
+   6. Stick the rest of the strip round the crown the same way. On the crown the slot is behind the channel's **upper** edge, so tuck the upper edge in first. Tuck its far end, its plug and its taped spare wires into the **slot near the crown's top**, and push the plug down the hole, below the thread, so it's out of the cap's way.
 6. **Connect the strip.** Reach in from the bottom of the hilt, find the strip's input plug and click the pigtail into it.
 7. **Close the bottom.**
    1. **Sensor:** chip up, into its pocket on the dish's deck. Thread a small zip tie through the tunnel under the deck, over the sensor, and pull it snug. Don't crush it.
@@ -265,11 +272,11 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
    3. **Test before you close it:** press the switch and check the spiral lights. Switch off.
    4. Lower the hilt onto the dish. The dish's lip locates it. Fix it with **4 × M3 × 10** pan-head screws from underneath.
    5. Press the TPU foot ring into its groove under the dish.
-8. **Blade.** Line up its 3 slots with the pins on the lid's collar, push down, and **turn clockwise** about 25° until it clicks.
-9. **Divider.** Drop it over the crown, its 3 notches past the crown's 3 pins, so it rests on the blade's top edge. Or drop in the open ring instead.
-10. **Cap.** Line up its 3 slots with the crown's pins, push down, and **turn clockwise** about 25° until it clicks.
+8. **Blade.** Line up its 3 slots with the bars in the lid's collar, push it down into the gap, and **turn clockwise** about 25°, to the end of the slots.
+9. **Divider.** Drop it over the crown, so it rests on the blade's top edge. Or drop in the open ring instead.
+10. **Cap.** Screw it into the top of the crown, **clockwise**, about 2 turns, until it stops. Hand tight.
 
-**Swapping the divider for the open ring:** turn the cap anticlockwise and lift it off, lift the divider out past the pins, drop in the ring, and put the cap back. A minute, no tools.
+**Swapping the divider for the open ring:** unscrew the cap, lift the divider out, drop in the ring, and screw the cap back on. A minute, no tools.
 
 **Charging:**
 1. Switch the stick off.
@@ -364,7 +371,7 @@ It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer s
 - **Tune it on your rig** with the phone page: Setup → **Record quiet** (60 s of kids using the rig), then **Record slaps**. It suggests a threshold halfway between.
 - **It takes a firmer slap than the slim stick did,** because it's heavier: about 0.16 N·s for ages 6–8 and 0.25 N·s for 9–14. A moderate slap (about 0.3 N·s) clears both. If small kids' slaps don't count, the tuning above sets it for them: it lowers the threshold to suit your rig.
 
-The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, the crown snaps in, and the blade and the cap lock.
+The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, the crown snaps in, the blade twist-locks and the cap screws in.
 
 The detection is the v2 stick's, unchanged and tested. For the details, see the [v2 guide, section 2](../stick/README.md#2-how-it-detects-a-hit).
 
@@ -417,9 +424,10 @@ The top 13 LEDs face outwards from the crown, 22 mm from the inside of the cap. 
 - **Magenta blinking:** the sensor isn't answering. Take off the dish and reseat the STEMMA QT cable at both ends.
 - **Upload fails or no port appears:** hold **Boot** while you plug in the USB cable, then upload again. Try another cable: some only charge.
 - **You can see the dots:** see [The glow](#the-glow).
-- **The blade or the cap is hard to turn or won't click:** sand the small bumps in the slots lightly, a stroke at a time. **Too loose:** add a turn of tape round the collar under the pins (the blade), or round the crown under its pins (the cap).
+- **The blade won't go into the lid's collar:** scrape any lip of squashed plastic off its bottom edge (elephant's foot).
+- **The cap is stiff to screw in:** screw it in and out a few times. Check the strip's plug is pushed down the crown's hole, below the thread.
 - **The crown won't snap in:** check the wide gap between its fingers is over the rib in the core. **It comes out on its own:** tell me, and I'll make the barbs bigger.
-- **The strip pops out of the channel somewhere:** push the lower edge back into its groove first, then the upper edge. If one spot keeps popping out, a small dab of hot glue there holds it and peels off later.
+- **The strip lifts off the channel somewhere:** press it back and hold it for a few seconds. If one spot won't stay, a small dab of hot glue there holds it and peels off later.
 - **It counts hits that aren't hits on the rig:** hang it from a more solid bar, shorten the cord, and run the rig tuning on the phone page.
 
 ---
@@ -431,14 +439,15 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - **The bank's ports, and that it starts by itself.** The CAD assumes the INIU P50 has all its ports on one 53 × 26 mm end. Its four pillars sit under the corners, so the plugs can be anywhere along that end, but I couldn't measure one. It's built in for good, so it must **start by itself** and **stay on**. The bench test checks both.
 - **The Mini Sparkle Motion's layout.** I couldn't open Adafruit's drawings, so I don't know exactly where its USB-C socket, terminal block and STEMMA QT socket sit. The corner seats keep the middle of every edge clear, and the right-angle USB-C cable fits whichever edge the socket is on. **When it arrives, send me a photo of both sides of the board before you print the hilt,** and I'll check the seats against it.
 - **The sensor.** The firmware sets up the LSM6DSOX, LSM6DS3TR-C and MPU-6050 from their datasheets, but I couldn't run it on a real one. The bench test prints which sensor it found and shows the tilt and taps live.
-- **How the strip takes the bend.** The core is 27 mm across under the strip, a tight bend for a 144/m strip. The clip test checks it. If LEDs lift or fail there, tell me and I'll make the core fatter, which brings the LEDs a little closer to the blade.
+- **How the strip takes the bend.** The core is 27 mm across under the strip, a tight bend for a 144/m strip. The channel test checks it. If LEDs lift or fail there, tell me and I'll make the core fatter, which brings the LEDs a little closer to the blade.
 - **The glow at 14 mm.** Natural PETG varies by brand. The glow test checks it, and white PETG is the fallback.
 - **How bright the cap looks next to the blade.** It comes from a light model, not a print. If the cap looks too dim beside the blade, tell me: the firmware can turn the blade down to match.
 - **The crown's snap.** Its 3 fingers have 0.7 mm barbs. If it's too stiff or too loose, tell me and I'll change them.
 - **The charging socket's depth.** The CAD allows about 26 mm behind the wall for the socket's body before its cable turns.
 - **The switch box size.** The shelf takes a box of about 36 × 12 × 14 mm, which is typical for inline USB switches.
 - **The strip's input lead.** It runs from the bottom of the spiral, down the core and the side of the bank, to the board: about 8 cm. The strip's own lead and the JST SM pigtail reach easily.
-- **The strip's width.** BTF's 144/m IP30 strip is 12 mm wide, and the channel is made for that. Check with the clip test.
+- **The strip's width.** BTF's 144/m IP30 strip is 12 mm wide, and the channel is made for that. Check with the channel test.
+- **The clearances.** The twist lock has 0.4 mm of play all round and the cap's thread 0.3 mm, which suits PETG on the 5M. The lock test and the cap test check them.
 - **Falls on hard ground.** When it tips over, it lands on a corner of the hilt and the rim of the cap. PETG is tough, but on concrete, check the cap after the first few sessions.
 
 ---
@@ -473,7 +482,8 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 
 - **CAD:** [`stick3.scad`](stick3.scad) (OpenSCAD 2021.01 or newer). It uses the grass pad and rig kit from `../stick/stick.scad` and the V from `../cad/pod.scad`.
 - **Rebuild the STLs and the viewer's meshes:** `python3 tools/build_stick3.py` (from `reaction-pod`).
-- **Check the fits:** `python3 tools/check_stick3.py`. It checks that no parts clash, with the divider and with the open ring, that both twist locks turn free and then click, that the divider drops past the crown's pins, the print sizes, and the mass, tipping angle, wind and rig swing.
+- **Check the fits:** `python3 tools/check_stick3.py`. It checks that no parts clash, with the divider and with the open ring, that the blade's twist lock turns free and holds, that the cap screws in and out and holds, that the divider drops over the crown, the print sizes, and the mass, tipping angle, wind and rig swing.
+- **Check that nothing needs supports:** `python3 tools/check_layers.py stick3/stl/print/*.stl`. It slices each print into 0.2 mm layers and lists anything a layer would have to print in mid-air.
 - **Redraw the cutaways:** `python3 tools/section_stick3.py`.
 - **Firmware tests:** see [`firmware/test/README.md`](firmware/test/README.md).
 - **Updating the firmware later:** take off the dish (4 screws), snip the cradle's zip ties and pull the USB joint apart. Plug the short cable's USB-A end into your computer (with an adapter if it only has USB-C) and upload. Use new zip ties when you put it back.

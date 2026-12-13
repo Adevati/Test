@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Light Stick v3 checks:
   - interference between every pair of parts: standing, on the grass pad and hung on the rig
-  - the blade's twist lock: free at the way in, along the turn and when locked; the neck clicks
+  - the blade's twist lock: free at the way in, along the turn and when locked; held when locked
+  - the cap's thread: screws in and out, held when screwed in
   - print sizes against the Adventurer 5M's 220 mm cube
   - mass, centre of gravity, tipping, wind, magnets and swing numbers
 
@@ -22,10 +23,11 @@ RIG = ["rig_bar", "rig_carabiner", "rig_cord"]
 PAD = ["pad", "pad_washer", "staples"]     # grass pad: its top face is the stick's floor (z 0)
 EXPECTED = {("hilt", "screws")}            # self-tapping screws cut their thread in the hilt
 RIG_DROP = 135                              # z_rig = -z_stick - RIG_DROP
-BAY_A, BAY_TURN, NECK = [90, 210, 330], 25, 5.5   # stick3.scad: bayonet angles
+BAY_A, BAY_TURN = [90, 210, 330], 25           # stick3.scad: bayonet angles
 UP = -13                                    # stick3.scad: everything above the lid moved down for the 84 mm INIU P50 bank
 Z_TOP = 417 + UP                            # stick3.scad: top of the cap
-CAP_PIN_A, CAP_PIN_Z, CAP_NECK = [88.97, 208.97, 328.97], 411.5 + UP, 8.5   # stick3.scad: the cap's pins (part="info")
+TH_P = 3.5                                  # stick3.scad: the cap's thread pitch (right hand)
+CROWN_TOP, DISC_Z0 = 401.75, 380 + UP        # stick3.scad (part="info")
 
 PETG, TPU = 1.27e-3, 1.21e-3                # g/mm3
 # printed: (density, infill); bought: grams (estimates)
@@ -102,30 +104,28 @@ def main():
             print(f"  ring       x {n:10s} {v:8.2f}  CHECK (open ring)")
     print("  none unexpected" if not bad else f"  {bad} to check")
 
-    # ---- twist lock: turn the blade from the way in to locked, then lift it out
+    # ---- twist lock: turn the blade from the way in to locked, then try to lift it out
     print("\nBlade twist lock (blade against the lid, mm3):")
     top = trimesh.boolean.intersection([P["lid"], trimesh.creation.box(bounds=[[-45, -45, 163 + UP], [45, 45, 180 + UP]])],
                                        engine="manifold")
-    for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (15, 0, "free"),
-                          (NECK, 0, "tight"), (0, 0, "free")]:
+    for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (15, 0, "free"), (0, 0, "free"),
+                          (0, 1.0, "held"), (12, 1.0, "held")]:
         v = overlap(top, rotz(P["blade"], deg, dz))
         ok = (v < 0.02) if want == "free" else (v > 0.02)
-        print(f"  turned {deg:4.1f} deg, lifted {dz:2d} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
+        print(f"  turned {deg:4.1f} deg, lifted {dz:4.1f} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
         bad += not ok
 
-    # ---- the cap's twist lock on the crown's pins
-    print("\nCap twist lock (cap against the crown, mm3):")
-    pins = trimesh.boolean.intersection([P["crown"], trimesh.creation.box(bounds=[[-25, -25, CAP_PIN_Z - 3], [25, 25, CAP_PIN_Z + 3]])],
-                                        engine="manifold")
-    for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (16, 0, "free"),
-                          (CAP_NECK, 0, "tight"), (0, 0, "free")]:
-        v = overlap(pins, rotz(P["cap"], deg, dz))
+    # ---- the cap's thread in the crown. Unscrewing turns it anticlockwise (seen from above) and lifts it TH_P a turn
+    print("\nCap thread (cap against the crown, mm3):")
+    for deg, dz, want in [(0, 0, "free"), (90, TH_P / 4, "free"), (180, TH_P / 2, "free"), (450, 5 * TH_P / 4, "free"),
+                          (0, 1.0, "held"), (90, 0, "held"), (0, -0.3, "held")]:
+        v = overlap(P["crown"], rotz(P["cap"], deg, dz))
         ok = (v < 0.02) if want == "free" else (v > 0.02)
-        print(f"  turned {deg:4.1f} deg, lifted {dz:2d} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
+        print(f"  turned {deg:4d} deg, lifted {dz:5.2f} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
         bad += not ok
-    # the divider drops past the pins when its notches line up with them
-    v = overlap(pins, P["divider"].copy().apply_translation([0, 0, CAP_PIN_Z - (381.5 + UP)]))
-    print(f"  divider lowered past the pins: {v:6.2f}  {'ok' if v < 0.02 else 'CHECK'} (free)")
+    # the disc drops over the crown
+    v = overlap(P["crown"], P["divider"].copy().apply_translation([0, 0, CROWN_TOP - 3 - DISC_Z0]))
+    print(f"  divider lowered over the crown's top: {v:6.2f}  {'ok' if v < 0.02 else 'CHECK'} (free)")
     bad += v >= 0.02
 
     # ---- print sizes

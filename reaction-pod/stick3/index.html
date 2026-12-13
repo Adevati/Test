@@ -151,7 +151,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Distance does the rest.</b> The blade's inside is 14 mm in front of the LEDs, well past the 9 mm that hides the dots. Expect an even glow with faint bands where the spiral runs, about a tenth brighter and dimmer.</li>
       <li><b>The cap</b> is lit by the top 13 LEDs, 22 mm from its wall. It glows about half as bright as the blade, and its side and outer rim glow most. The middle of its top stays dim, so the V shows dark on a glowing ring.</li>
       <li><b>Divider or not:</b> the black divider gives a sharp line and two clean colours. Swap in the natural open ring and the cap's colour tints the top 1–2 cm of the blade. Both are small prints: try each.</li>
-      <li><b>Test before the long print:</b> clip a piece of strip into <code>clip_test</code>, stand <code>glow_test</code> over it and run the bench test.</li>
+      <li><b>Test before the long print:</b> stick a piece of strip into <code>channel_test</code>, stand <code>glow_test</code> over it and run the bench test.</li>
     </ul>
   </div>
   <div>
@@ -188,7 +188,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>What to print on the Adventurer 5M</h2>
     <p class="note">The stock 0.4 mm nozzle prints it all. No supports. PETG at 240 °C, bed 70 °C, 0.2 mm layers, with glue stick on the plate.</p>
     <ul>
-      <li><b>First, three test pieces:</b> <code>clip_test.stl</code> in natural PETG (a ring of the core: the strip should click into its channel), <code>glow_test.stl</code> in natural PETG (a ring of the blade that stands over it: check the glow), and <code>lock_test.stl</code> in any PETG (the collar and the bottom of the blade: it should twist on and click).</li>
+      <li><b>First, four test pieces,</b> all on <code>test_plate.3mf</code>, <b>supports off</b>: <code>channel_test</code> in natural PETG (a ring of the core: the strip sticks into its channel, its lower edge tucked behind the lip), <code>glow_test</code> in natural PETG (a ring of the blade that stands over it: check the glow), <code>lock_test</code> (the lid's collar and the foot of the blade: it should push down and twist on) and <code>cap_test</code> (the top of the crown and the cap: it should screw in about 2 turns).</li>
       <li><b>Hilt:</b> black PETG, upright, 3 walls, 20 % infill. Roughly 5–6 hours each.</li>
       <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar. <b>Lid:</b> black PETG, upright, 40 %.</li>
       <li><b>Core:</b> natural PETG, standing on its cone, 3 walls, 20 %. It is 219 mm tall. <b>Crown:</b> natural PETG, upside down, 3 walls, 20 %.</li>
@@ -215,13 +215,13 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>Build it</h2>
     <ol class="steps">
       <li><b>Bench test</b> one set on the table before printing: every LED, the sensor and the Boot button.</li>
-      <li><b>Wind the strip.</b> Push its input plug in through the bottom slot of the core and down the middle. Click the strip into the spiral channel turn by turn, backing left on, up to the core's top. Leave the last 15 cm loose for now.</li>
+      <li><b>Wind the strip.</b> Push its input plug in through the bottom slot of the core and down the middle. Peel the backing as you go and stick the strip into the spiral channel turn by turn, its lower edge tucked behind the lip, up to the core's top. Leave the last 15 cm loose for now.</li>
       <li><b>Fit out the hilt.</b> Snap the board into its 4 corner seats, parts facing in. Zip-tie the USB joint into its cradle and the switch box onto its shelf, button in the window. Bolt the charging socket into its hole.</li>
       <li><b>Load the power.</b> Drop the bank in from the top, ports down, onto its four corner pillars. From below, plug in the switch cable and the socket's cable.</li>
       <li><b>Core and lid.</b> Lay the strip's wires in the groove under the core's cone and stand the core on the bank. Lower the lid over the core and fix it with 2 × M3 × 10 screws in its corners.</li>
-      <li><b>Crown.</b> Push the crown into the top of the core, wide slot onto the key, until it snaps. Click the rest of the strip round it, and tuck the far end and its plug into the crown's slot.</li>
+      <li><b>Crown.</b> Push the crown into the top of the core, wide slot onto the key, until it snaps. Stick the rest of the strip round it, and tuck the far end and its plug into the crown's slot.</li>
       <li><b>Close the bottom.</b> Wire it all up. Zip-tie the sensor to the dish's deck, chip up, fix the dish with 4 × M3 × 10 screws and press on the foot ring.</li>
-      <li><b>Blade and cap.</b> Twist on the blade. Drop the divider (or the open ring) onto it, its notches past the crown's pins. Set the cap on, push it down and turn it clockwise until it clicks.</li>
+      <li><b>Blade and cap.</b> Twist on the blade. Drop the divider (or the open ring) onto it. Screw the cap into the top of the crown, clockwise, until it stops.</li>
     </ol>
     <p class="note">The full guide is in <code>stick3/README.md</code>.</p>
   </div>
@@ -236,7 +236,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---------------- content -----------------
 // Stick parts are in stick coordinates (floor z 0); rig parts in bar coordinates. kit: group in the laid-out view.
 const PARTS=[
- {id:'cap',name:'Cap, twist lock',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø80 × 35',kit:'cap'},
+ {id:'cap',name:'Cap, screws in',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø80 × 35',kit:'cap'},
  {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'cap'},
  {id:'divider',name:'Divider',kind:'black',mat:'Black PETG',size:'Ø80 × 3',kit:'disc',div:1},
  {id:'ring',name:'Open ring',kind:'ringn',mat:'Natural PETG',size:'Ø80 × 3',kit:'disc',div:0},
