@@ -104,10 +104,10 @@ CUTS = {
     "x": ("Front to back, through the middle (x = 0), mm", [
         (0, 416.6 + UP, "V engraved in the cap", 428 + UP),
         (-38.9, 402 + UP, "cap: natural PETG, glows in its own colour", 408 + UP),
-        (13, 394 + UP, "crown: snaps into the core; its pins hold the cap", 396 + UP),
+        (13, 394 + UP, "crown: snaps into the core; the cap screws into it", 396 + UP),
         (-34, 381.5 + UP, "divider: black, keeps the two colours apart", 368 + UP),
         (-30.9, 300 + UP, "blade: natural PETG", 300 + UP),
-        (14.5, 270 + UP, "LED strip, clipped into its spiral channel", 278 + UP),
+        (14.5, 270 + UP, "LED strip, stuck into its spiral channel", 278 + UP),
         (0, 240 + UP, "core: natural PETG, wires run down the middle", 252 + UP),
         (-34, 171 + UP, "collar: the blade twists on", 190 + UP),
         (5, 161 + UP, "lid clamps the core's cone", 164 + UP),

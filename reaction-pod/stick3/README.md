@@ -184,12 +184,12 @@ Print these before the long parts. All four are laid out on one plate in [`test_
 
 - **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 130 mm, about 105 g, roughly 5–6 hours.
   - A hex shell, open at both ends, with every seat inside: the bank's pillars and end walls, the board's 4 corner seats, the switch shelf, the USB joint's cradle, the charging socket's hole and the screw bosses.
-- **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 32 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
+- **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 31 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
 - **Lid** (`lid.stl`), black PETG, upright, 40 %. About 37 g. It closes the top of the hilt and clamps the core. On top, the blade's foot fits between a collar and a ring inside it, and 3 bars across that gap are the twist lock.
-- **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 219 mm, about 50 g. The slim column the strip winds round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
+- **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 219 mm, about 48 g. The slim column the strip winds round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
 - **Crown** (`crown.stl`), natural PETG, as the file stands (top down), 3 walls, 20 %. About 10 g. It snaps into the top of the core and carries the strip's last turn, inside the cap. The top of its hole is threaded for the cap.
 - **Blade** (`blade.stl`), natural PETG, upright as the file stands (its foot, with the slots, on the bed), 5 walls. Ø64 × 216 mm, about 116 g. A plain tube, with the twist-lock slots at its foot.
-- **Cap** (`cap.stl`), natural PETG, as the file stands (top down), 5 walls, 100 %. Ø80 × 35 mm, about 39 g. The V is engraved in its top, and a threaded plug under the top screws into the crown.
+- **Cap** (`cap.stl`), natural PETG, as the file stands (top down), 5 walls, 100 %. Ø80 × 35 mm, about 37 g. The V is engraved in its top, and a threaded plug under the top screws into the crown.
 - **Divider** (`divider.stl`), **black** PETG, flat, 100 %. Ø80 × 3 mm, about 14 g. It sits on top of the blade, under the cap, and keeps the cap's colour off the blade.
 - **Open ring** (`ring.stl`), natural PETG, flat, 100 %. Optional: print it if you want to try the colours blending. About 8 g.
 - **Foot ring** (`foot.stl`), TPU 95A, flat. About 2 g. The same as v2.
