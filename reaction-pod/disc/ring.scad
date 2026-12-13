@@ -18,7 +18,7 @@
 //          is 12 o'clock (up, when it hangs).
 //  pad_*   the spring base, in ground coordinates: Z up, ground at Z = 0,
 //          the kid stands at -Y. The ring hooks onto its pin at 6 o'clock
-//          and a TPU loop props it up at 20 degrees.
+//          and a plunger on a steel spring props it up at 20 degrees.
 //  This is a mock-up: no print splits, joints or strip channel yet.
 // =====================================================================
 
@@ -174,9 +174,17 @@ ZF      = 31;                // the ring's z = 0 when it is slapped flat: its ba
 B_TILT  = 20;
 PIN_G   = [H_PIN[0], ZF + H_PIN[1]];     // the pin: y, z
 B_BUMP  = [[98, 0], [-98, 0]];           // under the back ribs at 3 and 9 o'clock, clear of the hub
-B_SPRING = [-110, 30, 3];    // the loop: y, width (x), wall. It pushes on the rib at 6 o'clock
 B_STAKE = [[65, 0], [-65, 0], [0, 20]];
-B_SPRING_H = 33.2;           // resting height: tools/build_ring.py checks it touches the rib
+// The plunger: a printed cup on a bought steel spring, in a printed cylinder on the base. Its
+// domed top pushes on the back's rib at 6 o'clock. A flange at the cup's foot stops under a lip
+// glued on top of the cylinder, so the spring can't push it out.
+PL      = [-105, 30, 21, 22.5];   // y, dome radius, cup diameter, cup height
+PL_BORE = [26, 31, 2, 22];   // cylinder: bore, outside diameter, floor z, top z (the 2 mm lip sits on top)
+SPRING  = [16, 1.4, 10];     // steel compression spring: outside diameter, wire, coils (shown; buy by force)
+// the dome's top at tilt t: the dome touches the back rib's underside (ring z -6), which turns about the pin
+function pl_top(t) = let(m = tan(t), y0 = PIN_G[0] - 6 * sin(t), z0 = PIN_G[1] + 6 * cos(t))
+    (z0 - m * y0) + m * PL[0] - PL[1] / cos(t) + PL[1];
+function pl_inner(t) = pl_top(t) - (PL[1] - sqrt(PL[1] * PL[1] - PL[2] * PL[2] / 4)) - 2;   // under the dome
 module on_base(t = B_TILT) translate([0, PIN_G[0], PIN_G[1]]) rotate([t, 0, 0])
     translate([0, -PIN_G[0], ZF - PIN_G[1]]) children();
 module pad_plate() difference() {
@@ -188,20 +196,30 @@ module pad_plate() difference() {
             translate([0, -8, 0]) cube([6, 16, B_T]);
             translate([0, 0, PIN_G[1]]) rotate([0, 90, 0]) cylinder(r = 6.5, h = 6);
         }
-        translate([0, B_SPRING[0], 0]) ccube([B_SPRING[1] + 8, 38, B_T + 2], 0);   // spring seat
+        translate([0, PL[0], 0]) cylinder(d = PL_BORE[1], h = PL_BORE[3] + 2);   // the cylinder and its lip
     }
     translate([-80, PIN_G[0], PIN_G[1]]) rotate([0, 90, 0]) cylinder(r = H_PIN[2] + 0.2, h = 160);
-    translate([0, B_SPRING[0], B_T]) ccube([B_SPRING[1] + 0.6, 31, 5], 0);
+    translate([0, PL[0], PL_BORE[2]]) cylinder(d = PL_BORE[0], h = PL_BORE[3] - PL_BORE[2] + E);
+    translate([0, PL[0], PL_BORE[3] - 1]) cylinder(d = PL[2] + 0.5, h = 10);
     for (p = B_STAKE) translate([p[0], p[1], -1]) ccube([6.4, 6.4, 10], 0);
 }
 module pad_pin() translate([-62, PIN_G[0], PIN_G[1]]) rotate([0, 90, 0]) cylinder(r = H_PIN[2], h = 124);
 module pad_bumpers() for (p = B_BUMP) translate([p[0], p[1], B_T]) cylinder(d = 18, h = ZF - 6 - B_T);
-// TPU loop: squashed from its resting height to the bumpers' height when the ring is slapped flat
-module pad_spring(h = B_SPRING_H) translate([-B_SPRING[1] / 2, B_SPRING[0], B_T]) rotate([0, 90, 0])
-    linear_extrude(B_SPRING[1]) translate([-h / 2, 0]) difference() {
-        scale([h / 2, 15]) circle(r = 1, $fn = 96);
-        scale([h / 2 - B_SPRING[2], 15 - B_SPRING[2]]) circle(r = 1, $fn = 96);
+module pad_plunger(t = B_TILT) let(top = pl_top(t), r = PL[2] / 2) translate([0, PL[0], 0]) difference() {
+    union() {
+        intersection() {
+            translate([0, 0, top - PL[1]]) sphere(r = PL[1], $fn = 96);
+            translate([0, 0, top - PL[3]]) cylinder(r = r, h = PL[3]);
+        }
+        translate([0, 0, top - PL[3]]) cylinder(r = r, h = PL[3] - 4);
+        translate([0, 0, top - PL[3]]) cylinder(d = PL_BORE[0] - 1, h = 2);   // the flange, under the lip
     }
+    translate([0, 0, top - PL[3] - 1]) cylinder(d = SPRING[0] + 1, h = pl_inner(t) - top + PL[3] + 1);
+}
+// the steel spring, from the cylinder's floor to the inside of the cup
+module pad_spring(t = B_TILT) let(h = pl_inner(t) - PL_BORE[2]) translate([0, PL[0], PL_BORE[2]])
+    linear_extrude(height = h, twist = -360 * SPRING[2], slices = 24 * SPRING[2], convexity = 10)
+        translate([(SPRING[0] - SPRING[1]) / 2, 0]) circle(d = SPRING[1], $fn = 12);
 // printed T-stakes, 150 mm (or landscape staples, if you bought the grass kit)
 module pad_stakes() for (p = B_STAKE) translate([p[0], p[1], 0]) {
     ccube([28, 6, 3], B_T);
@@ -233,10 +251,14 @@ if (part == "pad_plate")   pad_plate();
 if (part == "pad_pin")     pad_pin();
 if (part == "pad_bumpers") pad_bumpers();
 if (part == "pad_spring")  pad_spring();
+if (part == "pad_plunger") pad_plunger();
+if (part == "pad_plunger_flat") pad_plunger(0);
+if (part == "pad_spring_flat") pad_spring(0);
+if (part == "info") echo(rest = pl_top(B_TILT), flat = pl_top(0), spring_rest = pl_inner(B_TILT) - PL_BORE[2], spring_flat = pl_inner(0) - PL_BORE[2]);
 if (part == "pad_stakes")  pad_stakes();
 if (part == "rig_loop")     rig_loop();
 if (part == "rig_carabiner") rig_carabiner();
 if (part == "assembly") {
-    pad_plate(); pad_pin(); pad_bumpers(); pad_spring();
+    pad_plate(); pad_pin(); pad_bumpers(); pad_spring(); pad_plunger();
     on_base() { ring_face(); ring_back(); ring_rim(); ring_hub(); ring_cover(); ring_bail(); ring_hinge(); }
 }

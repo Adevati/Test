@@ -24,11 +24,13 @@ OUT = os.path.join(ROOT, "disc", "mesh")
 RING = ["ring_face", "ring_back", "ring_rim", "ring_hub", "ring_cover", "ring_v", "ring_bail", "ring_hinge",
         "ring_strip", "ring_bank", "ring_plug", "ring_board", "ring_imu", "ring_switch", "ring_joint", "ring_socket"]
 SHELL = ["ring_face", "ring_back", "ring_rim", "ring_hub", "ring_cover", "ring_bail", "ring_hinge"]
-PAD = ["pad_plate", "pad_pin", "pad_bumpers", "pad_spring", "pad_stakes"]
+PAD = ["pad_plate", "pad_pin", "pad_bumpers", "pad_spring", "pad_plunger", "pad_stakes"]
+FLAT = ["pad_plunger_flat", "pad_spring_flat"]        # the plunger pushed down, for the check only
 RIG = ["rig_loop", "rig_carabiner"]
-PARTS = RING + PAD + RIG
+PARTS = RING + PAD + RIG + FLAT
 
 EXPECTED = {("ring_cover", "ring_v")}          # the V is part of the cover
+STEEL = 7.85e-3
 
 PETG, TPU = 1.27e-3, 1.21e-3
 # printed: (density, infill, colour)
@@ -36,7 +38,7 @@ MASS = {"ring_face": (PETG, 1, "natural"), "ring_back": (PETG, 1, "natural"), "r
         "ring_hub": (PETG, 0.3, "black"), "ring_cover": (PETG, 0.4, "black"), "ring_v": (PETG, 1, "black"),
         "ring_bail": (PETG, 1, "black"), "ring_hinge": (PETG, 1, "black"),
         "pad_plate": (PETG, 0.4, "black"), "pad_pin": (PETG, 1, "black"), "pad_stakes": (PETG, 1, "black"),
-        "pad_bumpers": (TPU, 1, "TPU"), "pad_spring": (TPU, 1, "TPU")}
+        "pad_plunger": (PETG, 1, "black"), "pad_bumpers": (TPU, 1, "TPU")}
 BOUGHT = {"bank": 160, "strip": 30, "board": 5, "imu": 2, "switch": 10, "plug": 12, "socket": 15, "joint": 10,
           "wires, screws and paper": 40}
 STICK3_G = 688
@@ -103,21 +105,38 @@ def main():
     for tilt, lab in [(B_TILT, "on the base, resting"), (0.0, "on the base, slapped flat")]:
         Q = {n: P[n].copy().apply_transform(T_base(tilt)) for n in SHELL}
         Q.update({n: P[n] for n in PAD})
-        names = SHELL + [n for n in PAD if not (tilt == 0 and n == "pad_spring")]   # flat: the spring is squashed
-        bad += clashes(Q, names, lab)
+        if tilt == 0:                                   # slapped flat: the plunger is pushed down
+            Q["pad_plunger"], Q["pad_spring"] = P["pad_plunger_flat"], P["pad_spring_flat"]
+        bad += clashes(Q, SHELL + PAD, lab)
     Q = {n: P[n].copy().apply_transform(T_hang()) for n in SHELL}
     Q.update({n: P[n] for n in RIG})
     bad += clashes(Q, SHELL + RIG, "hung")
     print("  no unexpected clashes" if not bad else f"  {bad} to check")
 
-    # the spring: its top against the back's rib when resting, and how far a slap squashes it
+    # the plunger: its dome against the back's rib when resting, and how far a slap pushes it down
     back = P["ring_back"].copy().apply_transform(T_base(B_TILT))
-    sp = P["pad_spring"]
-    pts = trimesh.sample.sample_surface_even(sp, 40000, seed=1)[0]
-    top = pts[pts[:, 2] > sp.bounds[1, 2] - 10]                 # the loop's outer top, all along its width
+    pl = P["pad_plunger"]
+    pts = trimesh.sample.sample_surface_even(pl, 40000, seed=1)[0]
+    top = pts[pts[:, 2] > pl.bounds[1, 2] - 3]                  # the dome
     gap = trimesh.proximity.signed_distance(back, top)
-    print(f"\nSpring: rests {sp.bounds[1, 2] - 5:.1f} mm tall; closest point to the ring's back {-gap.max():.2f} mm;"
-          f" slapped flat it squashes to {ZF - 6 - 5:.1f} mm")
+    sp, spf = P["pad_spring"], P["pad_spring_flat"]
+    L_rest, L_flat = sp.bounds[1, 2] - sp.bounds[0, 2], spf.bounds[1, 2] - spf.bounds[0, 2]
+    print(f"\nPlunger: its dome is {-gap.max():.2f} mm from the ring's back rib at rest; a slap pushes it down"
+          f" {pl.bounds[1, 2] - P['pad_plunger_flat'].bounds[1, 2]:.1f} mm. The spring: {L_rest:.1f} mm long at rest, {L_flat:.1f} mm flat")
+    # the force it must hold at rest: the ring's weight about the pin, against the dome's contact
+    g_all, cgw = 0.0, np.zeros(3)
+    for n in MASS:
+        if n.startswith("ring_"):
+            w = printed_mass(P[n], MASS[n][0], MASS[n][1]); g_all += w; cgw += w * P[n].center_mass
+    for n in ["ring_bank", "ring_plug", "ring_board", "ring_imu", "ring_switch", "ring_joint", "ring_socket", "ring_strip"]:
+        w = {"ring_bank": 160, "ring_strip": 30}.get(n, 10); g_all += w; cgw += w * P[n].center_mass
+    cg = T_base(B_TILT) @ np.append(cgw / g_all, 1)
+    contact = top[np.argmax(gap)]
+    F = (g_all + 30) / 1000 * 9.81 * (cg[1] - PIN_G[0]) / (contact[1] - PIN_G[0])
+    k_lo, k_hi = F / (64 - L_rest), F / (76 - L_rest)
+    print(f"  it holds about {F:.0f} N at rest ({F / 9.81:.1f} kg). A 64 mm (2.5 in) spring then needs about {k_lo:.2f} N/mm,"
+          f" a 76 mm (3 in) one {k_hi:.2f} N/mm; flat it pushes {F + k_lo * (L_rest - L_flat):.0f} N or {F + k_hi * (L_rest - L_flat):.0f} N."
+          f" Squashed to half its length: {k_lo * 32 / 9.81:.1f} kg or {k_hi * 38 / 9.81:.1f} kg on a scale")
     rest = {n: P[n].copy().apply_transform(T_base(B_TILT)) for n in ["ring_rim", "ring_hinge"]}
     print(f"Resting at {B_TILT:.0f} deg: the far edge is {rest['ring_rim'].bounds[1, 2]:.0f} mm off the ground,"
           f" the near edge {min(m.bounds[0, 2] for m in rest.values()):.1f} mm")
