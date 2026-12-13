@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disc targets (concept mock-ups): export the meshes for disc/index.html and check them.
+"""Disc targets (concept mock-ups): export the meshes for disc/halo.html and check them.
 
   disc/mesh/<part>.json   every part in disc/disc.scad, in its own frame
   checks                  clashes (hung, and on the spring base: resting and slapped flat),

@@ -3,11 +3,73 @@
 Stronger alternatives to Light Stick v3: the same electronics in a flat shape, so nothing acts as a lever.
 These are concept mock-ups: true sizes, checked for clashes, but no print splits, joints or strip channels yet.
 
-## Wide ring (current)
+## Saucer ring (current)
+
+![The saucer ring](images/saucer.png)
+
+The wide ring with a bought face: a **12 in clear vinyl plant saucer, upside down**. One piece, so there are no
+seams where it glows, and vinyl bends instead of cracking. Everything printed sits behind it. **No glue.**
+305 mm across and 36 mm thick, with a glowing face 58 mm wide. Viewer: [`index.html`](index.html).
+
+**To buy:** one saucer per ring, about $2.24
+([Mainstays 12 in clear saucer, Walmart](https://www.walmart.com/ip/Mainstays-12-Clear-Heavy-Duty-Plastic-Circular-Plant-Saucer/443001877)),
+plus the base's steel spring (or the free TPU loop). Everything else is from the stick's list or the house:
+
+- the strip, bank, board, sensor, switch cable, USB cable and socket;
+- 6 × M3 × 10 screws per ring and base (12 of the 14), and 15 zip ties per ring;
+- baking paper (a 15 in roll) and white printer paper.
+
+### How it works
+
+- **The face:** the saucer's flat bottom is the face and its sloped side is the edge. Baking paper under it spreads the light: a disc, plus a second ring from 110 mm out.
+- **The light:**
+  - The strip makes one turn on a wall just inside the saucer's slope, LEDs facing in. The turn is 862 mm round, so 123 of the 144 LEDs fit.
+  - Cut the last 21 off at the copper pads with scissors (no soldering) and keep them as spares.
+  - The saucer is 30 mm deep inside, so the light has room to spread. The light model puts the glow within about ±10 % from the hub to the edge, with the second paper ring.
+  - The face glows from r 72 to 130: 371 cm² face on. The printed ring had 522 cm², and the stick shows 166 cm².
+- **No glue:**
+  - The back prints in 4 natural-PETG quarters. Their joints sit behind the paper, so they don't show.
+  - 15 zip ties through the saucer's lip hold the quarters' outer edges, along with the bail and hinge clips.
+  - The hub drops in through the middle and twists 30°, so 4 lugs lock under the quarters' inner edges.
+  - The cover's 4 M3 screws go through the saucer into the hub. That clamps the face and stops the hub twisting back.
+  - The base's plunger lip takes 2 more M3 screws instead of glue.
+- **Inside:**
+  - Each quarter carries part of the strip's wall, part of a cone that hides the strip behind the saucer's slope, and 3 of the 12 posts that stop a slap pushing the face in more than 1 mm.
+  - The hub is 132 mm across inside. The bank and its plugs lie on the floor, with the switch box, the sensor and the socket beside them. The board and the USB joint sit on top of the bank.
+- **Spring base** (`sp_*`): as the printed ring's, with the pin 3 mm lower.
+  - The plunger pushes on the back's flat underside and holds about 33 N at rest.
+  - Push the spring to half its length on a kitchen scale: it should read about 3–3½ kg (7–8 lb).
+- **Mass and filament:**
+  - About 830 g with the bank and the saucer (the printed ring is 960 g).
+  - Each ring and its base: about 214 g of natural PETG, 247 g of black PETG and 12 g of TPU.
+  - Two of each need 428 g of natural and 494 g of black.
+- **Prints:** 8 for the ring (4 quarters of 155 × 155 mm, the hub, the cover, the bail and the hinge) and the base's 9. Everything fits the 220 mm bed.
+
+### Files
+
+- `saucer.scad`: the CAD.
+  - The saucer's sizes are at the top (`SC`): measure yours and refit.
+  - Set `part` to a name in its dispatch list. `assembly` shows the ring on its base, and `info` echoes the derived sizes.
+- `../tools/build_saucer.py`: exports `mesh/sc_*.json` and `mesh/sp_*.json` for the viewer, and runs the checks:
+  - clashes: on its own, as the hub drops in, hung, and on the base both resting and slapped flat;
+  - whether the twist lock holds;
+  - the plunger's contact and the spring's force;
+  - print sizes, with each part turned to its smallest footprint;
+  - filament by colour, and the swing.
+
+### Before printing it for real
+
+1. Buy one saucer and measure it: across the top, across the bottom, the depth and the lip's width.
+2. Test the glow with nothing printed. Stand the saucer upside down on printer paper and tape the strip round the inside of its rim, LEDs facing in. Put the baking paper under the face and switch on.
+3. Test the spring in the printed cylinder and plunger.
+4. Then add the lap joints, the clips for the strip and the cables, and the bank's cradle.
+
+## Wide ring, all printed
 
 ![The wide ring](images/ring.png)
 
-A flat glowing ring, 333 mm across and 24 mm thick (38 mm at the hub). Viewer: [`index.html`](index.html).
+A flat glowing ring, 333 mm across and 24 mm thick (38 mm at the hub). Viewer: [`ring.html`](ring.html).
+Its face prints in 4 glued quarters, so the seams sit in the glow: the saucer ring above replaces it.
 
 **Nothing new to buy but one steel spring for the base,** a few dollars. Every other part is from the stick's
 list or the house:

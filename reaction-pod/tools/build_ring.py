@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wide ring (concept mock-up): export the meshes for disc/index.html and check them.
+"""Wide ring (concept mock-up): export the meshes for disc/ring.html and check them.
 
   disc/mesh/<part>.json   every part in disc/ring.scad, in its own frame (the ring's, or the ground's for pad_*)
   checks                  clashes (on its own, on the spring base resting and slapped flat, and hung),
