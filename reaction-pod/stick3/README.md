@@ -187,7 +187,7 @@ Print these before the long parts. All four are laid out on one plate in [`test_
 - **Lid** (`lid.stl`), black PETG, upright, 40 %. About 37 g. It closes the top of the hilt and clamps the core. On top, the blade's foot is glued into the gap between a collar and a ring inside it.
 - **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 219 mm, about 48 g. The slim column the strip winds round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
 - **Crown** (`crown.stl`), natural PETG, as the file stands (top down), 3 walls, 20 %. About 10 g. It snaps into the top of the core and carries the strip's last turn, inside the cap. The top of its hole is threaded for the cap.
-- **Blade** (`blade.stl`), natural PETG, upright as the file stands (its foot on the bed), 5 walls. Ø64 × 216 mm, about 116 g. A plain tube. Its foot is bevelled so it slides into the lid.
+- **Blade** (`blade.stl`), natural PETG, upright as the file stands (its foot on the bed), 5 walls. Ø64 × 216 mm, about 117 g. A plain tube. Its foot is bevelled so it slides into the lid.
 - **Cap** (`cap.stl`), natural PETG, as the file stands (top down), 5 walls, 100 %. Ø80 × 35 mm, about 37 g. The V is engraved in its top, and a threaded plug under the top screws into the crown.
 - **Divider** (`divider.stl`), **black** PETG, flat, 100 %. Ø80 × 3 mm, about 14 g. It sits on top of the blade, under the cap, and keeps the cap's colour off the blade.
 - **Open ring** (`ring.stl`), natural PETG, flat, 100 %. Optional: print it if you want to try the colours blending. About 8 g.
