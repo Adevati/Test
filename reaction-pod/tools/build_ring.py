@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Wide ring (concept mock-up): export the meshes for disc/index.html and check them.
 
-  disc/mesh/<part>.json   every part in disc/ring.scad, in its own frame
+  disc/mesh/<part>.json   every part in disc/ring.scad, in its own frame (the ring's, or the ground's for pad_*)
   checks                  clashes (on its own, on the spring base resting and slapped flat, and hung),
                           the spring's contact, print sizes against the Adventurer 5M's 220 mm bed,
                           filament by colour, the glowing area and the swing
@@ -59,7 +59,8 @@ def run(p):
             print(r.stderr[-2000:])
             raise SystemExit(f"openscad failed for {p}")
         m = trimesh.load(tmp, force="mesh")
-        write_mesh_json(m, os.path.join(OUT, f"{p}.json"))
+        if p not in FLAT:                              # the check-only poses aren't shown in the viewer
+            write_mesh_json(m, os.path.join(OUT, f"{p}.json"))
         return p, m
 
 
