@@ -28,7 +28,7 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 - **On the rig:** it hangs upside down from a cord loop and a carabiner, under any bar, monkey bars included.
 - **Phone:** the same phone page and drills as v2. The sticks make their own Wi-Fi, so no app and no internet are needed.
 
-**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $180–200 for two sticks, plus filament, or about $220–235 with the optional charging sockets and grass hold-down.
+**What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $185–205 for two sticks, plus filament, or about $225–240 with the optional charging sockets and grass hold-down.
 
 **3D viewer:** open `index.html` through a local web server. Run `python3 -m http.server` in `reaction-pod`, then visit `localhost:8000/stick3/`. It shows:
 - the real CAD, on the ground, on grass or hung from a bar
@@ -62,12 +62,12 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
    - Install the Arduino IDE ([2](#2-bench-test-the-day-the-parts-arrive)) and the slicer.
    - Print the **4 test pieces** ([3](#3-printing-on-the-adventurer-5m)). They're small and quick.
 3. **Bench test** one set on the table, about 20 minutes ([2](#2-bench-test-the-day-the-parts-arrive)). Everything just plugs together.
-4. **Glow and fit tests:** stick a piece of the strip into the channel test, stand the glow test over it and switch on. If you like the glow, the lock test twists on and the cap test screws in, print the real parts.
+4. **Glow and fit tests:** stick a piece of the strip into the channel test, stand the glow test over it and switch on. If you like the glow, the blade ring slides into the socket test and the cap test screws in, print the real parts.
 5. **Print** the 9 parts for each stick, plus the open ring if you want it ([3](#3-printing-on-the-adventurer-5m)). The hilt and the blade are the long prints, so run them overnight.
 6. **Assemble** ([6](#6-assembly)). Expect about an hour for the first stick.
 7. **Set up** with your phone ([7](#7-first-power-up-and-setup)).
 
-**Tools:** a small flat screwdriver for the screw terminals, a Phillips screwdriver for 6 × M3 screws, side cutters for zip ties, and a wrench or pliers for the charging socket's nut. That's all.
+**Tools:** a small flat screwdriver for the screw terminals, a Phillips screwdriver for 6 × M3 screws, side cutters for zip ties, and a wrench or pliers for the charging socket's nut. Plus a 2-part epoxy, sandpaper and rubbing alcohol to glue the blade in. That's all.
 
 ---
 
@@ -159,11 +159,10 @@ Print these before the long parts. All four are laid out on one plate in [`test_
 - **`glow_test.stl`**, natural PETG: a 40 mm ring of the blade. It stands over the channel test on 3 small tabs, at the real blade's distance from the LEDs.
   - Run the bench test with the strip in the channel and the glow test over it. In a dim room, then in daylight, you should see an even glow with faint bands, and no dots.
   - Want it more even? Print a second glow test in **white** PETG and compare. Use whichever you like for the blade.
-- **`lock_test.stl`**, any PETG: a round slice of the lid with its collar, and the bottom 20 mm of the blade.
-  - The blade ring's foot drops into the gap between the collar and the ring inside it. Line up its 3 slots with the 3 bars across that gap, push it down, and turn it clockwise (seen from above) about 25°, to the end of the slots.
-  - It should go in and turn by hand with a little play, no force. Then try to lift it straight off: the bars hold it.
-  - There's no click. On the stick, the cap holds the blade down.
-  - **Won't go into the gap?** Look for a lip of squashed plastic round the bottom edge of the blade ring (elephant's foot). Scrape it off with a knife, or set Elephant foot compensation to 0.15 mm in Orca for the blade.
+- **`socket_test.stl`**, any PETG: a round slice of the lid with its collar, and the bottom 20 mm of the blade.
+  - The blade ring's foot should slide all the way down into the gap between the collar and the ring inside it, by hand, with a little play. The play is room for the glue. Don't glue the test.
+  - **Won't go in?** Look for a lip of squashed plastic round the bottom edge of the blade ring (elephant's foot). Scrape it off with a knife, or set Elephant foot compensation to 0.15 mm in Orca for the blade.
+  - **Rattles a lot** (more than about 1 mm side to side)? Epoxy still fills it, but tell me and I'll close the gap up.
 - **`cap_test.stl`**, natural PETG: the top 12 mm of the crown and the middle of the cap, side by side.
   - Screw the cap piece into the crown piece, clockwise, about 2 turns, until its face meets the crown's. It should run smoothly by hand.
   - The big notches in the crown piece are where the strip's far end and its plug tuck in. They're meant to be there.
@@ -175,7 +174,7 @@ Print these before the long parts. All four are laid out on one plate in [`test_
 - **Black parts:** 3 walls, 20 % gyroid, unless listed otherwise.
 - **Natural parts:**
   - **The blade and the cap: 5 walls, so their 2.2 mm walls are solid** and no infill pattern shows through. Give the cap **100 % infill** as well, so its top is solid too.
-  - **Seam:** set it to **Aligned** (or "Back"), so it's one thin line, not spots all over the blade. The blade twists on in one of 3 positions: pick the one that puts its seam at the back.
+  - **Seam:** set it to **Aligned** (or "Back"), so it's one thin line, not spots all over the blade. When you glue the blade in, turn it so its seam is at the back.
   - Printing a little cooler (230 °C) with the part fan up makes it milkier, which spreads the light more ([makers' notes](https://makerworld.com/en/models/1965637-photography-led-light-diffuser)).
 - **Tall parts:** the core and the blade are tall and narrow. Add a **5 mm brim**, and print them at normal speed or a bit slower.
 - **TPU 95A:** 20–25 mm/s, retraction short or off.
@@ -185,10 +184,10 @@ Print these before the long parts. All four are laid out on one plate in [`test_
 - **Hilt** (`hilt.stl`), black PETG, upright, 3 walls, 20 %. 91 × 80 × 130 mm, about 105 g, roughly 5–6 hours.
   - A hex shell, open at both ends, with every seat inside: the bank's pillars and end walls, the board's 4 corner seats, the switch shelf, the USB joint's cradle, the charging socket's hole and the screw bosses.
 - **Dish** (`dish.stl`), black PETG, floor down, **100 % infill.** 91 × 80 × 17 mm, about 31 g. The bottom, with the sensor deck, 3 magnet pockets and the cord bar. The stick hangs from that bar, so it should be solid.
-- **Lid** (`lid.stl`), black PETG, upright, 40 %. About 37 g. It closes the top of the hilt and clamps the core. On top, the blade's foot fits between a collar and a ring inside it, and 3 bars across that gap are the twist lock.
+- **Lid** (`lid.stl`), black PETG, upright, 40 %. About 37 g. It closes the top of the hilt and clamps the core. On top, the blade's foot is glued into the gap between a collar and a ring inside it.
 - **Core** (`core.stl`), natural PETG, standing on its cone, 3 walls, 20 %. 40 × 38 × 219 mm, about 48 g. The slim column the strip winds round, with a hole down the middle for the strip's wires. It's natural PETG so it doesn't show as a dark rod inside the blade.
 - **Crown** (`crown.stl`), natural PETG, as the file stands (top down), 3 walls, 20 %. About 10 g. It snaps into the top of the core and carries the strip's last turn, inside the cap. The top of its hole is threaded for the cap.
-- **Blade** (`blade.stl`), natural PETG, upright as the file stands (its foot, with the slots, on the bed), 5 walls. Ø64 × 216 mm, about 116 g. A plain tube, with the twist-lock slots at its foot.
+- **Blade** (`blade.stl`), natural PETG, upright as the file stands (its foot on the bed), 5 walls. Ø64 × 216 mm, about 116 g. A plain tube. Its foot is bevelled so it slides into the lid.
 - **Cap** (`cap.stl`), natural PETG, as the file stands (top down), 5 walls, 100 %. Ø80 × 35 mm, about 37 g. The V is engraved in its top, and a threaded plug under the top screws into the crown.
 - **Divider** (`divider.stl`), **black** PETG, flat, 100 %. Ø80 × 3 mm, about 14 g. It sits on top of the blade, under the cap, and keeps the cap's colour off the blade.
 - **Open ring** (`ring.stl`), natural PETG, flat, 100 %. Optional: print it if you want to try the colours blending. About 8 g.
@@ -219,7 +218,7 @@ The slices are seen from above, with the back of the stick (the switch and the c
 - **LED strip:** stuck into the spiral channel round the core by its own tape, then on round the crown. One edge tucks into a slot behind a lip: the lower edge on the core, the upper edge on the crown. Its input wires go in through a slot at the bottom of the spiral, down the middle of the core, and out through a groove under the core's cone to the board. Its far end tucks into a slot near the top of the crown.
 - **Core:** its cone stands on the bank's top end. The lid clamps the cone down, and a flat on the cone stops it turning.
 - **Crown:** 3 springy fingers snap into a groove inside the core's top. A rib in the core fits the wide gap between two fingers, so the crown's spiral lines up with the core's.
-- **Blade:** its foot drops into the gap between the lid's collar and a ring inside it. 3 bars across the gap are a twist lock: push it down and turn it clockwise to the end of the slots.
+- **Blade:** its foot is glued into the 12 mm deep gap between the lid's collar and a ring inside it, with 0.3 mm each side for the epoxy. The glue takes the knocks with no play to wear. The blade and the lid come off together, on the lid's 2 screws, if you ever need to get at the strip.
 - **Divider or open ring:** it rests on the blade's top edge, in a groove on its underside, and its raised middle centres the cap. That keeps the blade's top centred too.
 - **Cap:** a plug under its top screws into the thread at the top of the crown's hole, until the cap's top meets the crown's. Its wall stops just above the divider's rim, so the divider and the blade sit under it with a little play.
 - **Magnets:** pressed into 3 pockets in the dish floor, with 0.4 mm of plastic under each.
@@ -272,11 +271,18 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
    3. **Test before you close it:** press the switch and check the spiral lights. Switch off.
    4. Lower the hilt onto the dish. The dish's lip locates it. Fix it with **4 × M3 × 10** pan-head screws from underneath.
    5. Press the TPU foot ring into its groove under the dish.
-8. **Blade.** Line up its 3 slots with the bars in the lid's collar, push it down into the gap, and **turn clockwise** about 25°, to the end of the slots.
+8. **Blade: glue it in** with 2-part epoxy.
+   1. Try it dry first: it should slide all the way down into the gap round the lid's collar, by hand. Scrape off any squashed lip at its bottom edge.
+   2. Scuff the bottom 12 mm of the blade, inside and out, with sandpaper (120–220 grit). Wipe it, and the gap in the lid, with rubbing alcohol and let it dry.
+   3. Mix the epoxy and spread a thin coat round the outside and the inside of the blade's bottom 10 mm. Don't fill the gap's floor: a pool there stops the blade going all the way down.
+   4. Push the blade straight down until it stops, **seam at the back**, turning it a little back and forth to spread the glue. Wipe off what squeezes out with a paper towel and alcohol.
+   5. Carry on with steps 9 and 10 straight away: the divider and the cap hold the blade's top centred while the glue sets. Leave the stick standing until the epoxy is fully cured (the pack says how long, often 24 hours) before anyone hits it.
 9. **Divider.** Drop it over the crown, so it rests on the blade's top edge. Or drop in the open ring instead.
 10. **Cap.** Screw it into the top of the crown, **clockwise**, about 2 turns, until it stops. Hand tight.
 
 **Swapping the divider for the open ring:** unscrew the cap, lift the divider out, drop in the ring, and screw the cap back on. A minute, no tools.
+
+**Getting at the strip later:** unscrew the cap and lift out the divider. Take out the lid's 2 screws (tilt the screwdriver out a little to clear the blade), then lift the lid and the blade off together, straight up over the core and the crown.
 
 **Charging:**
 1. Switch the stick off.
@@ -371,7 +377,7 @@ It stands on the v2 grass pad, pinned with 3 landscape staples. A steel washer s
 - **Tune it on your rig** with the phone page: Setup → **Record quiet** (60 s of kids using the rig), then **Record slaps**. It suggests a threshold halfway between.
 - **It takes a firmer slap than the slim stick did,** because it's heavier: about 0.16 N·s for ages 6–8 and 0.25 N·s for 9–14. A moderate slap (about 0.3 N·s) clears both. If small kids' slaps don't count, the tuning above sets it for them: it lowers the threshold to suit your rig.
 
-The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, the crown snaps in, the blade twist-locks and the cap screws in.
+The stick knows which way up it is from gravity. Upright means ground mode, upside down means rig mode. Everything inside is held in place for hanging: the board snaps in, the bank is held between the pillars and the lid, the lid and dish are screwed on, the crown snaps in, the blade is glued in and the cap screws in.
 
 The detection is the v2 stick's, unchanged and tested. For the details, see the [v2 guide, section 2](../stick/README.md#2-how-it-detects-a-hit).
 
@@ -447,7 +453,7 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - **The switch box size.** The shelf takes a box of about 36 × 12 × 14 mm, which is typical for inline USB switches.
 - **The strip's input lead.** It runs from the bottom of the spiral, down the core and the side of the bank, to the board: about 8 cm. The strip's own lead and the JST SM pigtail reach easily.
 - **The strip's width.** BTF's 144/m IP30 strip is 12 mm wide, and the channel is made for that. Check with the channel test.
-- **The clearances.** The twist lock has 0.4 mm of play all round and the cap's thread 0.3 mm, which suits PETG on the 5M. The lock test and the cap test check them.
+- **The clearances.** The blade's glue gap is 0.3 mm each side and the cap's thread has 0.3 mm of play, which suit PETG on the 5M. The socket test and the cap test check them.
 - **Falls on hard ground.** When it tips over, it lands on a corner of the hilt and the rim of the cap. PETG is tough, but on concrete, check the cap after the first few sessions.
 
 ---
@@ -482,7 +488,7 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 
 - **CAD:** [`stick3.scad`](stick3.scad) (OpenSCAD 2021.01 or newer). It uses the grass pad and rig kit from `../stick/stick.scad` and the V from `../cad/pod.scad`.
 - **Rebuild the STLs and the viewer's meshes:** `python3 tools/build_stick3.py` (from `reaction-pod`).
-- **Check the fits:** `python3 tools/check_stick3.py`. It checks that no parts clash, with the divider and with the open ring, that the blade's twist lock turns free and holds, that the cap screws in and out and holds, that the divider drops over the crown, the print sizes, and the mass, tipping angle, wind and rig swing.
+- **Check the fits:** `python3 tools/check_stick3.py`. It checks that no parts clash, with the divider and with the open ring, that the blade's foot fits the lid's socket with a glue gap each side, that the cap screws in and out and holds, that the divider drops over the crown, the print sizes, and the mass, tipping angle, wind and rig swing.
 - **Check that nothing needs supports:** `python3 tools/check_layers.py stick3/stl/print/*.stl`. It slices each print into 0.2 mm layers and lists anything a layer would have to print in mid-air. It also lists the two long bridges, which PETG prints with no support: 30 mm over the switch window and 21 mm over the strip slot in the crown. The grass pad's washer pocket is roofed on top of the washer, after the pause.
 - **Redraw the cutaways:** `python3 tools/section_stick3.py`.
 - **Firmware tests:** see [`firmware/test/README.md`](firmware/test/README.md).

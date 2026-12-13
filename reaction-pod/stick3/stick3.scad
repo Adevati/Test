@@ -9,7 +9,7 @@
 //  - One uncut 1 m LED strip winds round a slim printed core and a short
 //    crown on top of it, in a spiral channel. Its own tape holds it there.
 //  - The blade is a natural-PETG tube, 64 mm (2.5 in) across and 216 mm
-//    (8.5 in) long. It twists onto the lid's collar.
+//    (8.5 in) long. Its foot is glued into the lid's collar.
 //  - The cap is a separate natural-PETG cup, 80 mm across, with the V on
 //    top. The top turn of the spiral lights it, in a colour of its own.
 //    It screws into the top of the crown.
@@ -29,7 +29,7 @@
 //  Printed parts (one stick):
 //    hilt      black PETG     hex shell with the bank's guides and every seat, printed upright
 //    dish      black PETG     bottom: cord bar, magnets, sensor deck
-//    lid       black PETG     closes the hilt, clamps the core, carries the blade's twist-lock collar
+//    lid       black PETG     closes the hilt, clamps the core, carries the collar the blade is glued into
 //    core      natural PETG   slim column with the spiral channel for the strip
 //    crown     natural PETG   carries the spiral on into the cap; snaps onto the core
 //    blade     natural PETG   the glowing tube
@@ -109,8 +109,8 @@ PL_Z    = [2, 5];                // dish floor: same heights as the v2 plate (sa
 Z_JOINT = 16;                    // dish rim = bottom of the hilt
 Z_BANK  = [60, 60 + BANK[2]];    // 60 .. 144: the bank stands on four corner pillars, ports down
 Z_LID   = [Z_BANK[1], Z_BANK[1] + 8];   // 144 .. 152
-COLLAR  = [32.3, 36.5, Z_LID[1], Z_LID[1] + 12];   // twist-lock collar on the lid: r0 (0.3 mm clear of the blade), r1, z0, z1
-SPIGOT  = [27.5, 29.5];          // the ring inside the blade's foot: r0, r1 (0.3 mm clear of the blade)
+COLLAR  = [32.3, 36.5, Z_LID[1], Z_LID[1] + 12];   // collar on the lid: r0 (a 0.3 mm glue gap round the blade), r1, z0, z1
+SPIGOT  = [27.5, 29.5];          // the ring inside the blade's foot: r0, r1 (a 0.3 mm glue gap)
 BLADE_R = [29.8, 32];            // blade tube: 64 mm (2.5 in) outside, 2.2 mm wall (5 perimeters)
 Z_BT    = 381 + UP;              // top of the blade: 216 mm (8.5 in) of tube
 DISC_Z  = [380, 383, 382] + [UP, UP, UP];   // drop-in disc: bottom, top, top of its black rim (the cap's wall stops just above the rim)
@@ -361,17 +361,9 @@ module dish() difference() {
 
 // ===================================================================== LID
 // Closes the top of the hilt and holds the bank down. Its 45 degree cone
-// clamps the core's base. Printed upright. The blade's foot drops into the
-// gap between the collar round it and the spigot inside it. Three bars
-// bridge that gap: they are the twist lock's pins, and held at both ends
-// they print as bridges, without support.
-BAY_A    = [90, 210, 330];
-BAY_TURN = 25;
-LOCK_C   = 0.4;                    // clearance all round a lock bar in its slot
-BAY_PIN  = [4, 3, COLLAR[2] + 6];  // lock bar: width (along the turn), height, centre height (158)
-// a bar along +x from r0 to r1, w wide and h tall, centred on y = 0 and z = 0, its long edges rounded
-module bar(w, h, r0, r1) translate([r0, 0, 0]) rotate([0, 90, 0])
-    linear_extrude(r1 - r0) offset(r = 0.8) square([h - 1.6, w - 1.6], center = true);
+// clamps the core's base. Printed upright. The blade's foot is glued into the
+// 12 mm deep gap between the collar round it and the spigot inside it, with
+// 0.3 mm each side for the glue.
 module cone(r0, r1, z0) translate([0, 0, z0]) cylinder(r1 = r0, r2 = r1, h = r0 - r1);
 module lid() difference() {
     union() {
@@ -390,7 +382,6 @@ module lid() difference() {
             cylinder(r1 = SPIGOT[1], r2 = SPIGOT[1] - 0.8, h = 0.8 + E);
             translate([0, 0, -1]) cylinder(r = SPIGOT[0], h = 3);
         }
-        for (a = BAY_A) rotate(a) translate([0, 0, BAY_PIN[2]]) bar(BAY_PIN[0], BAY_PIN[1], SPIGOT[1] - 0.5, COLLAR[0] + 0.5);
     }
     translate([0, 0, COLLAR[3] - 0.8]) cylinder(r1 = COLLAR[0], r2 = COLLAR[0] + 0.8 + E, h = 0.8 + E);   // the collar's inner top edge chamfered
     // the hilt's lip fits up into this
@@ -491,23 +482,9 @@ module thread(prof, z0, z1, seg = 60) {
 
 // ===================================================================== BLADE
 // Natural PETG, printed upright (its foot on the bed), 5 perimeters, so the
-// wall is solid. L slots at its foot take the lid's lock bars: push down,
-// turn clockwise (seen from above) to the end of the slot. The cap holds the
-// blade down too, so the lock has no click.
-// L slots for a twist lock. pin: [width along the turn, height, centre height].
-// The slot clears the pin by LOCK_C all round; its way in starts below z_edge.
-module bay_slots(angles, r0, t, pin, z_edge, turn) for (a = angles) {
-    w = pin[0] + 2 * LOCK_C;
-    h = pin[1] + 2 * LOCK_C;
-    m = asin(w / 2 / r0);                     // half the slot's width in degrees, at its inner radius
-    rotate(a - turn) translate([r0, -w / 2, z_edge]) cube([t, w, pin[2] + h / 2 - z_edge]);   // way in
-    rotate(a - turn - m) translate([0, 0, pin[2] - h / 2]) rotate_extrude(angle = turn + 2 * m, $fn = 360)
-        translate([r0, 0]) square([t, h]);   // across
-}
-module blade_slots() bay_slots(BAY_A, BLADE_R[0] - 1, BLADE_R[1] - BLADE_R[0] + 2, BAY_PIN, Z_LID[1] - 1, BAY_TURN);
+// wall is solid. A plain tube: its foot is glued into the lid's collar.
 module blade() difference() {
     ring(BLADE_R[0], BLADE_R[1], Z_LID[1], Z_BT);
-    blade_slots();
     // 0.5 mm chamfers round the foot: they take up the first layer's squash and lead the foot into its gap
     translate([0, 0, Z_LID[1] - E]) difference() {
         cylinder(r = BLADE_R[1] + 1, h = 0.5 + E);
@@ -629,7 +606,7 @@ module glow_test() {
     ring(BLADE_R[0], BLADE_R[1], 0, 40);
     for (a = [0, 120, 240]) rotate(a) translate([COL_R + 1.2, -2, 0]) cube([BLADE_R[0] - COL_R - 1.2 + 0.5, 4, 2]);
 }
-module lock_test() {   // the collar, and the bottom 20 mm of the blade: try the twist lock first
+module socket_test() { // the collar, and the bottom 20 mm of the blade: try the fit before you glue
     drop(Z_LID[0]) intersection() { lid(); cylinder(r = COLLAR[1] + 0.5, h = COLLAR[3] + 1); }
     translate([85, 0, 0]) drop(Z_LID[1]) intersection() { blade(); translate([0, 0, Z_LID[1]]) cylinder(r = 34, h = 20); }
 }
@@ -651,7 +628,7 @@ module printable(p) {
     if (p == "foot")  foot();
     if (p == "channel_test") pose(CHAN_Z[0]) channel_test();
     if (p == "glow_test") glow_test();
-    if (p == "lock_test") lock_test();
+    if (p == "socket_test") socket_test();
     if (p == "cap_test")  cap_test();
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Light Stick v3 checks:
   - interference between every pair of parts: standing, on the grass pad and hung on the rig
-  - the blade's twist lock: free at the way in, along the turn and when locked; held when locked
+  - the blade's glue joint: its foot fits the lid's socket with a glue gap each side
   - the cap's thread: screws in and out, held when screwed in
   - print sizes against the Adventurer 5M's 220 mm cube
   - mass, centre of gravity, tipping, wind, magnets and swing numbers
@@ -23,7 +23,7 @@ RIG = ["rig_bar", "rig_carabiner", "rig_cord"]
 PAD = ["pad", "pad_washer", "staples"]     # grass pad: its top face is the stick's floor (z 0)
 EXPECTED = {("hilt", "screws")}            # self-tapping screws cut their thread in the hilt
 RIG_DROP = 135                              # z_rig = -z_stick - RIG_DROP
-BAY_A, BAY_TURN = [90, 210, 330], 25           # stick3.scad: bayonet angles
+Z_SOCKET = 158                              # stick3.scad: half way up the lid's collar (Z_LID[1] + 6)
 UP = -13                                    # stick3.scad: everything above the lid moved down for the 84 mm INIU P50 bank
 Z_TOP = 417 + UP                            # stick3.scad: top of the cap
 TH_P = 3.5                                  # stick3.scad: the cap's thread pitch (right hand)
@@ -104,15 +104,17 @@ def main():
             print(f"  ring       x {n:10s} {v:8.2f}  CHECK (open ring)")
     print("  none unexpected" if not bad else f"  {bad} to check")
 
-    # ---- twist lock: turn the blade from the way in to locked, then try to lift it out
-    print("\nBlade twist lock (blade against the lid, mm3):")
-    top = trimesh.boolean.intersection([P["lid"], trimesh.creation.box(bounds=[[-45, -45, 163 + UP], [45, 45, 180 + UP]])],
-                                       engine="manifold")
-    for deg, dz, want in [(BAY_TURN, 0, "free"), (BAY_TURN, 12, "free"), (15, 0, "free"), (0, 0, "free"),
-                          (0, 1.0, "held"), (12, 1.0, "held")]:
-        v = overlap(top, rotz(P["blade"], deg, dz))
-        ok = (v < 0.02) if want == "free" else (v > 0.02)
-        print(f"  turned {deg:4.1f} deg, lifted {dz:4.1f} mm: {v:6.2f}  {'ok' if ok else 'CHECK'} ({want})")
+    # ---- the blade's foot in the lid's socket: a glue gap on each side, enough to slide in, thin enough to fill
+    print("\nBlade glue joint (gaps half way down the lid's socket, mm):")
+    def radii(m):
+        v = m.section(plane_origin=[0, 0, Z_SOCKET], plane_normal=[0, 0, 1]).vertices
+        return np.hypot(v[:, 0], v[:, 1])
+    rl, rb = radii(P["lid"]), radii(P["blade"])
+    gaps = [("outside (collar to blade)", rl[rl > rb.max()].min() - rb.max()),
+            ("inside (blade to spigot)", rb.min() - rl[rl < rb.min()].max())]
+    for what, g in gaps:
+        ok = 0.15 <= g <= 0.45
+        print(f"  {what:26s} {g:5.2f}  {'ok' if ok else 'CHECK'} (0.15 to 0.45)")
         bad += not ok
 
     # ---- the cap's thread in the crown. Unscrewing turns it anticlockwise (seen from above) and lifts it TH_P a turn

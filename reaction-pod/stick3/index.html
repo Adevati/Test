@@ -182,13 +182,13 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><span class="price">$8</span> 14 × M3 × 10 pan-head screws and small zip ties.</li>
       <li><span class="price">$16</span> optional, for the grass pads: 10 × 3 mm magnets, 6 in landscape staples and 2 zinc fender washers.</li>
     </ul>
-    <p class="tot"><b>≈ $180–200</b>for both sticks, or about $220–235 with the charging sockets and the grass pad's magnets, staples and washers. Filament is extra: about 400 g of black PETG (and 120 g more for two grass pads), about 480 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
+    <p class="tot"><b>≈ $185–205</b>for both sticks, or about $225–240 with the charging sockets and the grass pad's magnets, staples and washers. Filament is extra: about 400 g of black PETG (and 120 g more for two grass pads), about 480 g of natural PETG and a little TPU. The tick-off list is <a href="shopping.html">shopping.html</a>.</p>
   </div>
   <div class="card">
     <h2>What to print on the Adventurer 5M</h2>
     <p class="note">The stock 0.4 mm nozzle prints it all. No supports. PETG at 240 °C, bed 70 °C, 0.2 mm layers, with glue stick on the plate.</p>
     <ul>
-      <li><b>First, four test pieces,</b> all on <code>test_plate.3mf</code>, <b>supports off</b>: <code>channel_test</code> in natural PETG (a ring of the core: the strip sticks into its channel, its lower edge tucked behind the lip), <code>glow_test</code> in natural PETG (a ring of the blade that stands over it: check the glow), <code>lock_test</code> (the lid's collar and the foot of the blade: it should push down and twist on) and <code>cap_test</code> (the top of the crown and the cap: it should screw in about 2 turns).</li>
+      <li><b>First, four test pieces,</b> all on <code>test_plate.3mf</code>, <b>supports off</b>: <code>channel_test</code> in natural PETG (a ring of the core: the strip sticks into its channel, its lower edge tucked behind the lip), <code>glow_test</code> in natural PETG (a ring of the blade that stands over it: check the glow), <code>socket_test</code> (the lid's collar and the foot of the blade: it should slide in by hand, with room for glue) and <code>cap_test</code> (the top of the crown and the cap: it should screw in about 2 turns).</li>
       <li><b>Hilt:</b> black PETG, upright, 3 walls, 20 % infill. Roughly 5–6 hours each.</li>
       <li><b>Dish:</b> black PETG, floor down, <b>100 %</b>: the stick hangs from its cord bar. <b>Lid:</b> black PETG, upright, 40 %.</li>
       <li><b>Core:</b> natural PETG, standing on its cone, 3 walls, 20 %. It is 219 mm tall. <b>Crown:</b> natural PETG, upside down, 3 walls, 20 %.</li>
@@ -221,7 +221,7 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li><b>Core and lid.</b> Lay the strip's wires in the groove under the core's cone and stand the core on the bank. Lower the lid over the core and fix it with 2 × M3 × 10 screws in its corners.</li>
       <li><b>Crown.</b> Push the crown into the top of the core, wide slot onto the key, until it snaps. Stick the rest of the strip round it, and tuck the far end and its plug into the crown's slot.</li>
       <li><b>Close the bottom.</b> Wire it all up. Zip-tie the sensor to the dish's deck, chip up, fix the dish with 4 × M3 × 10 screws and press on the foot ring.</li>
-      <li><b>Blade and cap.</b> Twist on the blade. Drop the divider (or the open ring) onto it. Screw the cap into the top of the crown, clockwise, until it stops.</li>
+      <li><b>Blade and cap.</b> Glue the blade into the lid's collar with 2-part epoxy, seam at the back. Drop the divider (or the open ring) onto it. Screw the cap into the top of the crown, clockwise, until it stops.</li>
     </ol>
     <p class="note">The full guide is in <code>stick3/README.md</code>.</p>
   </div>
@@ -240,7 +240,7 @@ const PARTS=[
  {id:'v_mark',name:'V',kind:'v',nolist:1,kit:'cap'},
  {id:'divider',name:'Divider',kind:'black',mat:'Black PETG',size:'Ø80 × 3',kit:'disc',div:1},
  {id:'ring',name:'Open ring',kind:'ringn',mat:'Natural PETG',size:'Ø80 × 3',kit:'disc',div:0},
- {id:'blade',name:'Blade, twist lock',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø64 × 216',kit:'blade'},
+ {id:'blade',name:'Blade, glued in',kind:'diffuser',mat:'Natural PETG, 5 walls',size:'Ø64 × 216',kit:'blade'},
  {id:'crown',name:'Crown',kind:'core',mat:'Natural PETG',size:'Ø30 × 51',kit:'crown'},
  {id:'core',name:'Core',kind:'core',mat:'Natural PETG',size:'Ø30 × 219',kit:'core'},
  {id:'strip',name:'LED strip, 144 LEDs',kind:'strip',size:'1 m, uncut',kit:'core',ghost:1},

@@ -23,13 +23,13 @@ STL = os.path.join(ROOT, "stick3", "stl", "print")
 MESH = os.path.join(ROOT, "stick3", "mesh")
 
 PRINT = ["hilt", "dish", "lid", "core", "crown", "blade", "cap", "divider", "ring", "foot",
-         "channel_test", "glow_test", "lock_test", "cap_test"]
+         "channel_test", "glow_test", "socket_test", "cap_test"]
 VIEW = ["hilt", "dish", "lid", "core", "crown", "blade", "cap", "divider", "ring", "v_mark", "foot",
         "bank", "plug", "board", "usb_joint", "imu", "switchbox", "socket", "strip", "leds", "magnets", "screws",
         "pad", "pad_washer", "staples", "rig_bar", "rig_carabiner", "rig_cord"]
 
 # test plate: piece -> centre of its footprint on the 220 x 220 bed (mm), at least 8 mm apart
-PLATE = [("lock_test", (110, 50)), ("glow_test", (50, 140)), ("cap_test", (140, 112)), ("channel_test", (140, 165))]
+PLATE = [("socket_test", (110, 50)), ("glow_test", (50, 140)), ("cap_test", (140, 112)), ("channel_test", (140, 165))]
 BED = 220
 
 

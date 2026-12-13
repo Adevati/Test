@@ -109,7 +109,7 @@ CUTS = {
         (-30.9, 300 + UP, "blade: natural PETG", 300 + UP),
         (14.5, 270 + UP, "LED strip, stuck into its spiral channel", 278 + UP),
         (0, 240 + UP, "core: natural PETG, wires run down the middle", 252 + UP),
-        (-34, 171 + UP, "collar: the blade twists on", 190 + UP),
+        (-34, 171 + UP, "collar: the blade is glued in", 190 + UP),
         (5, 161 + UP, "lid clamps the core's cone", 164 + UP),
         (0, 110, "power bank, ports down", 118),
         (16, 160 + UP, "strip wires: under the cone, down to the board", 134),
