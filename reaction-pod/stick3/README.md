@@ -483,7 +483,7 @@ Adafruit's site is blocked from where I work, so a few details come from search 
 - **CAD:** [`stick3.scad`](stick3.scad) (OpenSCAD 2021.01 or newer). It uses the grass pad and rig kit from `../stick/stick.scad` and the V from `../cad/pod.scad`.
 - **Rebuild the STLs and the viewer's meshes:** `python3 tools/build_stick3.py` (from `reaction-pod`).
 - **Check the fits:** `python3 tools/check_stick3.py`. It checks that no parts clash, with the divider and with the open ring, that the blade's twist lock turns free and holds, that the cap screws in and out and holds, that the divider drops over the crown, the print sizes, and the mass, tipping angle, wind and rig swing.
-- **Check that nothing needs supports:** `python3 tools/check_layers.py stick3/stl/print/*.stl`. It slices each print into 0.2 mm layers and lists anything a layer would have to print in mid-air.
+- **Check that nothing needs supports:** `python3 tools/check_layers.py stick3/stl/print/*.stl`. It slices each print into 0.2 mm layers and lists anything a layer would have to print in mid-air. It also lists the two long bridges, which PETG prints with no support: 30 mm over the switch window and 21 mm over the strip slot in the crown. The grass pad's washer pocket is roofed on top of the washer, after the pause.
 - **Redraw the cutaways:** `python3 tools/section_stick3.py`.
 - **Firmware tests:** see [`firmware/test/README.md`](firmware/test/README.md).
 - **Updating the firmware later:** take off the dish (4 screws), snip the cradle's zip ties and pull the USB joint apart. Plug the short cable's USB-A end into your computer (with an adapter if it only has USB-C) and upload. Use new zip ties when you put it back.

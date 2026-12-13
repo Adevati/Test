@@ -83,7 +83,7 @@ def write_plate():
         lo, hi = m.bounds
         if (hi - lo)[0] / 2 > min(x, BED - x) or (hi - lo)[1] / 2 > min(y, BED - y):
             raise SystemExit(f"test plate: {name} runs off the bed")
-        t = (x - (lo[0] + hi[0]) / 2, y - (lo[1] + hi[1]) / 2, -lo[2])
+        t = [float(v) for v in (x - (lo[0] + hi[0]) / 2, y - (lo[1] + hi[1]) / 2, -lo[2])]
         vs = "".join(f'<vertex x="{a!r}" y="{b!r}" z="{c!r}"/>' for a, b, c in m.vertices.tolist())
         ts = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces.tolist())
         objs.append(f'<object id="{i}" name="{name}" type="model"><mesh><vertices>{vs}</vertices>'

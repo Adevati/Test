@@ -195,6 +195,10 @@ module groove(u1 = 1.006, flip = false) for (p = flip ? CH_FLIP : CH) helix_swee
 // a slot through the core wall at spiral position u, len mm long along the spiral
 module wire_slot(u, len = SLOT[0]) let(a = hel(u)[0], z = hel(u)[1])
     rotate(a) translate([BORE_R - 1, -len / 2, z - SLOT[1] / 2]) cube([COL_R - BORE_R + 2, len, SLOT[1]]);
+// the same, as a wedge from the axis, w degrees wide: its floor and roof span
+// between its two side walls, so they print as bridges either way up
+module wire_wedge(u, w) let(a = hel(u)[0], z = hel(u)[1])
+    rotate(a - w / 2) translate([0, 0, z - SLOT[1] / 2]) rotate_extrude(angle = w, $fn = 120) square([COL_R + 2, SLOT[1]]);
 
 // ===================================================================== HILT
 // Hex shell, printed upright (its bottom edge on the bed). Everything inside
@@ -237,7 +241,11 @@ module board_seat(sx, sz) {
         if (sz < 0) uv(-SEAT_L, 2.5, 2.5, 2.5 + yw - yl, yw - E, yw);
     }
     hull() { uv(-LIP[0], 0.3, -SEAT_L, 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(0.3 - E, 0.3, -SEAT_L, 0.3, yl, yl + 0.2); }   // side lip
-    hull() { uv(-SEAT_L, 0.3, -LIP[0], 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(-SEAT_L, 0.3, 0.3 - E, 0.3, yl, yl + 0.2); }   // end lip
+    if (sz < 0)                                                        // end lip
+        hull() { uv(-SEAT_L, 0.3, -LIP[0], 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(-SEAT_L, 0.3, 0.3 - E, 0.3, yl, yl + 0.2); }
+    else let(t = -2 * LIP[0] - 0.3)                                    // on a top seat it hangs: it tapers at 45 degrees from the side lip
+        hull() { uv(-LIP[0], 0.3, -LIP[0], 0.3, BY[0] - 0.4, BY[0] - 0.2); uv(t, 0.3, 0.3 - E, 0.3, BY[0] - 0.4, BY[0] - 0.2);
+                 uv(t, 0.3, 0.3 - E, 0.3, yl, yl + 0.2); }
 }
 // cradle for the USB joint, standing on the +y wall; two zip ties go through
 // tunnels behind it and round its front
@@ -347,7 +355,7 @@ module dish() difference() {
     // screws: M3 x 10 pan head, from below
     for (p = DSCREW) at_xy(p) {
         translate([0, 0, -1]) cylinder(d = 3.4, h = Z_JOINT + 5);
-        translate([0, 0, -1]) cylinder(d = 6.6, h = HEAD_Z + 1);
+        hull() for (r = [0, 8]) translate(concat(r * p / norm(p), [-1])) cylinder(d = 6.6, h = HEAD_Z + 1);   // head pocket, open to the side
     }
 }
 
@@ -424,7 +432,7 @@ module core() difference() {
         }
     }
     translate([0, 0, SNAP[0]]) cylinder(r = SNAP[2], h = SNAP[1] - SNAP[0]);          // snap groove
-    translate([0, 0, SNAP[1] - E]) cylinder(r1 = SNAP[2], r2 = BORE_R - 0.01, h = SNAP[2] - BORE_R);   // 45 degree roof
+    translate([0, 0, SNAP[1] - E]) cylinder(r1 = SNAP[2], r2 = BORE_R - 1.4, h = SNAP[2] - BORE_R + 1.4);   // 45 degree roof, on in under the key
     box(-3.5, 3.5, 0, 16, Z_LID[0] - 1, Z_LID[0] + 2.5);          // wire groove under the cone, towards the board
     groove();
     wire_slot(0);                // strip input
@@ -457,7 +465,7 @@ module crown() difference() {
     translate([0, 0, CORE_TOP + 4 - E]) cylinder(r1 = FING[0], r2 = BORE_R, h = BORE_R - FING[0]);   // 45 degrees out,
     translate([0, 0, CORE_TOP + 4 + BORE_R - FING[0] - E]) cylinder(r = BORE_R, h = 40);             // then full width
     groove(U_END + 10 / HEL_L, flip = true);
-    wire_slot(U_END, 24);        // strip output end: its plug tucks in here
+    wire_wedge(U_END, 90);       // strip output end: its plug tucks in here (21 mm across at the surface)
     thread(th_prof(TH_R[0] - 0.2, TH_R[1], 0.3), TH_Z[0], CROWN_TOP + TH_P);                        // the cap's thread
     translate([0, 0, CROWN_TOP - 0.8]) cylinder(r1 = BORE_R, r2 = BORE_R + 0.8 + E, h = 0.8 + E);    // its mouth chamfered
 }

@@ -6,11 +6,14 @@ the layer below doesn't hold up (allowing a 45 degree slope, with a little
 slack for the slicing) is an overhang. Each one is sorted:
 
   - bridge: material below it on opposite sides, as over a slot or a hole,
-    and no more than 10 mm from it: fine.
+    and no more than 16 mm from it: fine. Over 10 mm it's listed as a long
+    bridge (PETG bridges 30 mm with a little sag).
   - ledge: a flat shelf no more than 1.2 mm out from the material below,
     that isn't followed by more overhang just above it: fine.
   - NEEDS SUPPORT: anything else. A slope steeper than about 60 degrees, a
     long cantilever, or a patch that starts in mid-air.
+
+Some overhangs are meant: EXPECTED lists them, with what holds them up.
 
 Usage:  python3 tools/check_layers.py stick3/stl/print/*.stl
 """
@@ -23,7 +26,10 @@ from shapely.ops import unary_union
 LAYER = 0.2
 SLACK = LAYER * np.tan(np.radians(45)) + 0.08    # 45 degrees, plus slicing slack
 FINE = 1.0                                       # reach, mm
-BRIDGE = 10.0                                    # half span, mm
+BRIDGE = 16.0                                    # half span, mm
+LONG = 10.0                                      # longer half spans are listed
+# file -> [(z from, z to, why it needs no support)]
+EXPECTED = {"pad.stl": [(4.3, 4.7, "the washer pocket's roof: printed onto the steel washer, after the pause")]}
 
 
 def layer_shapes(mesh):
@@ -97,19 +103,29 @@ def check(path):
     by_layer = {}
     for o in over:
         by_layer.setdefault(o[0], []).append(o)
-    bad, bridges = [], []
+    bad, bridges, longs, meant = [], [], [], set()
+    name = path.split("/")[-1]
     for k, p, r, br in over:
         if br and r <= BRIDGE:
             bridges.append(r)
+            if r > LONG:
+                longs.append((zs[k], 2 * r, p.centroid.x, p.centroid.y))
+            continue
+        why = [w for z0, z1, w in EXPECTED.get(name, []) if z0 <= zs[k] <= z1]
+        if why:
+            meant.add(why[0])
             continue
         goes_on = any(q[1].distance(p) < 1.5 for j in (k + 1, k + 2) for q in by_layer.get(j, []) if not q[3])
         if r <= 1.2 and not goes_on:
             continue                            # a short ledge
         c = p.centroid
         bad.append((zs[k], r, p.area, c.x, c.y, "slope" if goes_on else "cantilever" if r < 50 else "in mid-air"))
-    name = path.split("/")[-1]
     print(f"{name}: {len(bad)} layers need support, {len(bridges)} bridge layers"
           + (f" (longest half span {max(bridges):.1f} mm)" if bridges else ""))
+    for w in sorted(meant):
+        print(f"    expected: {w}")
+    for z, span, x, y in longs[:5]:
+        print(f"    long bridge: z {z:6.1f}  at ({x:6.1f}, {y:6.1f})  about {span:4.0f} mm")
     shown = set()
     for z, r, a, x, y, why in bad:
         key = (round(z / 2), round(x / 6), round(y / 6))

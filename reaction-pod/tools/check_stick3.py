@@ -130,7 +130,7 @@ def main():
 
     # ---- print sizes
     print("\nPrint sizes (Adventurer 5M: 220 x 220 x 220):")
-    for f in sorted(os.listdir(STL)):
+    for f in sorted(f for f in os.listdir(STL) if f.endswith(".stl")):
         m = trimesh.load(os.path.join(STL, f))
         ext = m.bounds[1] - m.bounds[0]
         flag = "" if (ext <= 220).all() and abs(m.bounds[0][2]) < 0.01 else "  CHECK"
