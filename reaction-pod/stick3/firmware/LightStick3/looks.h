@@ -92,6 +92,7 @@ struct View {
     uint32_t stillFor = 0;   // ms it has been still
 };
 
+const float RAD2DEG_LOOKS = 57.2957795f;
 inline float clamp01(float v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 inline float pulse(uint32_t t, uint32_t period) {
     return 0.5f - 0.5f * cosf(6.2831853f * (float)(t % period) / (float)period);
@@ -184,6 +185,107 @@ inline void render(Frame &f, const View &v) {
     f.clear();
     renderLook(f, v);
     f.darkGap();
+}
+
+// ===================================================================== the halo ring
+// (disc/bevel.scad, config.h RING 1) The strip goes twice round the ring behind
+// the bevel, starting just left of 12 o'clock and running anticlockwise (seen
+// from the front): the bottom turn (LEDs 0-68), a climb of 6 LEDs at 12 o'clock
+// (69-74), then the top turn (75-143). The two turns glow together through the
+// diffuser, so the looks work round the clock, not along the strip.
+const int RING_JOG0 = 69, RING_JOG1 = 75;     // the climb: LEDs 69-74
+const float RING_JOG_BOOST = 1.65f;           // they light less of the bevel each (light model)
+
+// An LED's angle, anticlockwise from 3 o'clock, as bevel.scad's strip_at().
+inline float ringAngle(int i) {
+    const float L1 = 336.0f / 360.0f * 6.2831853f * 81.7f;   // one level turn of the strip, mm
+    const float LJ = 1000.0f - 2 * L1;                       // the climb
+    float s = (i + 0.5f) * 1000.0f / 144.0f;                 // along the strip, mm
+    float a;
+    if (s < L1) a = 98 + s / 81.7f * RAD2DEG_LOOKS;
+    else if (s < L1 + LJ) a = 74 + 24 * (s - L1) / LJ;
+    else a = 98 + (s - L1 - LJ) / 81.7f * RAD2DEG_LOOKS;
+    return fmodf(a, 360.0f);
+}
+// Where an LED is round the ring, as a clock: 0 at 12 o'clock, 0.25 at 3, 0.5 at 6, 0.75 at 9.
+inline float ringClock(int i) {
+    float c = (90.0f - ringAngle(i)) / 360.0f;
+    return c - floorf(c);
+}
+// Light the LEDs from 12 o'clock clockwise round to `frac` of the way round.
+inline void ringArc(Frame &f, float frac, Rgb c, float k) {
+    for (int i = 0; i < f.n; i++) if (ringClock(i) < frac) f.set(i, c, k);
+}
+// A small glow at 12 o'clock (about 22 degrees across), so you can see it's on.
+inline void ringDot(Frame &f, Rgb c, float k) {
+    for (int i = 0; i < f.n; i++) {
+        float d = ringClock(i);
+        if (d < 0.03f || d > 0.97f) f.set(i, c, k);
+    }
+}
+// The climb's LEDs light less of the bevel each: drive them brighter.
+inline void ringJog(Frame &f) {
+    for (int i = RING_JOG0; i < RING_JOG1 && i < f.n; i++)
+        for (int j = 0; j < 3; j++) {
+            float v = f.rgb[i * 3 + j] * RING_JOG_BOOST;
+            f.rgb[i * 3 + j] = (uint8_t)(v > 255 ? 255 : v);
+        }
+}
+
+inline void renderRingLook(Frame &f, const View &v) {
+    const uint32_t t = v.t, now = v.now;
+    if (!v.imuOk) {
+        if ((now / 300) % 2) f.fill(MAGENTA, 0.15f);
+        return;
+    }
+    switch (v.look) {
+    case L_TARGET: ringArc(f, clamp01(v.left), v.target, 1); break;   // drains back to 12 o'clock, like a clock
+    case L_HIT: f.fill(GREEN, 1.0f - 0.5f * clamp01(t / 450.0f)); break;
+    case L_MISS:
+        if ((t / 140) % 2 == 0) f.fill(RED, 1);
+        break;
+    case L_COUNTDOWN: {
+        // 3, 2, 1: the whole ring, then two thirds, then a third, each a fading pulse
+        uint32_t s = t / 1000;
+        if (s > 2) s = 2;
+        uint32_t ms = t % 1000;
+        ringArc(f, 1.0f - s / 3.0f + 0.001f, ORANGE, ms < 600 ? 1.0f - ms / 600.0f : 0);
+        break;
+    }
+    case L_DONE: f.fill(GREEN, pulse(t, 800)); break;
+    case L_FIND:
+        if ((t / 200) % 2 == 0) f.fill(WHITE, 0.8f);
+        break;
+    case L_CAL_OK:
+        if ((t / 250) % 2 == 0) f.fill(GREEN, 0.6f);
+        break;
+    case L_CAL_BAD:
+        if ((t / 250) % 2 == 0) f.fill(RED, 0.6f);
+        break;
+    case L_SHOW: f.fill(v.target, 0.8f); break;
+    default:
+        if (v.fallen) {                                          // face down: turn me over
+            if (!v.drill && v.stillFor > 30000) {
+                if (now % 4000 < 200) ringDot(f, AMBER, 0.1f);
+            } else if ((now / 400) % 2) {
+                f.fill(AMBER, 0.25f);
+            }
+        } else if (v.moving) {
+            ringDot(f, v.cap, 0.12f);
+        } else if (v.leaning) {                                  // propped up on its edge, not lying or hanging
+            if ((now / 700) % 2) ringDot(f, AMBER, 0.3f);
+        } else if (v.drill) {
+            ringDot(f, v.cap, 0.10f);
+        } else {
+            ringDot(f, v.cap, 0.03f + 0.09f * pulse(now, 3000));  // idle: 12 o'clock breathes slowly
+        }
+    }
+}
+
+inline void renderRing(Frame &f, const View &v) {
+    f.clear();
+    renderRingLook(f, v);
+    ringJog(f);
 }
 
 }  // namespace ls

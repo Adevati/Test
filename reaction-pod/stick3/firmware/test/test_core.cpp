@@ -392,6 +392,234 @@ static void testMsg() {
     CHECK(dd.fresh(5, 1) && !dd.fresh(5, 1) && dd.fresh(5, 2) && dd.fresh(6, 2), "drops repeats only");
 }
 
+// ---------------------------------------------------------------- halo ring
+// The ring's sensor lies chip-up on the bay floor: Z is the face's normal.
+// Lying face up it reads +1 g on Z. Hung by its eye the face is vertical:
+// +Y points up at the eye, X lies across the face. A slap on a lying ring
+// squashes its TPU feet and it rings: a damped wobble at about 18 Hz.
+// The accelerometer is filtered (44 Hz on the MPU-6050, about 52 Hz on the
+// LSM6DS) and clips at 4 g.
+struct RingSensor {
+    V3 lpG, lpA;
+    bool started = false;
+    // lying: tilt about X (deg). hanging: swing front to back phi (deg) at rate (deg/s),
+    // and rock in the face's plane psi (deg) at rockRate (deg/s).
+    Sample read(uint32_t t, bool hanging, float ang, float rate, V3 extraAcc = V3(), float psi = 0, float rockRate = 0) {
+        float a = ang * D2R, p = psi * D2R;
+        V3 acc = hanging ? v3(sinf(p) * cosf(a), cosf(p) * cosf(a), sinf(a)) : v3(0, sinf(a), cosf(a));
+        acc = acc + extraAcc;
+        V3 g = v3(rate, 0, rockRate);
+        if (!started) { lpA = acc; started = true; }
+#ifdef SENSOR_LSM6DS
+        lpG = lpG + (g - lpG) * 0.88f;
+        lpA = lpA + (acc - lpA) * 0.80f;                // about 52 Hz at 200 Hz
+#else
+        lpG = lpG + (g - lpG) * 0.57f;
+        lpA = lpA + (acc - lpA) * 0.75f;                // 44 Hz at 200 Hz
+#endif
+        Sample s;
+        s.t = t;
+        s.acc = lpA + v3(noise(0.003f), noise(0.003f), noise(0.003f));
+        s.acc = v3(clampf(s.acc.x, -4, 4), clampf(s.acc.y, -4, 4), clampf(s.acc.z, -4, 4));
+        s.gyro = lpG + BIAS + v3(noise(0.3f), noise(0.3f), noise(0.3f));
+        return s;
+    }
+};
+
+// A jolt on Z that peaks at amp g (before the sensor's filter): f Hz, dying
+// away with time constant tau ms, starting at t0
+static float wobble(uint32_t t, uint32_t t0, float amp, float f = 18, float tau = 25) {
+    if (t < t0) return 0;
+    float W = 2 * 3.14159265f * f, T = tau / 1000.0f;
+    float up = atanf(W * T) / W;                       // when the first peak comes
+    float peak = expf(-up / T) * sinf(W * up);
+    float u = (t - t0) / 1000.0f;
+    return amp / peak * expf(-u / T) * sinf(W * u);
+}
+
+struct Ring {
+    Motion m;
+    Tap tap;
+    Rig r;
+    RingSensor s;
+    uint32_t t = 0;
+    Event ev;
+    uint32_t evAt = 0;
+    Ring() { m.ring = true; m.bias = BIAS; }
+    void feed(const Sample &x) {
+        m.update(x);
+        Event e = m.hanging() ? r.update(m) : tap.update(m, x);
+        if (e.kind != Ev::None && ev.kind == Ev::None) { ev = e; evAt = x.t; }
+    }
+    // lying at tilt ang; jolts: (time, g)
+    void lie(uint32_t until, const std::vector<std::pair<uint32_t, float>> &jolts = {}, float ang = 0, float f = 18) {
+        for (; t < until; t += 5) {
+            float z = 0;
+            for (auto &j : jolts) z += wobble(t, j.first, j.second, f);
+            feed(s.read(t, false, ang, 0, v3(0, 0, z)));
+        }
+    }
+};
+
+static void testRingLying() {
+    printf("ring: lying face up, face down, on its edge\n");
+    Ring k;
+    k.lie(400);
+    CHECK(k.tap.lying(k.m) && !k.m.hanging(), "lying face up (tilt %.1f)", k.m.tilt);
+    CHECK(!k.tap.ready(k.m), "not ready before 0.6 s still");
+    k.lie(1000);
+    CHECK(k.tap.ready(k.m), "still for 0.6 s: ready (still %u ms)", k.m.stillFor());
+    Ring d;
+    d.lie(1000, {}, 180);
+    CHECK(d.tap.faceDown(d.m) && !d.tap.ready(d.m) && !d.m.hanging(), "face down: not ready (tilt %.0f)", d.m.tilt);
+    Ring e;
+    e.lie(1000, {}, 45);
+    CHECK(!e.tap.lying(e.m) && !e.tap.faceDown(e.m) && !e.m.hanging(), "propped at 45: not lying, not hanging");
+    Ring g;
+    g.lie(1000, {}, 20);
+    CHECK(g.tap.lying(g.m), "on grass, tipped 20 degrees: still lying");
+}
+
+static void testRingSlap() {
+    printf("ring: a slap on the striker\n");
+    for (int age = 0; age < 3; age++) {
+        Ring k;
+        k.tap.tapG = PROFILES[age].tapCg / 100.0f;
+        k.lie(1000);
+        k.tap.light(k.t);
+        uint32_t lit = k.t;
+        float amp = 2.5f * k.tap.tapG;
+        k.lie(lit + 1500, {{lit + 420, amp}});
+        CHECK(k.ev.kind == Ev::Hit, "%s: a %.1f g slap counts at %.1f g", PROFILES[age].name, amp, k.tap.tapG);
+        CHECK(abs((int)k.ev.reactionMs - 420) <= 10, "reaction %u, slap at 420", k.ev.reactionMs);
+        CHECK(k.evAt - (lit + 420) <= 25, "decided %u ms after the slap", k.evAt - (lit + 420));
+        CHECK(!k.tap.lit, "goes dark after the hit");
+    }
+    // just over and just under, at 9-14
+    for (float amp : {1.5f, 0.9f}) {
+        Ring k;
+        k.tap.tapG = 1.2f;
+        k.lie(1000);
+        k.tap.light(k.t);
+        k.lie(k.t + 1500, {{k.t + 300, amp}});
+        if (amp > 1.2f) CHECK(k.ev.kind == Ev::Hit, "%.1f g counts at 1.2", amp);
+        else CHECK(k.ev.kind == Ev::None, "%.1f g doesn't count at 1.2 (peak %.2f)", amp, k.tap.peak2s);
+    }
+    // a slap harder than the sensor's 4 g range still counts, from its first sample
+    Ring h;
+    h.lie(1000);
+    h.tap.light(h.t);
+    h.lie(h.t + 1500, {{h.t + 600, 9.0f}});
+    CHECK(h.ev.kind == Ev::Hit && abs((int)h.ev.reactionMs - 600) <= 10, "a 9 g slap: reaction %u", h.ev.reactionMs);
+}
+
+static void testRingFloor() {
+    printf("ring: kids landing nearby, a dark ring, the phone's jolt reading\n");
+    Ring k;
+    k.tap.tapG = 0.8f;   // ages 6-8, the most sensitive
+    k.lie(1000);
+    k.tap.light(k.t);
+    uint32_t lit = k.t;
+    // a kid lands on the gym floor next to it: a 0.3 g thud at 30 Hz
+    k.lie(lit + 2000, {{lit + 300, 0.3f}, {lit + 1100, 0.35f}}, 0, 30);
+    CHECK(k.ev.kind == Ev::None, "thuds of 0.3 g don't count at 0.8");
+    CHECK(k.tap.peak2s > 0.15f && k.tap.peak2s < 0.5f, "the phone shows the thud: %.2f g", k.tap.peak2s);
+    Ring d;
+    d.lie(1000);
+    d.lie(1400, {{1300, 3.0f}});
+    CHECK(d.ev.kind == Ev::None, "slapping a dark ring does nothing");
+    CHECK(!d.tap.ready(d.m), "but it isn't ready straight after");
+    d.lie(2200);
+    CHECK(d.tap.ready(d.m), "ready again once it's still");
+}
+
+static void testRingBackground() {
+    printf("ring: a bouncing floor raises the threshold\n");
+    Ring k;
+    k.tap.tapG = 0.8f;
+    std::vector<std::pair<uint32_t, float>> thuds;
+    for (uint32_t t = 200; t < 14000; t += 400) thuds.push_back({t, 0.45f + (rng() % 10) * 0.01f});
+    k.lie(10000, thuds, 0, 30);
+    CHECK(k.tap.bg > 0.3f, "background %.2f g", k.tap.bg);
+    CHECK(k.tap.thr() > 1.0f, "threshold raised to %.2f g", k.tap.thr());
+    k.tap.light(k.t);
+    uint32_t lit = k.t;
+    auto soft = thuds;
+    soft.push_back({lit + 1100, 1.0f});   // between two thuds
+    Ring k2 = k;
+    k.lie(lit + 2000, soft, 0, 30);
+    CHECK(k.ev.kind == Ev::None, "a 1 g tap that counts on a quiet floor doesn't count here");
+    auto hard = thuds;
+    hard.push_back({lit + 1100, 2.5f});
+    k2.lie(lit + 2000, hard, 0, 30);
+    CHECK(k2.ev.kind == Ev::Hit, "a 2.5 g slap still counts");
+    CHECK(abs((int)k2.ev.reactionMs - 1100) <= 10, "reaction %u, slap at 1100", k2.ev.reactionMs);
+}
+
+static void testRingLockout() {
+    printf("ring: one slap, one hit\n");
+    Ring k;
+    k.tap.tapG = 1.2f;
+    k.lie(1000);
+    k.tap.light(k.t);
+    uint32_t lit = k.t;
+    // a double slap: the second hand lands 120 ms later
+    k.lie(lit + 200, {{lit + 50, 3.0f}, {lit + 170, 3.0f}});
+    CHECK(k.ev.kind == Ev::Hit, "first slap counts");
+    k.tap.light(k.t);   // the hub lights it again at once (it wouldn't, but just in case)
+    k.ev = Event();
+    k.lie(lit + 600, {{lit + 50, 3.0f}, {lit + 170, 3.0f}, {lit + 400, 3.0f}});
+    CHECK(k.ev.kind == Ev::None, "nothing more within the 0.8 s lockout");
+    CHECK(!k.tap.ready(k.m), "not ready during the lockout");
+    k.lie(lit + 2500, {{lit + 2000, 3.0f}});
+    CHECK(k.ev.kind == Ev::Hit, "after the lockout it counts again");
+}
+
+static void testRingHanging() {
+    printf("ring: hung by its eye on the rig\n");
+    Stick stick;
+    Ring k;
+    for (uint32_t t = 0; t < 1000; t += 5) {
+        Sample x = k.s.read(t, true, 0, 0);
+        k.feed(x);
+        stick.m.update(x);
+    }
+    CHECK(k.m.hanging() && fabsf(k.m.tilt - 90) < 3, "the ring hangs face sideways (tilt %.0f)", k.m.tilt);
+    CHECK(!stick.m.hanging(), "the same reading on a stick is not hanging");
+
+    // swinging front to back at 1.03 Hz; a slap on the face kicks the swing
+    Ring r;
+    r.r.jumpDps = 45;
+    Pendulum p;
+    p.f = 1.03f;
+    auto run = [&](Ring &u, Pendulum &q, uint32_t until, uint32_t kickAt, float kick, float rockAmp) {
+        for (; u.t < until; u.t += 5) {
+            if (u.t == kickAt) q.rate += kick;
+            q.step(0.005f);
+            // rocking in the face's plane on the eye: a pendulum too, that the rig ignores
+            float w = 2 * 3.14159265f * 0.9f, ph = w * u.t / 1000.0f;
+            u.feed(u.s.read(u.t, true, q.phi, q.rate, V3(), rockAmp * sinf(ph), rockAmp * w * cosf(ph)));
+        }
+    };
+    run(r, p, 1500, 0, 0, 0);
+    CHECK(r.r.ready(r.m), "hanging still: ready");
+    r.r.light(r.t);
+    uint32_t lit = r.t;
+    run(r, p, lit + 1500, lit + 420, 70, 0);
+    CHECK(r.ev.kind == Ev::Hit, "a 70 deg/s slap on the face counts at 45");
+    CHECK(abs((int)r.ev.reactionMs - 420) <= 12, "reaction %u, slap at 420", r.ev.reactionMs);
+
+    // a kid bumps its edge: it rocks hard in the face's plane, and that is not a hit
+    Ring q;
+    q.r.jumpDps = 45;
+    Pendulum p2;
+    p2.f = 1.03f;
+    run(q, p2, 1500, 0, 0, 0);
+    q.r.light(q.t);
+    run(q, p2, q.t + 3000, 0, 0, 25);
+    CHECK(q.ev.kind == Ev::None, "rocking 25 degrees in the face's plane is not a hit (jump %.1f)", q.r.peak2s);
+}
+
 int main() {
 #ifdef SENSOR_LSM6DS
     printf("sensor model: LSM6DS (67 Hz gyro filter)\n");
@@ -412,6 +640,12 @@ int main() {
     testPower();
     testDrill();
     testMsg();
+    testRingLying();
+    testRingSlap();
+    testRingFloor();
+    testRingBackground();
+    testRingLockout();
+    testRingHanging();
     printf("\n%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

@@ -3,7 +3,8 @@
 //
 //   Motion  - gyro bias, gravity, tilt and stillness from the motion sensor (LSM6DS or MPU-6050)
 //   Ground  - standing stick: a hit is a fall past 30 degrees
-//   Rig     - hanging stick: a hit is a sudden change in swing rate
+//   Rig     - hanging stick (or hanging halo ring): a hit is a sudden change in swing rate
+//   Tap     - the halo ring lying on its feet: a hit is a sudden jolt
 //   Drill   - the hub's game: countdown, pick a stick, time it, results
 //   power   - keep the LEDs under the current cap
 //   Msg     - the ESP-NOW messages between sticks
@@ -43,19 +44,23 @@ struct Profile {
     uint16_t rigDps;      // rig: smallest swing-rate jump that counts as a hit
     uint16_t timeoutMs;   // how long a stick stays lit before it's a miss
     uint16_t gapMin, gapMax;   // random wait before the next stick lights
+    uint16_t tapCg;       // halo ring on the ground: smallest jolt that counts as a hit, in 1/100 g
 };
 static const Profile PROFILES[3] = {
-    {"Ages 6-8", 45, 4000, 1000, 2500},
-    {"Ages 9-14", 70, 3000, 800, 2200},
-    {"Adults", 100, 2000, 600, 2000},
+    {"Ages 6-8", 45, 4000, 1000, 2500, 80},
+    {"Ages 9-14", 70, 3000, 800, 2200, 120},
+    {"Adults", 100, 2000, 600, 2000, 160},
 };
 
 // ===================================================================== motion
 // Tracks gravity, gyro bias and stillness. "up" is the stick's axis in the
 // sensor's frame: +Z when the sensor board lies chip-up on its shelf, and
 // set exactly by "Calibrate level" on the phone page.
+// In the halo ring, "up" is the face's normal: +Z, as the sensor lies chip-up
+// on the bay's floor. Tilt is then 0 lying face up, 90 hanging, 180 face down.
 class Motion {
   public:
+    bool ring = false;       // the halo ring, not a stick
     V3 up = v3(0, 0, 1);
     V3 bias;                 // gyro bias, deg/s
     V3 grav = v3(0, 0, 1);   // low-passed acceleration
@@ -85,8 +90,10 @@ class Motion {
         tilt = acosf(clampf(dot(unit(grav), up), -1, 1)) * RAD2DEG;
     }
     uint32_t stillFor() const { return still ? now - stillSince : 0; }
-    bool hanging() const { return tilt > 120; }
-    // rotation about the stick's own axis is ignored on the rig
+    // a stick hangs upside down; the ring hangs on edge, its face sideways
+    bool hanging() const { return ring ? (tilt > 55 && tilt < 125) : tilt > 120; }
+    // rotation about the stick's own axis is ignored on the rig. For the ring that's rotation in the
+    // plane of its face: it rocks in that plane on its eye, but a slap on the face swings it front to back.
     V3 swingRate() const { return w - up * dot(w, up); }
 };
 
@@ -369,6 +376,95 @@ class Rig {
     int persistN = 0;
 };
 
+// ===================================================================== tap
+// The halo ring lying face up on its 4 TPU feet. A slap pushes it down into its
+// feet and it springs back: a jolt of a few g lasting 10-40 ms. The jolt is the
+// acceleration minus its own slow average (about 0.25 s), in g. A hit is a jolt
+// over the threshold while it's lit; the reaction time starts at the jolt's onset
+// (its first sample over a quarter of the threshold). Feet landing on the floor
+// nearby and bouncing balls make small jolts; a busy floor raises the threshold
+// to 3 x the background, as on the rig.
+class Tap {
+  public:
+    float tapG = 1.2f;            // from the age profile
+    float bgFactor = 3;
+    float lyingDeg = 35;          // face up: tilted less than this
+    float faceDownDeg = 145;
+    uint32_t readyMs = 600;       // still this long before it's ready
+    uint32_t lockoutMs = 800;
+
+    float jolt = 0;               // latest jolt, g
+    float peak2s = 0;             // biggest in the last 2 s (shown on the phone)
+    float bg = 0;                 // background: median of the last 8 one-second peaks
+    bool lit = false;
+    uint32_t litAt = 0, lastHit = 0;
+    bool hitOnce = false;
+
+    float thr() const { return tapG > bgFactor * bg ? tapG : bgFactor * bg; }
+    bool lying(const Motion &m) const { return m.tilt < lyingDeg; }
+    bool faceDown(const Motion &m) const { return m.tilt > faceDownDeg; }
+    bool ready(const Motion &m) const {
+        if (hitOnce && m.now - lastHit < lockoutMs) return false;
+        return lying(m) && m.stillFor() >= readyMs;
+    }
+    void light(uint32_t now) { lit = true; litAt = now; }
+    void unlight() { lit = false; }
+
+    Event update(const Motion &m, const Sample &s) {
+        Event e;
+        uint32_t now = m.now;
+        if (!started) { avg = s.acc; started = true; winStart = now; }
+        jolt = len(s.acc - avg);
+        avg = avg + (s.acc - avg) * 0.02f;
+        if (now - winStart >= 1000) {
+            if (!winHadHit) addBgWindow(winMax);
+            prevWinMax = winMax;
+            winMax = 0;
+            winHadHit = false;
+            winStart = now;
+        }
+        if (jolt > winMax) winMax = jolt;
+        peak2s = winMax > prevWinMax ? winMax : prevWinMax;
+        float T = thr();
+        if (!inExc && jolt > 0.25f * T) { inExc = true; excStart = now; quiet = 0; }
+        if (inExc) {
+            if (jolt < 0.15f * T) { if (++quiet >= 4) inExc = false; }
+            else quiet = 0;
+        }
+        bool locked = hitOnce && now - lastHit < lockoutMs;
+        if (lit && !locked && jolt > T) {
+            lit = false;
+            hitOnce = true;
+            lastHit = now;
+            winHadHit = true;
+            uint32_t t0 = (inExc && now - excStart < 100) ? excStart : now;
+            e.kind = Ev::Hit;
+            e.reactionMs = t0 > litAt ? t0 - litAt : 0;
+        }
+        return e;
+    }
+
+  private:
+    bool started = false;
+    V3 avg;
+    uint32_t winStart = 0, excStart = 0;
+    float winMax = 0, prevWinMax = 0;
+    bool winHadHit = false, inExc = false;
+    int quiet = 0;
+    float bgWin[8] = {0};
+    int bgN = 0, bgHead = 0;
+    void addBgWindow(float v) {
+        bgWin[bgHead] = v;
+        bgHead = (bgHead + 1) % 8;
+        if (bgN < 8) bgN++;
+        float s[8];
+        for (int i = 0; i < bgN; i++) s[i] = bgWin[i];
+        for (int i = 1; i < bgN; i++)
+            for (int j = i; j > 0 && s[j - 1] > s[j]; j--) { float x = s[j]; s[j] = s[j - 1]; s[j - 1] = x; }
+        bg = bgN ? (bgN % 2 ? s[bgN / 2] : 0.5f * (s[bgN / 2 - 1] + s[bgN / 2])) : 0;
+    }
+};
+
 // ===================================================================== rig tuning
 // "Record quiet": the biggest jump while kids use the rig without touching
 // the sticks. "Record slaps": the smallest of up to 10 real slaps. The
@@ -437,7 +533,7 @@ enum Cmd : uint8_t {
 };
 enum Mode : uint8_t { MODE_STAND = 0, MODE_DOWN = 1, MODE_HANG = 2 };
 enum StatusFlags : uint8_t {
-    F_READY = 1, F_LEVEL = 2, F_LOWBATT = 4, F_FELL = 8, F_CAL = 16, F_TUNING = 32
+    F_READY = 1, F_LEVEL = 2, F_LOWBATT = 4, F_FELL = 8, F_CAL = 16, F_TUNING = 32, F_RING = 64
 };
 const uint16_t TO_ALL = 0xFFFF;
 const uint8_t MAGIC = 0x5A;
@@ -459,7 +555,7 @@ struct __attribute__((packed)) Msg {
             uint8_t flags;
             int16_t tilt10;     // tilt x 10
             uint16_t battMv;
-            uint16_t peak2s;    // rig: biggest jump in the last 2 s
+            uint16_t peak2s;    // rig: biggest jump in the last 2 s (ring lying down: biggest jolt, 1/100 g)
             uint16_t bg;        // rig: background
             uint16_t quietMax;  // tuning results
             uint16_t slapMin;

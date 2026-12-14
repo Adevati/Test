@@ -257,6 +257,172 @@ static void testPower() {
     CHECK(bankMah / (idle + board) > 10, "idles for 10 h or more");
 }
 
+// ---------------------------------------------------------------- the halo ring
+// Two turns of the same strip behind the bevel (bevel.scad strip_at): no cap, no gap.
+static Frame ring(buf, N, 0, 0);
+static bool nearTwelve(float c, float w) { return c < w || c > 1 - w; }
+
+static void testRingMap() {
+    printf("ring: where each LED is\n");
+    for (int i = 0; i < N; i++) {
+        float c = ringClock(i);
+        CHECK(c >= 0 && c < 1, "LED %d clock %.3f in range", i, c);
+    }
+    // each level turn runs anticlockwise (seen from the front) without a break, and nearly all the way round
+    for (int turn = 0; turn < 2; turn++) {
+        int a = turn ? RING_JOG1 : 0, b = turn ? N : RING_JOG0;
+        for (int i = a + 1; i < b; i++) {
+            float d = ringClock(i - 1) - ringClock(i);
+            CHECK(d > 0 && d < 5.5f / 360, "turn %d: LED %d is %.1f degrees on from LED %d", turn, i, d * 360, i - 1);
+        }
+        // it starts 10 degrees left of 12 and ends 18 degrees right: the climb bridges the gap
+        CHECK(nearTwelve(ringClock(a), 0.035f) && nearTwelve(ringClock(b - 1), 0.06f),
+              "turn %d starts and ends near 12 o'clock (%.3f, %.3f)", turn, ringClock(a), ringClock(b - 1));
+    }
+    // the two turns sit one above the other, LED for LED, so they glow as one
+    for (int i = 0; i < RING_JOG0; i++) {
+        float d = fabsf(ringAngle(i) - ringAngle(i + RING_JOG1));
+        CHECK(d < 1, "LED %d and LED %d line up (%.2f degrees apart)", i, i + RING_JOG1, d);
+    }
+    // the climb crosses 12 o'clock
+    for (int i = RING_JOG0; i < RING_JOG1; i++)
+        CHECK(nearTwelve(ringClock(i), 0.05f), "climb LED %d at 12 o'clock (%.3f)", i, ringClock(i));
+    // every half hour on the clock has LEDs from both turns
+    for (int h = 0; h < 24; h++) {
+        int k = 0;
+        for (int i = 0; i < N; i++) {
+            float c = ringClock(i) * 24;
+            if (c >= h && c < h + 1) k++;
+        }
+        CHECK(k >= 4, "half hour %d has %d LEDs", h, k);
+    }
+}
+
+static void testRingLooks() {
+    printf("ring: target, countdown, the climb's boost\n");
+    View v = base(L_TARGET, 0);
+    v.target = TARGETS[2].c;
+    v.left = 1;
+    renderRing(ring, v);
+    CHECK(countLit() == N, "full time left: the whole ring (%d)", countLit());
+    v.left = 0.5f;
+    renderRing(ring, v);
+    int half = countLit();
+    CHECK(abs(half - N / 2) <= 4, "half the time: half the ring (%d)", half);
+    for (int i = 0; i < N; i++)
+        if (lit(i)) CHECK(ringClock(i) < 0.5f, "half the time: LED %d at %.2f is on the right side", i, ringClock(i));
+    v.left = 0.25f;
+    renderRing(ring, v);
+    CHECK(abs(countLit() - N / 4) <= 4, "a quarter left: 12 to 3 o'clock (%d)", countLit());
+    v.left = 0;
+    renderRing(ring, v);
+    CHECK(countLit() == 0, "no time left: dark");
+    int prev = N + 1;
+    for (float l = 1; l >= 0; l -= 0.01f) {
+        v.left = l;
+        renderRing(ring, v);
+        int k = countLit();
+        CHECK(k <= prev, "drains like a clock, never grows (%d after %d)", k, prev);
+        prev = k;
+    }
+    // the climb's LEDs are boosted: they light less of the bevel each
+    View s = base(L_SHOW, 0);
+    s.target = {100, 60, 20};
+    renderRing(ring, s);
+    for (int i = 0; i < N; i++) {
+        float k = (i >= RING_JOG0 && i < RING_JOG1) ? RING_JOG_BOOST : 1;
+        CHECK(abs(buf[i * 3] - (int)(80 * k)) <= 1, "LED %d red %d, expected %.0f", i, buf[i * 3], 80 * k);
+    }
+    // 3, 2, 1: the whole ring, two thirds, a third
+    int counts[3];
+    for (int sec = 0; sec < 3; sec++) {
+        View c = base(L_COUNTDOWN, sec * 1000 + 50);
+        renderRing(ring, c);
+        counts[sec] = countLit();
+        for (int i = 0; i < N; i++)
+            if (lit(i)) CHECK(ringClock(i) <= 1.0f - sec / 3.0f + 0.001f, "second %d: LED %d inside the arc", sec + 1, i);
+        View d = base(L_COUNTDOWN, sec * 1000 + 700);
+        renderRing(ring, d);
+        CHECK(countLit() == 0, "second %d: a dark gap before the next", sec + 1);
+    }
+    CHECK(counts[0] == N && abs(counts[1] - 2 * N / 3) <= 4 && abs(counts[2] - N / 3) <= 4, "3, 2, 1: %d, %d, %d LEDs",
+          counts[0], counts[1], counts[2]);
+}
+
+static void testRingStates() {
+    printf("ring: idle, face down, on its edge\n");
+    // idle: a slow breath at 12 o'clock only
+    double sum = 0;
+    int n = 0, most = 0;
+    for (uint32_t now = 0; now < 3000; now += 10, n++) {
+        View w = base(L_IDLE, 0);
+        w.now = now;
+        renderRing(ring, w);
+        for (int i = 0; i < N; i++)
+            if (lit(i)) CHECK(nearTwelve(ringClock(i), 0.035f), "idle: LED %d at %.3f is near 12 o'clock", i, ringClock(i));
+        if (countLit() > most) most = countLit();
+        sum += frameMilliamps(buf, N, LED_MA_PER_CH, LED_IDLE_MA);
+    }
+    CHECK(most >= 5 && most <= 20, "idle: a dot of %d LEDs", most);
+    float idle = (float)(sum / n), standby = N * LED_IDLE_MA;
+    printf("  idle ring: %.0f mA average (%.0f mA of it the LEDs' own standby)\n", idle, standby);
+    CHECK(idle - standby < 30, "the dot itself uses under 30 mA, like the stick's cap (%.0f)", idle - standby);
+    // face down: blinks amber; after 30 s left alone, only a faint wink every 4 s
+    View fd = base(L_IDLE, 0);
+    fd.fallen = true;
+    int on = 0;
+    for (uint32_t now = 0; now < 4000; now += 50) {
+        fd.now = now;
+        renderRing(ring, fd);
+        on += countLit() == N;
+    }
+    CHECK(on > 20 && on < 60, "face down: the whole ring blinks amber (%d of 80)", on);
+    fd.stillFor = 40000;
+    double fsum = 0;
+    int fn = 0;
+    for (uint32_t now = 0; now < 8000; now += 10, fn++) {
+        fd.now = now;
+        renderRing(ring, fd);
+        fsum += frameMilliamps(buf, N, LED_MA_PER_CH, LED_IDLE_MA);
+    }
+    CHECK(fsum / fn - standby < 5, "left face down: %.0f mA over standby", fsum / fn - standby);
+    // on its edge: an amber dot that blinks
+    View e = base(L_IDLE, 0);
+    e.leaning = true;
+    int dots = 0;
+    for (uint32_t now = 0; now < 2800; now += 50) {
+        e.now = now;
+        renderRing(ring, e);
+        if (countLit()) dots++;
+        for (int i = 0; i < N; i++) if (lit(i)) CHECK(nearTwelve(ringClock(i), 0.035f), "edge: only the dot");
+    }
+    CHECK(dots > 15 && dots < 45, "on its edge: the dot blinks (%d of 56)", dots);
+}
+
+static void testRingPower() {
+    printf("ring: power\n");
+    const Look looks[] = {L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW};
+    float worst = 0;
+    for (Look l : looks)
+        for (int ci = 0; ci < NTARGETS; ci++)
+            for (uint32_t t = 0; t < 3000; t += 37) {
+                View v = base(l, t);
+                v.target = TARGETS[ci].c;
+                v.left = 1;
+                renderRing(ring, v);
+                float ma = cappedMa();
+                if (ma > worst) worst = ma;
+                CHECK(ma <= LED_MAX_MA + 1, "ring look %d colour %d t %u: %.0f mA", l, ci, t, ma);
+            }
+    printf("  brightest ring frame after the cap: %.0f mA (cap %d)\n", worst, LED_MAX_MA);
+    View v = base(L_TARGET, 0);
+    v.target = CYAN;
+    renderRing(ring, v);
+    float k = powerScale(buf, N, LED_MAX_MA, LED_MA_PER_CH, LED_IDLE_MA);
+    printf("  a lit cyan ring runs at %.0f %% brightness\n", k * 100);
+    CHECK(cappedMa() > LED_MAX_MA * 0.97f, "a lit ring uses the whole budget (%.0f mA)", cappedMa());
+}
+
 int main() {
     testLayout();
     testTarget();
@@ -265,6 +431,10 @@ int main() {
     testStates();
     testColors();
     testPower();
+    testRingMap();
+    testRingLooks();
+    testRingStates();
+    testRingPower();
     printf("\n%d checks, %d failed\n", checks, failures);
     return failures ? 1 : 0;
 }

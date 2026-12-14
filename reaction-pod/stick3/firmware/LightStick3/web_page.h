@@ -66,13 +66,17 @@ const sec=ms=>ms?(ms/1000).toFixed(2)+' s':'-';
 function status(s){
  if(!s.on)return['var(--mute)','Off or out of range'];
  const lean=(s.tilt/10).toFixed(0);
+ if(s.fl&64){if(s.mode==2)return s.fl&1?['var(--ok)','Hanging, ready']:['var(--warn)','Hanging, settling'];
+  if(s.fl&8)return['var(--warn)','Face down: turn me over'];
+  if(s.mode==1)return['var(--warn)','On its edge: lay me flat'];
+  return s.fl&1?['var(--ok)','Lying, ready']:['var(--warn)','Lying, settling'];}
  if(s.mode==2)return s.fl&1?['var(--ok)','Hanging, ready']:['var(--warn)','Hanging, settling'];
  if(s.mode==1||s.fl&8)return['var(--warn)','Stand me up'];
  if(!(s.fl&2))return['var(--warn)','Leaning '+lean+'°: press the pad flat'];
  return s.fl&1?['var(--ok)','Standing, ready']:['var(--warn)','Standing, settling'];}
 function draw(){
  const s=S;if(!$('age').dataset.sel)seg('age',s.age);if(!$('hits').dataset.sel)seg('hits',s.nh);if(!$('col').dataset.sel)seg('col',s.col);
- $('sticks').innerHTML=s.s.map((k,i)=>{const[c,t]=status(k);return`<div class="card st"><span class="dot" style="background:${c}"></span><b>Stick ${i+1}${k.hub?' (hub)':''}<br><span class="small">${t}${k.mode==2?' · jump '+k.pk+' / bg '+k.bg:''}</span></b><button class="btn mini" onclick="post('/find?id=${k.id}')">Find</button></div>`}).join('')||'<div class="card small">Looking for sticks…</div>';
+ $('sticks').innerHTML=s.s.map((k,i)=>{const[c,t]=status(k);return`<div class="card st"><span class="dot" style="background:${c}"></span><b>${k.fl&64?'Ring':'Stick'} ${i+1}${k.hub?' (hub)':''}<br><span class="small">${t}${k.mode==2?' · jump '+k.pk+' / bg '+k.bg:(k.fl&64&&k.pk?' · jolt '+(k.pk/100).toFixed(1)+' g':'')}</span></b><button class="btn mini" onclick="post('/find?id=${k.id}')">Find</button></div>`}).join('')||'<div class="card small">Looking for sticks…</div>';
  const run=s.st>=1&&s.st<=3;$('go').textContent=run?'Stop':'Start';$('go').classList.toggle('stop',run);
  $('msg').textContent=s.st==1?'Get ready…':s.st==4?'Done!':run?(s.wait?'Waiting: stand a stick up':'Hit '+(s.done+1)+' of '+s.want):'';
  const t=s.t;const last=[...t].reverse().find(x=>x[0]);$('last').textContent=t.length?(t[t.length-1][0]?sec(t[t.length-1][0]):'miss'):'-';

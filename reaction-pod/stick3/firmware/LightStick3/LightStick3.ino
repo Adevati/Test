@@ -11,6 +11,10 @@
 //
 // The hit detection is the v2 stick's, unchanged (stick_core.h); what the
 // strip shows is in looks.h. Both are unit-tested on a PC (../test).
+//
+// The same sketch runs the bevel halo ring (disc/bevel.scad): set RING to 1 in
+// config.h. A ring lying on its feet counts a slap as a jolt (Tap); hung on the
+// rig it uses the stick's swing detector (Rig); its looks go round the clock.
 #include <Arduino.h>
 #include <Wire.h>
 #include <WiFi.h>
@@ -34,11 +38,12 @@ using namespace ls;
 static const int NLED = NUM_LEDS;
 Adafruit_NeoPixel strip(NLED, PIN_STRIP, NEO_GRB + NEO_KHZ800);
 uint8_t frameBuf[NLED * 3];
-Frame frame(frameBuf, NLED, CAP_LEDS, GAP_LEDS);
+Frame frame(frameBuf, NLED, RING ? 0 : CAP_LEDS, RING ? 0 : GAP_LEDS);
 
 Motion motion;
 Ground ground;
 Rig rig;
+Tap tap;
 Tuner tuner;
 BiasCal biasCal;
 bool biasDone = false;
@@ -332,6 +337,7 @@ void unlight() {
     lightCmd.pending = false;
     ground.unlight();
     rig.unlight();
+    tap.unlight();
 }
 
 void onSample(const Sample &s) {
@@ -357,7 +363,11 @@ void onSample(const Sample &s) {
             radioSend(m, 1);
         }
     } else {
+#if RING
+        e = tap.update(motion, s);
+#else
         e = ground.update(motion);
+#endif
     }
     if (e.kind == Ev::Hit && lightCmd.on) {
         unlight();
@@ -418,18 +428,29 @@ void fillStatus(Msg &m) {
     m.type = M_STATUS;
     m.to = hubId;
     bool hang = motion.hanging();
-    m.u.status.mode = hang ? MODE_HANG : ((ground.down || motion.tilt > ground.fallDeg) ? MODE_DOWN : MODE_STAND);
     uint8_t f = 0;
+#if RING
+    m.u.status.mode = hang ? MODE_HANG : (tap.lying(motion) ? MODE_STAND : MODE_DOWN);
+    bool ready = hang ? rig.ready(motion) : tap.ready(motion);
+    if (!hang && tap.lying(motion)) f |= F_LEVEL;
+    if (tap.faceDown(motion)) f |= F_FELL;
+    f |= F_RING;
+#else
+    m.u.status.mode = hang ? MODE_HANG : ((ground.down || motion.tilt > ground.fallDeg) ? MODE_DOWN : MODE_STAND);
     bool ready = hang ? rig.ready(motion) : ground.ready(motion);
-    if (ready && imuOk && !lightCmd.on) f |= F_READY;
     if (ground.level(motion)) f |= F_LEVEL;
     if (fellUnlit || ground.down) f |= F_FELL;
+#endif
+    if (ready && imuOk && !lightCmd.on) f |= F_READY;
     if (calibrated) f |= F_CAL;
     if (tuner.mode != Tuner::Off) f |= F_TUNING;
     m.u.status.flags = f;
     m.u.status.tilt10 = (int16_t)(motion.tilt * 10);
     m.u.status.battMv = 0;            // the power bank shows its own charge on its LEDs
     m.u.status.peak2s = (uint16_t)rig.peak2s;
+#if RING
+    if (!hang) m.u.status.peak2s = (uint16_t)(tap.peak2s * 100);   // 1/100 g
+#endif
     m.u.status.bg = (uint16_t)rig.bg;
     m.u.status.quietMax = (uint16_t)tuner.quietMax;
     m.u.status.slapMin = (uint16_t)tuner.slapMin;
@@ -474,12 +495,22 @@ void ledLoop(uint32_t now) {
     v.left = lightCmd.pending ? 1.0f : 1.0f - (float)(int32_t)(now - lightCmd.litAt) / lightCmd.timeoutMs;
     v.imuOk = imuOk;
     bool hang = motion.hanging();
+#if RING
+    v.fallen = tap.faceDown(motion);
+    v.moving = !hang && !motion.still;
+    v.leaning = !hang && !tap.lying(motion) && !v.fallen;
+#else
     v.fallen = fellUnlit || (ground.down && !hang);
     v.moving = !hang && !motion.still;
     v.leaning = !hang && !ground.level(motion);
+#endif
     v.drill = drillRunning;
     v.stillFor = motion.stillFor();
+#if RING
+    renderRing(frame, v);
+#else
     render(frame, v);
+#endif
     float k = powerScale(frameBuf, NLED, LED_MAX_MA, LED_MA_PER_CH, LED_IDLE_MA);
     for (int i = 0; i < NLED; i++) {
         const uint8_t *p = frameBuf + i * 3;
@@ -491,6 +522,7 @@ void ledLoop(uint32_t now) {
         lightCmd.pending = false;
         lightCmd.litAt = millis();
         if (motion.hanging()) rig.light(lightCmd.litAt);
+        else if (RING) tap.light(lightCmd.litAt);
         else ground.light(lightCmd.litAt);
     }
 }
@@ -591,6 +623,7 @@ void hubLoop(uint32_t now) {
         radioSend(m, 1);
         drillRunning = m.u.beacon.drill;
         rig.jumpDps = hubThr();
+        tap.tapG = PROFILES[hubAge].tapCg / 100.0f;
         lastBeacon = now;
     }
     for (int i = 0; i < nSticks; i++)
@@ -717,6 +750,7 @@ void processRadio(uint32_t now) {
             lastBeacon = now;
             drillRunning = m.u.beacon.drill;
             rig.jumpDps = m.u.beacon.thrDps;
+            tap.tapG = PROFILES[m.u.beacon.age < 3 ? m.u.beacon.age : 1].tapCg / 100.0f;
             break;
         case M_STATUS: if (isHub) hubStatus(m, now); break;
         case M_RESULT: if (isHub && m.to == myId) hubResult(m.from, m.u.result.litSeq, m.u.result.hit, m.u.result.ms); break;
@@ -729,6 +763,7 @@ void processRadio(uint32_t now) {
 // ===================================================================== setup / loop
 void setup() {
     Serial.begin(115200);
+    motion.ring = RING;
     strip.begin();
     strip.clear();
     strip.show();
@@ -748,7 +783,7 @@ void setup() {
     }
     if (!hubId) becomeHub();
     lastBeacon = millis();
-    Serial.printf("Light Stick v3 %04x: %s, motion sensor %s, %s\n", myId, isHub ? "hub" : "stick",
+    Serial.printf("%s %04x: %s, motion sensor %s, %s\n", RING ? "Halo ring" : "Light Stick v3", myId, isHub ? "hub" : "stick",
                   imuOk ? imuName() : "MISSING", calibrated ? "calibrated" : "not calibrated");
 }
 
