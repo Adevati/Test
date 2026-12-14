@@ -1,72 +1,231 @@
-# Disc targets (mock-ups)
+# Disc targets
 
 Stronger alternatives to Light Stick v3: the same electronics in a flat shape, so nothing acts as a lever.
-These are concept mock-ups: true sizes, checked for clashes, but no print splits, joints or strip channels yet.
+**The bevel halo is the one to build:** its files are ready to print. The saucer and the wide ring below it are earlier mock-ups, kept for reference.
 
-## Bevel halo (current)
+## Bevel halo: build guide
 
 ![The bevel halo](images/bevel.png)
 
-A glowing ring 215 mm (8.5 in) across and 61 mm thick: one printed diffuser over two level turns of the strip.
-**No seams in the light, no glue, no paper, nothing to cut, all 144 LEDs.** Viewer: [`index.html`](index.html).
+A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light round it.
+- One printed diffuser over two level turns of the strip: **all 144 LEDs, no seams in the light, no paper, nothing to cut.**
+- No glue. 6 screws, 2 zip ties, and everything else snaps or pushes in.
+- It lies on the ground on 4 squashy TPU feet, or hangs on the rig from the eye at 12 o'clock.
 
-It's a design the user sent (a strike plate, a one-piece bevel diffuser, an LED carrier and a base), with fixes
-from the light model:
+3D viewer: [`index.html`](index.html).
 
-- **Level rows, not a spiral.** As a 2-turn spiral, the strip lights one side of the bevel about 65 % brighter than
-  the other, with a step where the ends meet. Here the bottom turn runs from 12 o'clock round, the strip climbs
-  13 mm over 24°, then the top turn runs round again. The firmware drives the 6 LEDs in the climb 1.65 times brighter.
-- **Natural PETG, not white.**
-- **A stepped bevel.** With an even 1.6 mm bevel, its inner edge is about 10 times dimmer than its outer edge.
-  Here it's 1.2 mm, with a band 2.4 mm thick from r 89 to 99 on the outside, and the striker covers the inner
-  1.5 mm. The model then puts the bevel within about ±9 % from its inner edge to its outer edge.
-- **A twist lock, and the striker locks it.** 3 lugs, a 30° clockwise twist under 45° ledges. The striker's 2 keys
-  sit in notches in the diffuser's hidden inner edge, so it can't untwist while the 4 screws are in.
+### What you need for one ring
 
-**To buy:** the base's steel spring (5/8 in across, 2½–3 in long). Everything else is from the stick's list:
-the strip, bank, board, sensor, switch cable, USB joint and socket, and 6 × M3 × 10 screws per ring and base.
+**Printed** (files in [`stl/print/`](stl/print), already turned to print):
+- `base.stl`: black PETG. The base and its bay.
+- `striker.stl`: black PETG. The plate you slap.
+- `switch_clamp.stl`: black PETG. Holds the switch box.
+- **One** diffuser, natural PETG or TPU ([which one?](#which-diffuser)):
+  - `diffuser_petg.stl`: natural PETG;
+  - or `diffuser_tpu.stl`: translucent TPU.
+- `foot.stl` × 4: TPU.
+- `m11_adapter.stl`: black PETG, **only** if your USB-C socket is the small kind with an 11 mm thread.
+
+**Bought:** the same parts as one stick ([shopping list](../stick3/SHOPPING.md)).
+- The strip (1 m, 144 LEDs).
+- The INIU P50 power bank.
+- The Mini Sparkle Motion board (6314) and the LSM6DSOX sensor (4438) with its STEMMA QT cable.
+- The switch cable, and the short USB-A to USB-C cable.
+- A JST SM pigtail.
+- The USB-C charging socket (4218).
+- 6 × M3 × 10 screws: 4 hold the striker, 2 hold the switch clamp. Two rings use 12 of the 14 on the list.
+- 2 small zip ties for the bank strap.
+
+**Still to buy:** TPU 95A, about $20. You don't have any yet.
+- The feet need about 12 g per ring.
+- A TPU diffuser needs about 69 g more.
+- If you might print the TPU diffuser, buy **clear or translucent** TPU. It does for the feet too.
+
+**The boards fit exactly.** The board and sensor mounts are sized from Adafruit's own PCB files:
+- [Mini Sparkle Motion PCB](https://github.com/adafruit/Adafruit-Mini-Sparkle-Motion-PCB);
+- [LSM6DSOX PCB](https://github.com/adafruit/Adafruit-LSM6DSOX-PCB).
+
+They give each board's outline, its holes and where every part sits, the ESP32 module on the underside included. The mounts' hooks and latches only touch the boards where nothing is mounted.
+
+### Two things to check before you print
+
+1. **The switch box's height.** Lay it on the table and measure from the table to its top.
+   - The clamp is drawn for **12 mm** (`SWBOX` in `bevel.scad`: 51 × 19 × 12).
+   - Up to 1 mm lower is fine: the clamp's screws pull it down.
+   - Any other height: change `SWBOX`'s last number and export `bv_clamp_print` again. Only the clamp changes, so you can print the base now.
+   - The box lies face down over a 30 × 12 mm hole. Its button must be inside that hole: if yours is bigger or off-centre, measure where it is.
+2. **Which charging socket you have.**
+   - Adafruit's 4218 (a round socket with a big nut): it fits the base's 22.2 mm hole as it is.
+   - A small socket with an 11 mm thread: print `m11_adapter.stl` too. It fills the hole.
+
+### Filament: two rings and the timing gate
+
+Weigh your spools before you start: these totals leave little to spare on the black.
+- **Black PETG: about 767 g of your 1 kg,** so about 233 g spare.
+  - Rings: the base, 182 g; the striker, 116 g; the clamp, 2 g. Two of each: 600 g.
+  - Gate: 2 grids, 160 g; the grid test, 7 g.
+- **Natural PETG: about 339 g of your 1 kg.**
+  - Two PETG diffusers, 68 g each.
+  - Gate: the 2 backs, the box and the lid, about 200 g. They print fine in natural instead of white or black. Only the grids, with their louvers, need to be black.
+- **TPU: about 24 g** for 8 feet, plus **138 g** for two TPU diffusers if you choose them.
+- These counts use the infill settings below. A ring weighs about 630 g with everything in it.
+
+### Which diffuser?
+
+- **Natural PETG** (`diffuser_petg.stl`):
+  - It drops on and twists 30° clockwise, like a jar lid. The striker's 2 keys then lock it.
+  - It's the one the light model was made for: the bevel glows evenly, within about ±9 %.
+  - Uses filament you have.
+- **TPU** (`diffuser_tpu.stl`):
+  - A lip all round snaps over the base's rim. It stretches 1.6 mm (1.5 %) going on.
+  - It flexes instead of cracking, if a ring gets stepped on or dropped on concrete.
+  - Slower to print, and how it glows depends on the spool: TPU is usually clearer than natural PETG, so the LEDs may show more as dots.
+  - The same base and striker fit both, so you can try one and swap later.
+- **My suggestion:** print the PETG diffusers first. Try one TPU diffuser on a ring once you have the TPU, and keep whichever you like.
+
+### Printing (OrcaSlicer, Adventurer 5M)
+
+**Supports off for every part.** Nothing needs them: every face that faces down slopes at 45° or less, or bridges a short gap.
+
+**The base and the diffusers are 215 mm across on a 220 mm plate.**
+- Put each one alone in the middle of the plate.
+- Set **Skirt loops to 0** and **Brim type to none** (Others tab). A skirt would run off the plate.
+
+**PETG:** your stick settings.
+- 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate.
+
+**TPU (95A):**
+- Start from Orca's **Generic TPU** filament profile.
+- About 225–230 °C nozzle and 45 °C bed, with a glue stick on the plate. TPU sticks hard to a bare plate, and the glue helps it come off.
+- Set **Max volumetric speed to about 3.5 mm³/s** (Filament tab). That keeps every move slow enough.
+- Retraction about 1 mm.
+- TPU soaks up damp. If it strings or pops, dry it (about 50 °C for 4–6 h).
+
+**The parts:**
+- **Base** (`base.stl`), black PETG, back down as the file stands.
+  - 3 walls, 15 % gyroid.
+  - 215 × 215 × 57 mm, about 182 g. The longest print.
+- **Striker** (`striker.stl`), black PETG, face down (ribs up).
+  - 4 walls, 40 % infill, so the plate and its ribs are stiff.
+  - 173 × 173 × 17 mm, about 116 g.
+  - The V is sunk 0.6 mm into the face. Printed face down, the layer above it bridges over it: that's fine.
+- **PETG diffuser** (`diffuser_petg.stl`), natural PETG, bottom edge down as the file stands.
+  - **6 walls and 100 % infill:** solid plastic everywhere, so no infill pattern shows in the light.
+  - **Seam position: Back** (Quality tab), and don't turn the part on the plate. The seam then lands at 12 o'clock, where the strip's climb is anyway.
+  - 215 × 215 × 43 mm, about 68 g.
+- **TPU diffuser** (`diffuser_tpu.stl`), TPU, bottom edge down. The same settings as the PETG one. Several hours: TPU is slow.
+- **Feet** (`foot.stl` × 4), TPU, pad down as the file stands.
+  - **2 walls, 15 % gyroid**, so they squash.
+  - Too hard? Reprint at 10 %. Too soft? 20 %.
+  - Print all 4 on one plate, about 3 g each.
+- **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %.
+- **M11 adapter** (`m11_adapter.stl`), only if needed. Black PETG, flange down.
+
+### Assembly
+
+**Tools:** a Phillips screwdriver, a small flat screwdriver for the screw terminals, side cutters, and a wrench or pliers for the socket's nut.
+
+Do the board's bench test first, on the table ([stick guide, step 2](../stick3/README.md#2-bench-test-the-day-the-parts-arrive)). Then upload the ring firmware ([Firmware](#firmware)).
+
+1. **Feet.**
+   - Push a foot into each of the 4 holes in the back, barb first, until its barb pops out inside.
+   - The slit down the barb lets it squeeze through.
+   - Pull it out with a firm tug if you need to.
+2. **Charging socket.**
+   - Take its nut off.
+   - Push it through the round hole in the back from outside, so its flange sits flush.
+   - Tighten the nut on the inside, on the socket's boss.
+   - For an M11 socket: put the adapter into the hole from outside first, then the socket through the adapter.
+3. **Strip.** Look at the base from the front, eye at 12 o'clock.
+   1. Start at the **slot just left of 12 o'clock**, near the bottom of the wall. Push the strip's input plug and its spare wires through the slot into the bay.
+   2. Peel the backing off as you go. Stick the strip to the wall, LEDs facing out, **with its lower edge on the ledge** at the bottom of the wall.
+   3. Wind **anticlockwise** (toward 9 o'clock) once round. Its own tape holds it.
+   4. Back at 12 o'clock, the strip climbs: angle it up across the gap at 12 o'clock so it comes round again **right on top of the first turn**.
+   5. Wind the second turn round, its lower edge on top of the first turn's upper edge.
+   6. It ends just right of 12 o'clock. Push the far end's plug and spare wires through the **slot just past the end**, near the top of the wall.
+   7. Tape over the bare ends of the spare red and white wires at both ends, each one on its own.
+4. **Board.**
+   1. Screw the pigtail's 3 wires into the board's terminals: **red `5V`, green `33`, white `G`**. Tug each one.
+   2. Click the pigtail into the strip's input plug.
+   3. The board goes on its mount at the bay's left, **parts up** (its ESP32 module underneath), its USB-C end toward the middle.
+   4. Tilt its edge toward 6 o'clock in under the 2 hooks. Press the edge toward 12 o'clock down onto the 2 pins until both latches click over it.
+5. **Sensor.**
+   1. Plug the STEMMA QT cable into the sensor, and into the board's STEMMA QT socket.
+   2. The sensor goes on its mount near 12 o'clock, **chip up**.
+   3. Its 2 holes go toward 12 o'clock. Tilt the other long edge in under the 2 hooks, then press the edge with the holes down onto the pins until the latches click.
+   4. Coil the spare cable beside the board.
+6. **Switch.**
+   1. Lay the switch box **face down** (button down) over the slot in the floor, near 6 o'clock. Its cords run toward 3 and 9 o'clock.
+   2. Lay the clamp over it and screw it to its 2 posts with 2 M3 × 10 screws. Snug, not tight.
+   3. From the back, press the button through the slot to check it clicks.
+7. **Bank.**
+   1. Plug the switch cable's USB-A plug and the socket's USB-C plug into the bank's ports.
+   2. Lay the bank flat in its corral, **ports toward the board**.
+   3. Plug the short USB-A to USB-C cable into the switch cable's socket (this is the USB joint), and its C end into the board.
+   4. Lay the joint on top of the bank. Thread a zip tie through each of the 2 anchors, one at the bank's top edge and one at its bottom edge. Join them over the bank and the joint, and pull snug.
+8. **Test.** Press the switch on (through the back). The ring should breathe at 12 o'clock. Switch off.
+9. **Diffuser.**
+   - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise** until it stops.
+   - **TPU:** line its seam up with 12 o'clock and press the lip over the rim, working round.
+   - Either way, its hidden inner edge now rests on the seat at the top of the wall.
+10. **Striker.**
+    - Drop it on with its 2 keys in the 2 notches in the diffuser's inner edge, at 3 and 9 o'clock.
+    - The V points to 12 o'clock.
+    - Screw it down with 4 M3 × 10 screws. Snug, not tight.
+
+**To open it:** the 4 striker screws, then twist the PETG diffuser back (anticlockwise) or peel the TPU lip off. Charging doesn't need it opened: use the socket in the back.
+
+### Firmware
+
+The ring runs the stick's firmware with one setting changed. Sticks and rings work together in one drill.
+1. Open [`config.h`](../stick3/firmware/LightStick3/config.h) and change `#define RING 0` to **`#define RING 1`**.
+2. Upload as for a stick ([stick guide](../stick3/README.md#load-the-real-firmware)). Change it back to 0 before you upload to a stick.
+3. **Calibrate level:** lay the rings **face up on a hard, level floor**, then on the phone page tap Setup → **Calibrate level**.
+
+**What it does:**
+- **Lying face up:** a slap is a sudden jolt. The TPU feet let the ring move a little, so the sensor feels it.
+  - It counts if the jolt is over 0.8 g (ages 6–8), 1.2 g (9–14) or 1.6 g (adults).
+  - If kids are jumping nearby and the floor keeps shaking, the threshold rises to 3 times the background, so thuds don't count.
+  - The reaction time is taken from the start of the slap.
+- **Hung on the rig:** the same detection as a stick. A slap on the face swings it front to back. Rocking in the plane of its face, from a bump on its edge, is ignored.
+- **The looks:**
+  - A target drains round the ring like a clock, back to 12.
+  - The 3-2-1 countdown fills the whole ring, then two thirds, then a third.
+  - Idle, a dot breathes at 12 o'clock.
+  - Face down, it blinks amber: turn it over. On its edge, the dot blinks amber: lay it flat.
+- **The phone page** says Ring on its card, and shows the last jolt in g while it lies. Use that to tune:
+  - slap it gently, and watch the reading;
+  - if gentle slaps don't count, lower `tapCg` for that age in `PROFILES` (`stick_core.h`), in hundredths of a g.
+
+The thresholds come from a model, not a real ring: **check them on the first ring** before a session.
 
 ### How it works
 
-- **Base** (`bv_base`, black, one print, Ø215 × 55):
-  - a bay 158 mm across for the bank and its plugs, the board, the sensor, the switch and the USB joint;
-  - the switch's button and the charging socket through the floor (the ring's back);
-  - the carrier wall the strip winds on, rising 35 mm above the rim, and 4 screw bosses;
-  - the bayonet notches and grooves round the rim; the eye at 12 o'clock and two hinge hooks at 6 o'clock on the back.
-- **Strip** (`bv_strip`): two level turns at r 81.7, 69 LEDs each, plus 6 in the climb. Its wires go into the bay at 12 o'clock.
-- **Diffuser** (`bv_diffuser`, natural, one print, Ø215 × 40): a 1.6 mm wall, the stepped bevel at 45°, and 3 lugs inside
-  its foot. Print it bottom edge down: the bevel needs no supports.
-- **Striker** (`bv_striker`, black, Ø173 × 5) with the V raised on top, 2 keys and 4 countersunk M3 × 10 screws.
-- **The light** (light model, `kernel9.json` in the viewer):
-  - per LED, 28 % of its light leaves through the visible bevel and 13 % through the wall;
-  - one LED lights 17–27 mm of arc;
-  - face on, 128 cm² glows (r 86.5 to 107.5), plus 81 cm² round the side. The stick shows 166 cm².
-- **Spring base** (`bp_*`): as the saucer ring's, refitted. The plunger holds about 15 N at rest. Push the spring to half its
-  length on a kitchen scale: it should read about 1½ kg (3–3½ lb). A slap pushes it down 16 mm.
-- **Hung:** its centre is 240 mm below the bar and it swings at about 1 Hz. Its face tips about 9° down.
-- **Mass and filament:**
-  - about 600 g with the bank;
-  - each ring and its base: about 330 g of black PETG, 66 g of natural and 12 g of TPU;
-  - two of each: about 660 g of black, 130 g of natural and 25 g of TPU.
-- **Prints:** the base, the diffuser and the striker; for the spring base, the frame, the plunger, the pin, 3 stakes and 2 TPU bumpers. The base and the diffuser are each 215 mm across,
-  so they fit the 220 mm bed with little to spare.
+- **Base** (black, one print):
+  - The carrier wall in the middle carries the strip: two level turns at r 81.7, with a ledge under the first.
+  - At its top, a 45° seat that the diffuser's hidden inner edge rests on. A slap on the bevel can't bend the diffuser: the seat takes it after 0.3 mm.
+  - The bay inside holds the bank in a corral, the board and the sensor on snap-in mounts, the switch box face down under its clamp, and the charging socket in the back.
+  - The striker's ribs stop the bank lifting out of its corral, with 7 mm to spare.
+- **Strip:** 69 LEDs a turn, plus 6 in the climb at 12 o'clock. Level turns, not a spiral: as a spiral, one side of the bevel came out about 65 % brighter. The firmware drives the climb's 6 LEDs 1.65 times brighter.
+- **Diffuser:** a 1.6 mm wall, and a 45° bevel with a raised band from r 89 to 99 (2.4 mm thick, the rest 1.2 mm). The band evens the glow across the bevel's width.
+- **The light** (light model):
+  - Face on, 128 cm² glows (r 86.5 to 107.5), plus 81 cm² round the side. The stick shows 166 cm².
+  - One LED lights 17–27 mm of arc, so the two turns blend into one even ring.
+- **Striker:** 173 mm across, ribbed underneath (12 mm deep), 2 keys and 4 screws. It covers the bevel's inner 3.5 mm.
+- **Feet:** 26 mm pads, 12 mm tall, at 45° between the clock points. The ring stands 12 mm off the floor on them.
+- **Hung:** its centre is 236 mm below the bar. It swings at about 1 Hz, and its face tips about 10° down.
 
 ### Files
 
 - `bevel.scad`: the CAD. Set `part` to a name in its dispatch list; `info` echoes the derived sizes.
-- `../tools/build_bevel.py`: exports `mesh/bv_*.json` and `mesh/bp_*.json` for the viewer, and runs the checks:
-  - clashes: on its own, as the diffuser drops on, hung, and on the base both resting and slapped flat;
-  - whether the lugs hold the diffuser down, and whether the striker's keys stop it untwisting;
-  - the plunger's contact and the spring's force;
-  - print sizes, with each part turned to its smallest footprint;
-  - filament by colour, the glowing area, and the swing.
-
-### Before printing it for real
-
-1. Print the diffuser first (66 g of natural). Wind the strip round anything about 16 cm across, stand the diffuser
-   over it and switch on. Check how even the bevel is, and whether the climb at 12 o'clock shows.
-2. Test the spring in the printed cylinder and plunger.
-3. Then add clips for the strip's edges and the cables, and a cradle for the bank.
+  - The parts that change with what you buy are at the top: `SWBOX` (the switch box), `C_SOCK` (the socket), `MSM` and `IMU` (the boards).
+- [`../tools/build_bevel.py`](../tools/build_bevel.py): exports `mesh/bv_*.json` for the viewer and `stl/print/*.stl`, and runs the checks:
+  - clashes: assembled with each diffuser, as the diffuser drops on, and hung;
+  - whether the lugs and the TPU lip hold the diffuser down, and whether the striker's keys lock it;
+  - whether the seat catches the bevel, and that the striker's ribs clear the bay;
+  - that every part is watertight and fits the 220 mm plate;
+  - filament by colour against your spools, with the timing gate's parts;
+  - the glowing area, the swing and the centre of mass.
 
 ## Saucer ring
 

@@ -91,7 +91,8 @@ The full list, with Amazon links, is in the [shopping list](../stick/SHOPPING.md
 - A **power bank with a USB-A port rated 5 V ⎓ 3 A** (see [Power](#power)).
 
 **Printing**
-- About 350 g of black PETG and 90 g of white PETG. The box and lid can be black too.
+- About 167 g of black PETG for the 2 grids and the grid test, and about 200 g of natural PETG for the 2 backs, the box and the lid.
+  - Only the grids need to be black: their louvers shade the LEDs. The rest can be any PETG: natural, white or black.
 
 ---
 
@@ -119,13 +120,13 @@ All the files are in [`stl/print/`](stl/print), in print orientation. **None nee
   - **3 walls.** The louvers are 1.2 mm thick, so they print as solid walls.
   - 15 % infill (only the bezel has any).
   - Print them one at a time, or both if they fit side by side.
-- **`back.stl` × 2, black PETG,** plate down with the two ears up.
+- **`back.stl` × 2, natural PETG** (or any colour), plate down with the two ears up.
   - 3 walls, 25 % infill.
   - The pole hole in each ear has a pointed top so it prints without supports. That's on purpose.
-- **`box.stl`, white PETG,** standing on its floor.
+- **`box.stl`, natural PETG** (or any colour), standing on its floor.
   - 3 walls, 20 % infill.
-  - White stays cooler in the sun, but black works too.
-- **`lid.stl`, white PETG,** top face down. 3 walls, 20 % infill.
+  - A light colour stays cooler in the sun: natural or white. Black works too.
+- **`lid.stl`, natural PETG** (or any colour), top face down. 3 walls, 20 % infill.
 
 **The right-hand grid and back are the same files as the left.** You turn them upside down when you put the board together.
 
