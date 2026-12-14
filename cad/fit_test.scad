@@ -59,7 +59,8 @@ difference() {
       label(str(pilots[i]), pil_x[i], 29);
     }
   }
-  // nut pockets open to the bottom, as in the boxes, with the screw hole through
+  // nut pockets open to the bottom, with the screw hole through. (In the boxes the
+  // pocket opens to the top, with a thin skin under the nut; the size is the same.)
   for (i = [0:2]) translate([nut_x[i], row_y, 0]) {
     translate([0, 0, -0.01]) cylinder(d = nut_afs[i] / cos(30), h = nut_depth, $fn = 6);
     translate([0, 0, -1]) cylinder(d = 6.8, h = boss_h + 2);

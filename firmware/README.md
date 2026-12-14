@@ -144,7 +144,7 @@ Keep it under about 8 ft: in full sun, the TF-Luna reliably sees dark clothing o
 
 ## 5. Bench test (kitchen table, 10 minutes)
 
-Do this before printing the boxes, and keep the parts' packaging until it passes.
+Do this before you put the parts in the boxes ([`docs/gate_box.md`](../docs/gate_box.md)), and keep the parts' packaging until it passes.
 
 1. Flash both boards and wire both TF-Lunas (sections 1–2).
 2. Power the finish gate and then the start gate from the power banks. The LEDs should show 2 blips and 1 blip.

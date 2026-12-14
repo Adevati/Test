@@ -71,7 +71,7 @@ footer{margin-top:40px;color:var(--mute);font-size:15px;border-top:1px solid var
 <body>
 <main>
   <h1>Timing gate shopping list</h1>
-  <p class="lede">A start gate and a finish gate, and an old tablet that shows the result. Nothing gets cut or soldered: every part plugs in, so anything that fails can go back. The gate boxes and the tablet hood get printed later.</p>
+  <p class="lede">A start gate and a finish gate, and an old tablet that shows the result. Nothing gets cut or soldered: every part plugs in, so anything that fails can go back. The gate boxes are ready to print (docs/gate_box.md in the repository).</p>
 
   <div class="board" role="group" aria-label="Tally">
     <div><div class="digits big" id="left">$0</div><small>left to buy, roughly</small></div>
@@ -119,12 +119,12 @@ const SECTIONS=[
   {k:'gh',n:'JST GH 1.25 mm 6-pin to female Dupont cable',u:S('JST GH 1.25mm 6 pin to dupont female cable'),p:'$7–9',c:8,chk:1,d:'Saves you if a TF-Luna comes without the right cable. Check the photos for <b>1.25 mm</b>, <b>6 pins</b> and <b>female</b> Dupont ends. Skip it if both TF-Luna listings clearly show the socket cable.'},
   {k:'adp',n:'USB-C to USB-A adapter',u:S('USB C male to USB A female adapter'),p:'$5',c:0,opt:1,d:'Only if your computer has nothing but USB-C ports. The USB-A cable plugs into it.'}]},
  {id:'stand',t:'Stands',items:[
-  {k:'tri',n:'Amazon Basics 50-inch lightweight tripod × 2',u:S('Amazon Basics 50 inch lightweight tripod'),p:'$20–25 each',c:44,d:'Legs closed, it stands about 16 in tall, so the beam sits at 18–24 in, shin to knee height. <b>A $7 phone tripod works too</b>: a gate weighs only about 11 oz. It needs three things. First, it must reach at least 18 in with the legs spread; many $7 tripods are 6–12 in tabletop ones, and those are too low. Second, it needs a standard ¼"-20 screw on top (a phone clamp is fine if it unscrews and leaves that screw). Third, its head must lock firmly. Your Bosch tripod can hold one gate if it goes down to about 2 ft: then buy one tripod and the 5/8 in nut below.'}]},
+  {k:'tri',n:'Amazon Basics 50-inch lightweight tripod × 2',u:S('Amazon Basics 50 inch lightweight tripod'),p:'$20–25 each',c:44,d:'Legs closed, it stands about 16 in tall, so the beam sits at 18–24 in, shin to knee height. <b>A $7 phone tripod works too</b>: a finished gate weighs only about 15 oz. It needs three things. First, it must reach at least 18 in with the legs spread; many $7 tripods are 6–12 in tabletop ones, and those are too low. Second, it needs a standard ¼"-20 screw on top (a phone clamp is fine if it unscrews and leaves that screw). Third, its head must lock firmly. Your Bosch tripod can hold one gate if it goes down to about 2 ft: then buy one tripod and the 5/8 in adapter below.'}]},
  {id:'store',t:'Hardware store and printing',items:[
   {k:'nut',n:'3 × ¼"-20 hex nuts',p:'$1',c:1,d:'One locks into each gate box so it screws onto a tripod. One spare.'},
   {k:'m3',n:'8 × M3 × 10 mm Phillips pan-head screws',p:'$2',c:2,d:'Four per box lid. Your stick list already has M3 × 10s: add 8 to that.'},
-  {k:'n58',n:'1 × 5/8"-11 hex nut',p:'$1',c:0,opt:1,d:'Only if a gate goes on the Bosch tripod.'},
-  {k:'petg',n:'White PETG',p:'in your stick cart',c:0,d:'Both gate boxes use about 150 g. The Sunlu white PETG in your stick cart covers them and the tablet hood. Not building the sticks? Buy one 1 kg spool ($15–20). No PLA: it sags in a hot car.'}]},
+  {k:'n58',n:'1 × 5/8"-11 female to ¼"-20 male tripod adapter',p:'$5–8',c:0,opt:1,d:'Only if a gate goes on the Bosch tripod (or any tripod with a 5/8 in screw). The box has no room for a 5/8 in nut.'},
+  {k:'petg',n:'Natural PETG',p:'on hand',c:0,d:'Both gate boxes, lids and cradles use about 340 g. Print files and assembly: docs/gate_box.md in the repository. No PLA: it sags in a hot car.'}]},
  {id:'cart',t:'Changes to your stick cart',sub:'If you\'re still building the sticks. Not building them? Empty that cart except the TF-Luna and the white PETG.',items:[
   {k:'x-panel',n:'Remove the 16 × 16 LED panels (2-pack)',p:'−$45–55',x:1,d:'The LED board is a later add-on. Buy them then.'},
   {k:'x-btn',n:'Remove the Sanwa arcade button',x:1},
@@ -144,7 +144,7 @@ const SECTIONS=[
   {k:'o-iron',n:'Pinecil iron, USB-C charger, iron stand and 63/37 solder',x:1,d:'Your stick cart has its own soldering station.'}]}
 ];
 const LATER=[
- ['Tablet hood and stand','Once you\'ve picked the tablet, send me its model (Settings, then About) and I\'ll design a printed sun hood for it. It will take a ¼"-20 nut, so it can go on a third tripod, or it can just sit on a chair.'],
+ ['Tablet hood and stand','On hold: the Lenovo tablet\'s own case and stand will do for now.'],
  ['LED result board','An Adafruit Sparkle Motion (about $25) and the BTF 16 × 16 panels (2-pack, $45–55), connected with screw terminals, no soldering. It listens to the same radio messages as the tablet, so nothing you buy now changes.'],
  ['More gates','A split gate (say at 10 yd) is one more TF-Luna, power bank, cable and tripod: about $60–75. The spare ESP32 covers the first one.']
 ];

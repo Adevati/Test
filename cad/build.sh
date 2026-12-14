@@ -4,8 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl
 build() { echo "-> stl/$1.stl"; openscad -q -o "stl/$1.stl" "${@:3}" "$2"; }
-# Two-gate tablet timer: printer fit test (the gate boxes come next)
-build fit_test           fit_test.scad
+# Two-gate tablet timer: printer fit test, then one box per gate (docs/gate_box.md)
+build fit_test             fit_test.scad
+build gate_box_body        gate_box.scad -D 'part="body"'
+build gate_box_lid_start   gate_box.scad -D 'part="lid"' -D 'label="START"'
+build gate_box_lid_finish  gate_box.scad -D 'part="lid"' -D 'label="FINISH"'
+build gate_box_cradle      gate_box.scad -D 'part="cradle"'
 # OLD DESIGNS below, kept for reference: don't print these for the tablet timer
 # One-gate finish kit
 build display_box        display_box.scad   -D 'part="box"'

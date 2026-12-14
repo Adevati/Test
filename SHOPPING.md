@@ -2,7 +2,7 @@
 
 A start gate and a finish gate, and an old tablet that shows the result.
 Nothing gets cut or soldered: every part plugs in, so anything that fails can go back.
-The gate boxes and the tablet hood get printed later.
+The gate boxes are ready to print: [`docs/gate_box.md`](docs/gate_box.md).
 
 Tick-off version: `docs/shopping.html` (also published as a private page).
 
@@ -39,7 +39,7 @@ The start gate and the finish gate use the same parts.
 
 [Amazon Basics 50-inch lightweight tripod](https://www.amazon.com/s?k=Amazon+Basics+50+inch+lightweight+tripod): 2 at about $20–25 each.
 
-**A $7 phone tripod works too.** A gate weighs only about 11 oz, so it needs just three things:
+**A $7 phone tripod works too.** A finished gate weighs only about 15 oz, so it needs just three things:
 
 1. **Height:** the top reaches at least 18 in with the legs spread.
    - Many $7 tripods are 6–12 in tabletop ones, and those are too low.
@@ -49,7 +49,7 @@ The start gate and the finish gate use the same parts.
 
 - With the legs closed, it stands about 16 in tall, so the beam sits at 18–24 in (shin to knee). That works best on grass.
 - A 6 in tabletop tripod puts the beam too close to the grass.
-- Your Bosch tripod can hold one gate if it goes down to about 2 ft. Then buy one tripod and a 5/8"-11 nut.
+- Your Bosch tripod can hold one gate if it goes down to about 2 ft. Then buy one tripod and a 5/8"-11 to ¼"-20 adapter.
 
 ## Hardware store and printing
 
@@ -57,8 +57,8 @@ The start gate and the finish gate use the same parts.
 |---|---|---|
 | 3 × ¼"-20 hex nuts | $1 | One locks into each gate box so it screws onto a tripod, plus a spare. |
 | 8 × M3 × 10 mm Phillips pan-head screws | $2 | Four per box lid. |
-| 1 × 5/8"-11 hex nut | $1 | Only if a gate goes on the Bosch tripod. |
-| White PETG | — | About 150 g for both boxes. The white PETG in your stick cart covers it. No PLA: it sags in a hot car. |
+| 1 × 5/8"-11 female to ¼"-20 male tripod adapter | $5–8 | Only if a gate goes on the Bosch tripod (or any tripod with a 5/8" screw). |
+| Natural PETG | — | About 340 g for both boxes, lids and cradles. No PLA: it sags in a hot car. |
 
 ## Changes to your stick cart
 
@@ -91,7 +91,7 @@ Remove any of these you added to a cart. The one-post scoreboard is replaced.
 
 ## Later, not now
 
-- **Tablet hood and stand:** printed once you've picked the tablet. It will take a ¼"-20 nut, so it can go on a tripod or sit on a chair.
+- **Tablet hood and stand:** on hold. The Lenovo tablet's own case and stand will do for now.
 - **LED result board:** an Adafruit Sparkle Motion (about $25) plus BTF 16 × 16 panels ($45–55 for two), with screw terminals and no soldering. It listens to the same radio messages as the tablet.
 - **More gates:** a split gate is one more TF-Luna, power bank, cable and tripod, about $60–75. The spare ESP32 covers the first one.
 

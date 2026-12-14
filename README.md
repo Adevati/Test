@@ -4,7 +4,7 @@
 >
 > - **Shopping list:** [`SHOPPING.md`](SHOPPING.md)
 > - **Software, wiring, tablet setup and a bench test:** [`firmware/README.md`](firmware/README.md)
-> - **Gate boxes and tablet hood:** to come.
+> - **Gate boxes (print files and assembly):** [`docs/gate_box.md`](docs/gate_box.md)
 >
 > Everything below describes the earlier one-post scoreboard build. It's kept for reference until the new build guide replaces it.
 
