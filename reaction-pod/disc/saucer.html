@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saucer ring: mock-up</title>
+<meta name="claude:search" content="Interactive 3D mock-up of a wide glowing ring target for a kids' ninja rig whose glowing face is a bought 12 in clear vinyl plant saucer turned upside down: one piece, so no seams in the light, and no glue anywhere (zip ties through the lip, a twist-lock hub, 4 screws). One LED strip round the inside of the rim lights a 58 mm band through baking paper; the power bank and controls sit in a black hub. It hangs from the bar or sits on a spring base that springs back when slapped. Includes the light pattern from a light model, an X-ray, a stick for scale, the cost and the trade-offs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a maker's build sheet with a product reveal: exact, calm, a little cinematic
+   IDEA   the wide ring, with a bought one-piece face: no seams in the light, no glue
+   PICTURE live 3D; the face's glow comes from the light model, one LED at a time
+   COLOUR night grid #05080c (fixed, Tron mood), cyan #2fd9ff, orange #ff8a1f, white text
+   TYPE   Saira 300 titles / 400 body / 600 labels, tabular figures
+   LAYOUT viewer band first with controls beside it (stacked below on phones), then the case in lists */
+:root{color-scheme:dark;--bg:#05080c;--panel:#0b1118;--line:#1a2633;--ink:#e9f1f8;--mute:#8ea0b2;--blue:#2fd9ff;--orange:#ff8a1f;--good:#46f28c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-weight:400;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h3{font-weight:600;font-size:18px;margin:18px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--mute);max-width:74ch}
+.wrap{max-width:1240px;margin:0 auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-block:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,#0a1520 0%,var(--bg) 70%)}
+.view{position:relative;height:min(74vh,700px);min-height:400px}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;text-align:center}
+#load b{display:block;width:220px;height:3px;background:var(--line);margin:10px auto 0;position:relative;overflow:hidden}
+#load b i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+#tip{position:absolute;z-index:3;pointer-events:none;padding:4px 10px;border:1px solid var(--line);background:#0b1118e6;border-radius:6px;font-size:13px;display:none;white-space:nowrap}
+.hud{position:absolute;z-index:2;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hudtop{position:absolute;z-index:2;left:14px;top:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+.hudtop>*{pointer-events:auto}
+#stat{pointer-events:none;margin-left:auto;padding:6px 12px;border-radius:8px;background:#0b1118d9;border:1px solid var(--line);font-size:14px;font-weight:600;min-height:20px}
+#stat:empty{display:none}
+#stat.hit{border-color:var(--good);color:var(--good);box-shadow:0 0 14px #46f28c55}
+#stat.ign{border-color:#ffb35c;color:#ffcf96}
+#stat.miss{border-color:#ff5a6e;color:#ff9aa6}
+.side{border-left:1px solid var(--line);background:#070c12cc;padding:16px;display:flex;flex-direction:column;gap:14px;max-height:min(74vh,700px);overflow:auto}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.mnote{font-size:14px;color:var(--ink);border-left:2px solid var(--blue);padding:2px 0 2px 10px;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1118}
+.seg button{all:unset;cursor:pointer;padding:0 14px;min-height:42px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#14212e;color:var(--ink);box-shadow:inset 0 -2px 0 var(--blue)}
+.seg button:focus-visible,.sw:focus-visible,.btn:focus-visible,.plist button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;border:2px solid #0000;display:grid;place-items:center}
+.sw::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.swn{font-size:13px;color:var(--mute);margin-top:4px}
+.btn{all:unset;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;background:#0b1118;border:1px solid var(--line)}
+.btn.hit{background:var(--blue);color:#001018;border-color:var(--blue);box-shadow:0 0 18px #2fd9ff88}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.plist{display:flex;flex-direction:column;gap:2px}
+.plist button{all:unset;cursor:pointer;display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;font-size:14px}
+.plist button:hover,.plist button[aria-pressed=true]{background:#132030}
+.plist i{width:12px;height:12px;border-radius:3px;background:var(--c);border:1px solid #ffffff30}
+.plist small{color:var(--mute);font-size:13px;text-align:right}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--bg);padding:14px 16px}
+.facts b{display:block;font-size:clamp(24px,2.4vw,30px);font-weight:300;line-height:1.1;white-space:nowrap}
+.facts span{color:var(--mute);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:clamp(16px,2vw,24px)}
+.card.pick{border-color:#2fd9ff66;box-shadow:0 0 0 1px #2fd9ff22,0 0 30px #2fd9ff14}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#001018;background:var(--blue);border-radius:6px;padding:2px 8px;margin-bottom:10px}
+.tag.alt{background:#1a2633;color:var(--mute)}
+ul,ol{padding-left:1.3em;margin:0}li{margin:0 0 9px;max-width:72ch}
+ul.plus>li::marker{content:"+  ";color:var(--good);font-weight:700}
+ul.minus>li::marker{content:"–  ";color:var(--orange);font-weight:700}
+a{color:var(--blue);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.note{color:var(--mute);font-size:14px}
+code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line);max-height:none}.view{height:66vh}}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}#stat{margin-left:0}}
+@media(max-width:600px){.hud .btn{padding:0 13px}.seg button{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>Saucer ring: a seamless glowing face for $2.24</h1>
+  <p class="lede">The wide ring, with its printed face swapped for a <b>12 in clear vinyl plant saucer turned upside down</b>. It's one piece, so there are no seams where it glows, and vinyl bends instead of cracking. Everything printed sits behind it, where seams don't show. It goes together with <b>no glue</b>: zip ties through the saucer's lip, a hub that twists to lock, and the 4 cover screws you already have. It's 305 mm across and 36 mm thick, with a glowing face 58 mm wide round a black hub. Press <b>Countdown</b>, then <b>Slap</b>, or tap the ring, and the light drains round like a clock. Drag to orbit.</p>
+  <p class="lede">Newer: <a href="index.html">the bevel halo</a>, 8.5 in across with all 144 LEDs, no paper and nothing to cut. The all-printed version, with a glued face in 4 quarters, is on <a href="ring.html">the printed ring page</a>.</p>
+</header>
+
+<section class="stage" aria-label="3D model">
+  <div class="view" id="view">
+    <div id="load">Loading parts <span id="loadtxt">0 MB</span><b><i id="bar"></i></b></div>
+    <div id="tip"></div>
+    <div class="hudtop">
+      <div class="seg" role="group" aria-label="Where it is">
+        <button type="button" data-mount="ground" aria-pressed="true">Ground</button>
+        <button type="button" data-mount="rig" aria-pressed="false">Rig</button>
+      </div>
+    </div>
+    <div class="hud">
+      <button class="btn hit" id="count" type="button">▶ Countdown</button>
+      <button class="btn" id="slap" type="button">Slap</button>
+      <span id="stat" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <aside class="side">
+    <p class="mnote" id="mnote"></p>
+    <div><div class="lbl">Target colour</div><div class="sws" id="cols"></div><div class="swn" id="colname"></div></div>
+    <label class="chk"><input type="checkbox" id="xray"> X-ray: see the strip, the power bank and the board</label>
+    <label class="chk"><input type="checkbox" id="scale"> Show Light Stick v3 beside it, for scale</label>
+    <div><div class="lbl">Parts (tap to isolate)</div><div class="plist" id="plist"></div></div>
+  </aside>
+</section>
+
+<section class="band wrap" aria-label="Key figures">
+  <div class="facts" id="facts"></div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>What the saucer buys you</h2>
+    <ul class="plus">
+      <li><b>No seams in the light.</b> The face is one moulded piece. The back still prints in 4 quarters, but it sits behind the paper, so its joints don't show.</li>
+      <li><b>No glue.</b> 15 zip ties through the saucer's lip hold the back quarters' outer edges; the stick kit has zip ties. The hub drops in through the middle and twists 30°, so 4 lugs lock under the quarters' inner edges. The cover's 4 M3 screws go through the saucer into the hub. That clamps the face and stops the hub twisting back. To take it apart, undo 4 screws and snip the ties.</li>
+      <li><b>A tough face.</b> Vinyl flexes under a slap and springs back. 12 posts behind it stop it pushing in more than 1 mm.</li>
+      <li><b>Fewer, smaller prints.</b> The ring is 8 printed pieces: 4 back quarters, the hub, the cover, the bail and the hinge. None is bigger than 155 mm square. That's about 380 g of filament a ring, against 680 g for the printed ring.</li>
+      <li><b>Lighter: about 830 g</b> with the power bank (the printed ring is 960 g).</li>
+      <li><b>An even glow from baking paper.</b> The saucer is 30 mm deep inside, which gives the light room to spread. Use one disc of baking paper under the face, and a second ring of it from 110 mm out. The light model puts the glow within about ±10 % from the hub to the edge.</li>
+      <li><b>The same base and rig.</b> The spring base and plunger work as before; only the pin sits 3 mm lower.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What it costs you</h2>
+    <ul class="minus">
+      <li><b>$2.24 a ring for the saucer</b>, plus the spring. If the two together go over your $5, the free TPU spring loop brings it back to just the saucer.</li>
+      <li><b>A smaller glowing face.</b> It's 58 mm wide and 371 cm² face on, against the printed ring's 69 mm and 522 cm² (the stick shows 166 cm²). The ring is 305 mm across instead of 333.</li>
+      <li><b>21 LEDs left over.</b> One turn inside a 12 in saucer is 862 mm long, so 123 of the strip's 144 LEDs fit. Cut the last 21 off at the copper pads with scissors (no soldering) and keep them as spares. A 14 in saucer would use all 144, but those start at $5.48.</li>
+      <li><b>The saucer's shape sets the fit.</b> These sizes are typical for a 12 in saucer. Measure yours before printing: across the top, across the bottom, the depth and the lip. I'll refit the printed parts to it.</li>
+      <li><b>19 small holes in the saucer:</b> 15 for the ties and 4 for the screws. Use a hot nail or a 1/8 in drill bit, with the back quarters as the template.</li>
+      <li><b>Vinyl stiffens in the cold.</b> Below freezing, give it a few hard slaps yourself before the kids do.</li>
+      <li><b>Still one glowing face,</b> and the glow is still a model, not a test. The back glows faintly, about a tenth as bright.</li>
+      <li><b>Firmware changes,</b> as for the printed ring: a ring-shaped LED map of 123 LEDs, and a tilt test for the base.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div class="card pick">
+    <span class="tag">The saucer ring</span>
+    <h2>How it goes together</h2>
+    <ul>
+      <li><b>Face:</b> the saucer, upside down. Its flat bottom is the face and its sloped side is the edge. It's clear, so baking paper under it spreads the light: a disc 267 mm across, plus a ring from 220 mm across out to the edge.</li>
+      <li><b>Back:</b> natural PETG, 4 mm thick, in 4 quarters with lap joints, each 155 mm square. Each quarter carries part of the wall the strip sticks to (LEDs facing in), part of a cone that hides the strip behind the saucer's slope, and 3 of the 12 posts. Printer paper lies on top, held by the wall and the hub. About 214 g.</li>
+      <li><b>Strip:</b> one turn on the wall, 123 LEDs. It starts at 6 o'clock, where its wires run in a groove under the paper into the hub.</li>
+      <li><b>Hub:</b> a black cup, 132 mm across inside and 47 mm deep, with 4 lugs round its foot.
+        <ul>
+          <li>The bank lies on the floor with its plugs. The switch box, the motion sensor and the charging socket sit beside it, and the board and the USB joint sit on top of the bank.</li>
+          <li>The button and the socket come out through the floor, which is the back of the ring.</li>
+          <li>Its ledge sits on the quarters' bevelled inner edge.</li>
+        </ul>
+      </li>
+      <li><b>Cover:</b> black, 144 mm across, with the V. It takes 4 × M3 × 10 screws through the saucer into the hub.</li>
+      <li><b>Bail and hinge:</b> black clips over the saucer's lip and the back's edge, zip-tied through it. The bail is at 12 o'clock, with the carabiner's eye. The hinge is at 6 o'clock, with two hooks for the base's pin.</li>
+    </ul>
+    <h3>Order</h3>
+    <ol>
+      <li>Lay the 4 quarters paper side up, with their joints lapped. Stick the strip round the wall.</li>
+      <li>Drop the hub in through the middle with its lugs in the notches, and twist it 30°. The quarters are now one ring.</li>
+      <li>Plug the strip in and lay the baking paper on the posts.</li>
+      <li>Put the saucer over it, with its lip on the back's edge, and zip-tie through the 15 holes. Tie on the bail and the hinge as you go.</li>
+      <li>Screw the cover on through the saucer into the hub.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <span class="tag alt">The spring base</span>
+    <h2>A plunger on a steel spring</h2>
+    <ul>
+      <li><b>Frame:</b> black PETG, 214 × 190 mm, one print. It has a pin at the near edge, a cross bar with two TPU bumpers under the back at 3 and 9 o'clock, and the plunger's cylinder under 6 o'clock.</li>
+      <li><b>Plunger:</b> a printed cup with a domed top, sliding in a printed cylinder on a steel compression spring. A flange at the cup's foot stops under a lip on the cylinder, held by 2 M3 screws rather than glue. The ring rests on the dome at 20°. A slap pushes it down 14 mm onto the bumpers, so the spring never squashes solid.</li>
+      <li><b>The spring to buy:</b> about 5/8 in (16 mm) across or a little less, and 2½ to 3 in (64–76 mm) long. Stand it on a kitchen scale and push it to half its length: it should read about 3 to 3½ kg (7–8 lb). It holds about 33 N at rest. I'll size the cup to the one you get.</li>
+      <li><b>Pin:</b> printed, 8 mm across, or an M6 × 130 bolt (about $1). <b>Stakes:</b> 3 printed T-stakes, 150 mm long, or landscape staples if you have them.</li>
+      <li>Slide the ring toward you off the pin to take it to the rig.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band wrap cols">
+  <div>
+    <h2>Extra cost: a saucer and a spring</h2>
+    <ul>
+      <li><b>Saucer:</b> a 12 in clear plant saucer, one per ring. The <a href="https://www.walmart.com/ip/Mainstays-12-Clear-Heavy-Duty-Plastic-Circular-Plant-Saucer/443001877">Mainstays 12 in clear saucer is $2.24 at Walmart</a>, in the garden aisle. Any clear 12 in saucer with a flat bottom works; skip tinted or ribbed ones.</li>
+      <li><b>Steel compression spring:</b> one per ring, a few dollars at the hardware store. Or use the free TPU loop instead: TPU can slowly sag under load and in the sun, so the ring would sit lower over time.</li>
+      <li><b>Already in the stick's list:</b> the strip, bank, board, sensor, switch cable, USB cable and socket, the filament, and:
+        <ul>
+          <li>the M3 × 10 screws: 6 per ring and base, so 12 of your 14;</li>
+          <li>the zip ties: 15 per ring.</li>
+        </ul>
+      </li>
+      <li><b>From the house:</b> baking paper (a 15 in roll is wide enough for the face disc in one piece) and printer paper for the back, about 4 sheets.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Before printing it for real</h2>
+    <ol>
+      <li><b>Buy one saucer and measure it:</b> across the top, across the bottom, the depth and the lip's width. I'll refit the back, the hub's height and the clips to it.</li>
+      <li><b>A glow test with nothing printed:</b> stand the saucer upside down on printer paper. Tape the strip round the inside of its rim, LEDs facing in, put the baking paper under the face, and switch on. You'll see how even it is, and whether the second paper ring helps.</li>
+      <li><b>A spring test:</b> the cylinder and plunger with your spring in, to feel how hard a slap it takes.</li>
+      <li><b>Then the real parts:</b> the lap joints, clips for the strip and the cables, and the bank's cradle.</li>
+    </ol>
+    <p class="note">This is a mock-up. The parts are true to size and the electronics fit: checked for clashes on its own, as the hub drops in, on the base resting and slapped flat, and hung. Every part fits the 220 mm bed. There are no lap joints, strip clips or cable clips yet. CAD: <code>disc/saucer.scad</code>. Build and checks: <code>tools/build_saucer.py</code>.</p>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------- content -----------------
+// set: ring: the ring's own frame; pad: the spring base, on the ground; rig: the bar.
+const PARTS=[
+ {id:'sc_saucer',set:'ring',name:'Face: 12 in clear saucer',kind:'vinyl',mat:'Vinyl, bought',size:'Ø305 × 32, one piece'},
+ {id:'sc_cover',set:'ring',name:'Hub cover',kind:'black',mat:'Black PETG',size:'Ø144 × 2.5'},
+ {id:'sc_v',set:'ring',name:'V',kind:'v',nolist:1},
+ {id:'sc_back',set:'ring',name:'Back, paper on top',kind:'natural',mat:'Natural PETG',size:'Ø310 × 34, 4 quarters'},
+ {id:'sc_hub',set:'ring',name:'Hub cup, twist-lock',kind:'black',mat:'Black PETG',size:'Ø160 × 47'},
+ {id:'sc_bail',set:'ring',name:'Bail',kind:'black',mat:'Black PETG',size:'clip at 12 o\'clock'},
+ {id:'sc_hinge',set:'ring',name:'Hinge clip',kind:'black',mat:'Black PETG',size:'clip at 6 o\'clock'},
+ {id:'sc_ties',set:'ring',name:'15 zip ties',kind:'tie',size:'through the lip'},
+ {id:'sc_paper',set:'ring',name:'Baking paper',kind:'paper',size:'under the face'},
+ {id:'sc_strip',set:'ring',name:'LED strip, 123 LEDs',kind:'strip',size:'one turn, 21 cut off',ghost:1},
+ {id:'sc_bank',set:'ring',name:'INIU P50 power bank',kind:'ghost',c:'#c9cfd6',size:'84 × 53 × 26',ghost:1},
+ {id:'sc_plug',set:'ring',name:'USB plugs',kind:'ghost',c:'#5b6470',ghost:1},
+ {id:'sc_board',set:'ring',name:'Mini Sparkle Motion',kind:'ghost',c:'#2a3340',size:'32 × 20, on the bank',ghost:1},
+ {id:'sc_imu',set:'ring',name:'LSM6DSOX motion sensor',kind:'ghost',c:'#2a6fd6',size:'26 × 18',ghost:1},
+ {id:'sc_switch',set:'ring',name:'On/off switch',kind:'ghost',c:'#d04a4a',size:'button out the back',ghost:1},
+ {id:'sc_joint',set:'ring',name:'USB-A to USB-C joint',kind:'ghost',c:'#5b6470',ghost:1},
+ {id:'sc_socket',set:'ring',name:'USB-C charging socket',kind:'ghost',c:'#30343a',size:'in the back'},
+ {id:'sp_plate',set:'pad',name:'Spring base',kind:'black',mat:'Black PETG',size:'214 × 190'},
+ {id:'sp_plunger',set:'pad',name:'Plunger',kind:'black',mat:'Black PETG',size:'Ø21, domed'},
+ {id:'sp_spring',set:'pad',name:'Steel spring',kind:'metal',size:'5/8 in × 2½–3 in, bought'},
+ {id:'sp_bumpers',set:'pad',name:'2 bumpers',kind:'tpu',mat:'TPU 95A',size:'Ø18 × 20'},
+ {id:'sp_pin',set:'pad',name:'Hinge pin',kind:'black',mat:'Black PETG',size:'Ø8 × 124, or an M6 bolt'},
+ {id:'sp_stakes',set:'pad',name:'3 stakes',kind:'black',mat:'Black PETG',size:'150 mm'},
+ {id:'rig_loop',set:'rig',name:'Paracord loop',kind:'cord',mat:'3–4 mm paracord'},
+ {id:'rig_carabiner',set:'rig',name:'Carabiner',kind:'metal',mat:'Aluminium'}];
+const NOTE={
+ ground:'On the ground it hooks onto the spring base: a printed pin at 6 o\'clock, and a plunger on a steel spring under the back at 6 o\'clock. It rests at 20°, facing the kid, its far edge 15 cm up. Slap it anywhere and it snaps flat onto two TPU bumpers, then springs back. Three printed stakes hold the base down. Slide the ring toward you off the pin to take it to the rig.',
+ rig:'Hangs from the bar by the stick\'s paracord loop and carabiner, through the eye in its bail at 12 o\'clock. The carabiner hangs in line with the bar, so the ring faces along it: kids moving down the rig meet it face on. The back glows faintly. A slap swings it at about 0.9 Hz.'};
+const FACTS=[['Ø305 mm','across, 36 mm thick: a glowing face 58 mm wide'],['0 seams','in the glow: the face is one bought piece'],['No glue','zip ties, a twist lock and 4 screws'],['$2.24','the saucer, per ring (plus the spring)'],['± 10 %','the glow\'s evenness, hub to edge, in the light model'],['≈ 830 g','with its power bank (the printed ring: 960 g)']];
+const C={GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31]};
+const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['White',[232,244,255]]];
+const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
+const KC={black:'#2a2f36',natural:'#cfd8dc',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',metal:'#9aa6b2',vinyl:'#bcd7e6',paper:'#efe9dc',tie:'#1a1c20'};
+
+// geometry from disc/saucer.scad and tools/build_saucer.py
+const N=123,D2R=Math.PI/180;
+const RS=137.4-0.25,GAP=266,A0=GAP-4/RS/D2R;                             // the strip: one turn from the wire groove, clockwise
+const LED_A=Array.from({length:N},(_,i)=>A0-(3.47+6.944*i)/RS/D2R);       // each LED's angle, degrees
+const R_HUB=72,R_BEZ=130.4,Z_FACE=32;                                     // the glow: the cover's edge to the cone under the saucer's corner
+// Light leaving the face for one LED at angle 0, from the Monte Carlo model of the light box:
+// rows r 73.25 to 125.75 mm in 2.5 mm steps, columns -90 to +90 degrees from the LED in 2 degree steps
+const KER=[[0.005,0.011,0.012,0.011,0.013,0.013,0.018,0.02,0.025,0.035,0.04,0.042,0.046,0.05,0.049,0.047,0.056,0.068,0.075,0.073,0.085,0.097,0.102,0.115,0.126,0.138,0.141,0.146,0.166,0.18,0.201,0.231,0.244,0.266,0.291,0.306,0.33,0.338,0.366,0.373,0.374,0.407,0.429,0.428,0.432,0.428,0.416,0.419,0.413,0.382,0.371,0.364,0.347,0.32,0.288,0.275,0.255,0.238,0.218,0.2,0.188,0.18,0.165,0.149,0.147,0.121,0.112,0.104,0.09,0.089,0.082,0.065,0.051,0.049,0.048,0.046,0.049,0.045,0.036,0.031,0.033,0.031,0.02,0.014,0.011,0.01,0.013,0.015,0.011,0.007],[0.011,0.012,0.01,0.011,0.016,0.021,0.029,0.033,0.029,0.031,0.039,0.045,0.042,0.045,0.051,0.051,0.057,0.065,0.072,0.079,0.09,0.09,0.097,0.114,0.129,0.135,0.151,0.163,0.16,0.178,0.21,0.225,0.241,0.267,0.275,0.301,0.327,0.351,0.351,0.36,0.392,0.408,0.42,0.422,0.418,0.429,0.426,0.398,0.389,0.388,0.38,0.37,0.351,0.319,0.295,0.279,0.255,0.233,0.235,0.225,0.202,0.176,0.168,0.157,0.135,0.116,0.1,0.093,0.091,0.084,0.076,0.072,0.066,0.063,0.055,0.053,0.045,0.035,0.039,0.039,0.034,0.034,0.032,0.027,0.027,0.021,0.016,0.012,0.011,0.008],[0.008,0.014,0.019,0.025,0.028,0.029,0.03,0.032,0.032,0.035,0.039,0.041,0.043,0.046,0.048,0.054,0.063,0.064,0.069,0.074,0.084,0.09,0.102,0.112,0.114,0.126,0.146,0.166,0.169,0.179,0.209,0.232,0.241,0.258,0.283,0.301,0.324,0.337,0.362,0.388,0.41,0.418,0.425,0.436,0.432,0.425,0.422,0.435,0.437,0.414,0.38,0.369,0.352,0.328,0.315,0.289,0.273,0.257,0.241,0.229,0.208,0.192,0.159,0.133,0.13,0.129,0.113,0.106,0.1,0.084,0.074,0.066,0.064,0.059,0.052,0.048,0.044,0.037,0.036,0.038,0.035,0.033,0.03,0.028,0.024,0.021,0.021,0.02,0.013,0.007],[0.013,0.02,0.02,0.021,0.025,0.027,0.025,0.026,0.033,0.036,0.032,0.033,0.042,0.047,0.05,0.057,0.059,0.062,0.069,0.082,0.088,0.091,0.101,0.109,0.131,0.149,0.155,0.17,0.182,0.199,0.216,0.226,0.253,0.279,0.293,0.314,0.341,0.379,0.387,0.386,0.404,0.43,0.447,0.45,0.442,0.445,0.449,0.449,0.439,0.431,0.406,0.377,0.36,0.33,0.292,0.284,0.281,0.255,0.22,0.192,0.181,0.187,0.17,0.157,0.141,0.114,0.106,0.1,0.093,0.093,0.083,0.077,0.074,0.066,0.058,0.047,0.046,0.044,0.04,0.039,0.034,0.033,0.031,0.028,0.028,0.023,0.022,0.026,0.021,0.011],[0.018,0.027,0.028,0.029,0.026,0.028,0.028,0.027,0.03,0.033,0.034,0.031,0.039,0.05,0.053,0.06,0.063,0.067,0.076,0.079,0.08,0.092,0.107,0.119,0.12,0.13,0.147,0.152,0.166,0.192,0.2,0.218,0.245,0.27,0.293,0.318,0.349,0.374,0.395,0.412,0.427,0.446,0.451,0.461,0.469,0.468,0.471,0.449,0.441,0.448,0.436,0.389,0.345,0.338,0.316,0.279,0.261,0.25,0.235,0.22,0.2,0.173,0.15,0.14,0.132,0.123,0.115,0.105,0.095,0.087,0.081,0.067,0.058,0.06,0.059,0.053,0.046,0.041,0.041,0.039,0.038,0.034,0.03,0.025,0.024,0.026,0.023,0.024,0.024,0.018],[0.015,0.02,0.023,0.024,0.02,0.022,0.027,0.032,0.032,0.033,0.034,0.044,0.045,0.046,0.047,0.051,0.059,0.063,0.063,0.073,0.085,0.097,0.103,0.104,0.121,0.138,0.146,0.16,0.166,0.174,0.207,0.223,0.246,0.274,0.288,0.307,0.332,0.345,0.365,0.418,0.464,0.465,0.479,0.504,0.499,0.482,0.478,0.471,0.45,0.434,0.422,0.411,0.384,0.355,0.32,0.29,0.257,0.245,0.22,0.197,0.191,0.176,0.15,0.146,0.143,0.124,0.102,0.098,0.093,0.076,0.065,0.065,0.072,0.074,0.057,0.047,0.044,0.041,0.036,0.035,0.032,0.03,0.029,0.027,0.028,0.025,0.023,0.02,0.021,0.016],[0.016,0.018,0.018,0.021,0.024,0.024,0.028,0.037,0.037,0.031,0.033,0.038,0.039,0.046,0.054,0.061,0.064,0.066,0.072,0.071,0.073,0.084,0.1,0.114,0.127,0.13,0.138,0.154,0.168,0.178,0.199,0.216,0.232,0.267,0.289,0.303,0.331,0.355,0.397,0.43,0.452,0.48,0.505,0.516,0.528,0.516,0.511,0.518,0.479,0.449,0.427,0.405,0.375,0.356,0.332,0.294,0.268,0.239,0.22,0.215,0.199,0.174,0.165,0.148,0.132,0.125,0.108,0.09,0.088,0.087,0.079,0.066,0.063,0.066,0.059,0.052,0.045,0.039,0.034,0.03,0.031,0.034,0.029,0.027,0.026,0.025,0.02,0.021,0.021,0.014],[0.014,0.018,0.018,0.021,0.026,0.026,0.025,0.026,0.033,0.034,0.032,0.036,0.035,0.046,0.052,0.052,0.056,0.063,0.07,0.08,0.085,0.094,0.102,0.113,0.114,0.123,0.136,0.149,0.168,0.203,0.214,0.225,0.246,0.266,0.289,0.313,0.351,0.384,0.417,0.461,0.51,0.52,0.524,0.561,0.572,0.559,0.552,0.534,0.513,0.503,0.477,0.43,0.387,0.374,0.336,0.298,0.27,0.242,0.208,0.19,0.193,0.169,0.145,0.146,0.128,0.105,0.094,0.097,0.091,0.082,0.075,0.071,0.069,0.064,0.054,0.047,0.041,0.039,0.035,0.032,0.03,0.03,0.028,0.027,0.026,0.026,0.023,0.018,0.016,0.012],[0.012,0.017,0.019,0.021,0.026,0.027,0.03,0.03,0.033,0.037,0.038,0.041,0.037,0.036,0.041,0.049,0.055,0.066,0.074,0.078,0.088,0.093,0.097,0.101,0.112,0.12,0.138,0.161,0.17,0.183,0.209,0.231,0.25,0.277,0.311,0.337,0.376,0.413,0.423,0.46,0.503,0.525,0.563,0.589,0.608,0.623,0.6,0.582,0.559,0.514,0.469,0.434,0.41,0.38,0.344,0.326,0.284,0.254,0.233,0.199,0.182,0.162,0.145,0.138,0.122,0.109,0.1,0.095,0.089,0.081,0.071,0.065,0.064,0.057,0.05,0.047,0.044,0.044,0.041,0.037,0.034,0.03,0.031,0.027,0.023,0.024,0.023,0.02,0.018,0.014],[0.016,0.018,0.022,0.025,0.025,0.029,0.03,0.029,0.029,0.031,0.032,0.039,0.04,0.042,0.044,0.047,0.054,0.054,0.064,0.074,0.076,0.075,0.087,0.111,0.123,0.123,0.129,0.154,0.173,0.183,0.196,0.21,0.23,0.281,0.331,0.354,0.382,0.422,0.467,0.505,0.533,0.574,0.604,0.624,0.638,0.628,0.628,0.611,0.583,0.556,0.515,0.464,0.413,0.376,0.347,0.312,0.28,0.255,0.231,0.202,0.175,0.166,0.156,0.14,0.128,0.121,0.114,0.098,0.084,0.075,0.07,0.065,0.06,0.053,0.051,0.051,0.042,0.04,0.038,0.037,0.038,0.035,0.03,0.024,0.025,0.024,0.024,0.021,0.022,0.019],[0.011,0.017,0.019,0.017,0.019,0.024,0.027,0.027,0.029,0.031,0.029,0.033,0.034,0.037,0.041,0.045,0.055,0.066,0.071,0.075,0.076,0.082,0.096,0.106,0.114,0.126,0.141,0.15,0.156,0.183,0.211,0.231,0.254,0.277,0.303,0.337,0.392,0.436,0.473,0.535,0.58,0.597,0.652,0.689,0.69,0.686,0.663,0.65,0.626,0.571,0.522,0.48,0.436,0.404,0.368,0.316,0.273,0.242,0.215,0.194,0.176,0.167,0.154,0.138,0.125,0.103,0.091,0.088,0.086,0.085,0.074,0.061,0.051,0.048,0.047,0.048,0.043,0.041,0.04,0.033,0.032,0.027,0.024,0.023,0.02,0.022,0.027,0.025,0.02,0.014],[0.014,0.019,0.02,0.02,0.019,0.02,0.026,0.032,0.033,0.034,0.036,0.035,0.039,0.038,0.042,0.051,0.054,0.055,0.064,0.071,0.072,0.077,0.084,0.093,0.112,0.125,0.135,0.148,0.158,0.184,0.212,0.227,0.25,0.276,0.304,0.353,0.412,0.46,0.482,0.527,0.592,0.651,0.692,0.726,0.738,0.748,0.739,0.688,0.634,0.588,0.544,0.487,0.436,0.398,0.356,0.325,0.298,0.256,0.214,0.188,0.174,0.165,0.146,0.126,0.111,0.11,0.108,0.09,0.076,0.075,0.072,0.063,0.06,0.053,0.053,0.055,0.046,0.039,0.037,0.036,0.034,0.027,0.024,0.025,0.024,0.023,0.025,0.022,0.017,0.012],[0.015,0.018,0.021,0.023,0.023,0.024,0.024,0.029,0.034,0.036,0.034,0.036,0.036,0.04,0.043,0.051,0.054,0.058,0.062,0.064,0.078,0.08,0.081,0.101,0.114,0.117,0.123,0.139,0.157,0.168,0.181,0.218,0.253,0.281,0.326,0.362,0.394,0.443,0.514,0.579,0.647,0.717,0.765,0.79,0.801,0.817,0.786,0.752,0.714,0.645,0.577,0.507,0.448,0.398,0.355,0.312,0.285,0.246,0.216,0.195,0.183,0.163,0.139,0.127,0.117,0.103,0.095,0.08,0.067,0.063,0.061,0.056,0.057,0.054,0.045,0.041,0.042,0.037,0.037,0.034,0.033,0.033,0.028,0.026,0.023,0.022,0.023,0.023,0.021,0.015],[0.011,0.016,0.019,0.019,0.02,0.023,0.024,0.026,0.025,0.027,0.031,0.034,0.037,0.041,0.047,0.05,0.047,0.054,0.064,0.074,0.075,0.077,0.085,0.088,0.094,0.109,0.117,0.132,0.154,0.172,0.183,0.213,0.234,0.257,0.293,0.353,0.42,0.479,0.523,0.59,0.69,0.771,0.821,0.874,0.905,0.897,0.866,0.829,0.754,0.677,0.602,0.525,0.462,0.406,0.351,0.299,0.264,0.239,0.218,0.192,0.173,0.157,0.144,0.128,0.113,0.105,0.098,0.089,0.078,0.069,0.066,0.058,0.053,0.046,0.042,0.042,0.041,0.04,0.036,0.032,0.032,0.032,0.027,0.022,0.022,0.024,0.022,0.02,0.018,0.013],[0.014,0.019,0.02,0.019,0.019,0.021,0.023,0.025,0.028,0.03,0.032,0.036,0.037,0.039,0.042,0.044,0.049,0.053,0.053,0.067,0.074,0.076,0.077,0.089,0.108,0.116,0.124,0.138,0.154,0.159,0.175,0.203,0.234,0.26,0.294,0.341,0.398,0.463,0.538,0.616,0.714,0.797,0.87,0.959,1.0,0.98,0.954,0.888,0.813,0.726,0.628,0.546,0.483,0.406,0.343,0.29,0.259,0.243,0.212,0.177,0.165,0.152,0.143,0.121,0.107,0.096,0.087,0.084,0.077,0.069,0.065,0.061,0.056,0.049,0.045,0.042,0.037,0.036,0.035,0.036,0.033,0.028,0.026,0.025,0.024,0.021,0.02,0.02,0.018,0.014],[0.012,0.014,0.015,0.018,0.019,0.018,0.02,0.023,0.021,0.019,0.021,0.022,0.024,0.029,0.031,0.036,0.039,0.043,0.046,0.046,0.049,0.056,0.064,0.071,0.08,0.087,0.093,0.109,0.112,0.116,0.137,0.158,0.164,0.189,0.237,0.293,0.337,0.384,0.442,0.498,0.588,0.68,0.739,0.785,0.823,0.833,0.812,0.749,0.641,0.553,0.489,0.439,0.389,0.332,0.281,0.244,0.211,0.176,0.163,0.147,0.132,0.112,0.103,0.095,0.086,0.075,0.066,0.062,0.059,0.052,0.048,0.043,0.034,0.035,0.036,0.032,0.026,0.023,0.022,0.023,0.021,0.021,0.022,0.022,0.018,0.015,0.014,0.015,0.015,0.01],[0.008,0.012,0.013,0.012,0.014,0.016,0.016,0.018,0.021,0.023,0.024,0.025,0.022,0.024,0.03,0.034,0.037,0.041,0.041,0.046,0.052,0.048,0.051,0.059,0.064,0.069,0.075,0.087,0.095,0.103,0.122,0.145,0.159,0.188,0.221,0.261,0.298,0.349,0.416,0.482,0.569,0.652,0.727,0.795,0.84,0.835,0.779,0.719,0.654,0.56,0.49,0.424,0.354,0.301,0.254,0.215,0.178,0.163,0.15,0.132,0.119,0.107,0.092,0.08,0.079,0.07,0.062,0.057,0.05,0.045,0.04,0.039,0.037,0.034,0.031,0.029,0.026,0.027,0.027,0.024,0.024,0.024,0.02,0.016,0.015,0.015,0.015,0.014,0.012,0.009],[0.007,0.01,0.014,0.016,0.013,0.015,0.018,0.017,0.018,0.019,0.019,0.019,0.022,0.024,0.03,0.035,0.031,0.034,0.036,0.041,0.044,0.048,0.051,0.059,0.063,0.073,0.086,0.087,0.098,0.113,0.125,0.146,0.165,0.194,0.23,0.254,0.283,0.329,0.405,0.51,0.594,0.678,0.763,0.826,0.884,0.903,0.864,0.778,0.675,0.582,0.497,0.426,0.359,0.302,0.26,0.219,0.187,0.157,0.137,0.126,0.116,0.101,0.084,0.079,0.075,0.072,0.067,0.056,0.049,0.043,0.042,0.038,0.038,0.035,0.029,0.027,0.028,0.022,0.018,0.021,0.02,0.016,0.016,0.017,0.014,0.014,0.015,0.014,0.013,0.009],[0.009,0.011,0.012,0.013,0.015,0.014,0.012,0.014,0.018,0.022,0.022,0.02,0.023,0.028,0.027,0.026,0.029,0.03,0.035,0.041,0.042,0.049,0.053,0.059,0.066,0.071,0.081,0.088,0.094,0.105,0.12,0.134,0.158,0.179,0.197,0.24,0.293,0.347,0.414,0.505,0.607,0.704,0.794,0.885,0.938,0.916,0.877,0.809,0.707,0.611,0.501,0.399,0.336,0.288,0.238,0.205,0.178,0.148,0.131,0.123,0.112,0.09,0.077,0.078,0.062,0.053,0.052,0.048,0.047,0.043,0.039,0.037,0.032,0.03,0.029,0.025,0.022,0.021,0.019,0.018,0.018,0.016,0.015,0.018,0.017,0.015,0.013,0.011,0.011,0.01],[0.007,0.009,0.012,0.017,0.017,0.016,0.015,0.016,0.015,0.017,0.021,0.023,0.026,0.026,0.026,0.028,0.031,0.034,0.034,0.039,0.045,0.045,0.048,0.049,0.059,0.07,0.075,0.082,0.095,0.11,0.125,0.135,0.152,0.178,0.203,0.24,0.282,0.338,0.4,0.491,0.61,0.723,0.84,0.944,0.993,0.969,0.893,0.8,0.677,0.571,0.475,0.392,0.34,0.283,0.237,0.197,0.167,0.143,0.129,0.121,0.109,0.095,0.087,0.076,0.063,0.059,0.053,0.045,0.046,0.044,0.04,0.04,0.037,0.032,0.028,0.028,0.027,0.024,0.022,0.018,0.017,0.02,0.021,0.017,0.015,0.013,0.012,0.012,0.011,0.007],[0.007,0.011,0.015,0.013,0.013,0.018,0.02,0.017,0.015,0.018,0.021,0.022,0.022,0.025,0.029,0.028,0.023,0.023,0.029,0.036,0.037,0.036,0.039,0.048,0.056,0.064,0.073,0.078,0.086,0.102,0.109,0.118,0.139,0.161,0.191,0.217,0.255,0.309,0.374,0.468,0.571,0.694,0.822,0.918,0.987,0.995,0.923,0.817,0.699,0.578,0.465,0.378,0.305,0.261,0.218,0.181,0.155,0.137,0.126,0.113,0.1,0.088,0.078,0.07,0.066,0.063,0.058,0.051,0.047,0.041,0.035,0.028,0.026,0.029,0.03,0.027,0.023,0.021,0.02,0.019,0.018,0.016,0.017,0.016,0.014,0.015,0.015,0.014,0.012,0.01],[0.006,0.008,0.007,0.011,0.014,0.014,0.013,0.016,0.02,0.021,0.019,0.02,0.018,0.021,0.023,0.025,0.03,0.031,0.033,0.036,0.04,0.044,0.049,0.051,0.054,0.059,0.062,0.07,0.083,0.085,0.1,0.112,0.126,0.148,0.182,0.214,0.244,0.291,0.359,0.446,0.537,0.635,0.77,0.898,0.95,0.963,0.931,0.812,0.663,0.541,0.431,0.332,0.279,0.242,0.211,0.179,0.149,0.127,0.111,0.104,0.092,0.082,0.073,0.063,0.06,0.055,0.05,0.045,0.043,0.037,0.032,0.03,0.029,0.026,0.022,0.021,0.021,0.024,0.021,0.017,0.019,0.019,0.016,0.014,0.011,0.01,0.011,0.012,0.014,0.011]];
+const BACK_K=0.1;                    // the natural back plate behind the paper: about a tenth as bright
+const PIN=[-148,14],ZF=29,TILT=20,PL_Y=-105,PL_R=30;
+const HANG_Z=-111.2,EYE_TOP=178,EYE_Z=1;
+const RIG_FLOOR=-2300;
+// the plunger's dome top at tilt t (degrees): it touches the back's underside (ring z -4, 11 mm above the pin) turning about the pin
+function plTop(t){const r=t*D2R,m=Math.tan(r),y0=PIN[0]-11*Math.sin(r),z0=PIN[1]+11*Math.cos(r);return z0-m*y0+m*PL_Y-PL_R/Math.cos(r)+PL_R}
+const PL_DROP=PL_R-Math.sqrt(PL_R*PL_R-10.5*10.5)+2,PL_REST=plTop(TILT),SPR_REST=PL_REST-PL_DROP-2;
+
+const state={mount:'ground',xray:false,scale:false,iso:null,choice:0,
+  look:'idle',lookT0:0,target:TARGETS[0][1],targetName:'Cyan',tilt:TILT,swing:0};
+
+function renderSide(){
+  $('#cols').innerHTML=TARGETS.map((t,i)=>`<button type="button" class="sw" data-c="${i}" style="--c:${SWC[i]}" aria-label="${t[0]}" aria-pressed="${state.choice===i}"></button>`).join('');
+  $('#colname').textContent=TARGETS[state.choice][0];
+  $('#mnote').textContent=NOTE[state.mount];
+  $$('[data-mount]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mount===state.mount));
+  $('#plist').innerHTML=PARTS.filter(p=>!p.nolist&&inScene(p)).map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${state.iso===p.id}"><i style="--c:${p.c||KC[p.kind]}"></i><span>${esc(p.name)}</span><small>${esc(p.size||p.mat||'')}</small></button>`).join('');
+  $('#facts').innerHTML=FACTS.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function inScene(p){if(p.set==='rig')return state.mount==='rig';if(p.set==='pad')return state.mount==='ground';return true}
+function visible(p){return inScene(p)&&(!p.ghost||state.xray)}
+renderSide();
+
+// ---------------- the firmware's looks, laid round the ring -----------------
+const LED=new Float32Array(N*3);
+const pulse=(t,p)=>0.5-0.5*Math.cos(2*Math.PI*(t%p)/p);
+function setLed(i,c,k){LED[i*3]=c[0]/255*k;LED[i*3+1]=c[1]/255*k;LED[i*3+2]=c[2]/255*k}
+function range(a,b,c,k){for(let i=a;i<b;i++)setLed(i,c,k)}
+const LOOK_MS={hit:450,miss:700,countdown:3000,show:1200},TARGET_MS=4000;
+// clock position of each LED: 0 at 12 o'clock, rising clockwise as seen from the front
+const CLK=LED_A.map(a=>(((90-a)%360)+360)%360/360);
+function render(now){
+  LED.fill(0);const t=(state.freeze??now)-state.lookT0,K=CLK;
+  switch(state.look){
+  case 'target':{const f=Math.min(1,t/TARGET_MS);for(let i=0;i<N;i++)if(K[i]>=f)setLed(i,state.target,1);break}   // a dark wedge sweeps round like a clock hand
+  case 'hit':range(0,N,C.GREEN,1-0.5*Math.min(1,t/450));break;
+  case 'miss':if(Math.floor(t/140)%2===0)range(0,N,C.RED,1);break;
+  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),lim=(3-s)/3,ms=t%1000,k=ms<600?1-ms/600:0;for(let i=0;i<N;i++)if(K[i]<lim)setLed(i,C.ORANGE,k);break}
+  case 'show':range(0,N,state.target,0.8);break;
+  default:range(0,N,state.target,0.03+0.07*pulse(now,3000));   // idle: the ring breathes softly
+  }
+}
+function setLook(l,now){state.look=l;state.lookT0=now}
+
+// ---------------- 3D -----------------
+const view=$('#view');
+let THREE,api;
+try{
+  THREE=await import('three');
+  const [{OrbitControls},BGU,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RoomEnvironment}]=await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),import('three/addons/utils/BufferGeometryUtils.js'),
+    import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/environments/RoomEnvironment.js')]);
+  api={OrbitControls,BGU,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment};
+}catch(e){$('#load').textContent='3D viewer could not load (no network access to the three.js CDN). The text below is complete.';throw e}
+
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.85;
+view.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#05080c');scene.fog=new THREE.Fog('#05080c',500,1500);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new api.RoomEnvironment(),0.04).texture;const ENV=0.28;
+const cam=new THREE.PerspectiveCamera(32,1,20,9000);
+const ctl=new api.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=80;ctl.maxDistance=5000;
+scene.add(new THREE.HemisphereLight('#cfe6f5','#05080c',0.2));
+const key=new THREE.DirectionalLight('#ffffff',1.1);key.position.set(120,220,160);scene.add(key);
+const rim=new THREE.DirectionalLight('#9fdcff',0.6);rim.position.set(-200,90,-180);scene.add(rim);
+const grid=new THREE.GridHelper(6000,150,'#1d9fd0','#0c3346');grid.material.transparent=true;grid.material.opacity=0.55;scene.add(grid);
+const gridG=new THREE.GridHelper(6000,150,'#46f28c','#1f7a45');gridG.material.transparent=true;gridG.material.opacity=0.55;gridG.position.y=0.4;scene.add(gridG);
+const lawn=new THREE.Mesh(new THREE.CircleGeometry(3000,72),new THREE.MeshStandardMaterial({color:'#123d22',roughness:1,envMapIntensity:0.2}));
+lawn.rotation.x=-Math.PI/2;lawn.position.y=-0.5;scene.add(lawn);
+const gc=document.createElement('canvas');gc.width=gc.height=128;{const g=gc.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.2}));
+glow.rotation.x=-Math.PI/2;glow.position.y=0.6;scene.add(glow);
+
+const comp=new api.EffectComposer(R);comp.addPass(new api.RenderPass(scene,cam));
+const bloom=new api.UnrealBloomPass(new THREE.Vector2(256,256),0.55,0.25,0.6);comp.addPass(bloom);comp.addPass(new api.OutputPass());
+
+// CAD is Z-up: everything lives in root. rig: the bar and its frame. swing: turns about the bar's axis.
+// hang: the cord, the carabiner and the mount the ring hangs from. pad: the spring base on the ground;
+// pivot turns about its pin; onPad is where the ring sits on it.
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const G={};for(const k of ['rig','swing','hang','hangMount','pad','pivot','onPad','ring','stick'])G[k]=new THREE.Group();
+root.add(G.rig,G.swing,G.pad,G.stick);G.swing.add(G.hang);G.hang.add(G.hangMount);G.pad.add(G.pivot);G.pivot.add(G.onPad);
+G.pivot.position.set(0,PIN[0],PIN[1]);G.onPad.position.set(0,-PIN[0],ZF-PIN[1]);
+G.hangMount.matrixAutoUpdate=false;
+
+const steel=new THREE.MeshStandardMaterial({color:'#3a4552',metalness:0.85,roughness:0.38,envMapIntensity:0.6});
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(20.32,20.32,1640,64),steel);b.rotation.z=Math.PI/2;b.userData.part={name:'Rig bar, 1.6 in steel'};G.rig.add(b);
+ for(const x of [-820,820]){const u=new THREE.Mesh(new THREE.BoxGeometry(60,60,2370),steel);u.position.set(x,0,-1150);G.rig.add(u)}}
+
+const mats={
+ black:()=>new THREE.MeshPhysicalMaterial({color:'#121418',roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5}),
+ natural:()=>new THREE.MeshStandardMaterial({color:'#8e9aa0',roughness:0.55}),
+ tpu:()=>new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:0.9}),
+ cord:()=>new THREE.MeshStandardMaterial({color:'#2a3038',roughness:0.95}),
+ v:()=>new THREE.MeshStandardMaterial({color:'#2b333c',roughness:0.45}),
+ strip:()=>new THREE.MeshStandardMaterial({color:'#e8ecef',roughness:0.6}),
+ metal:()=>new THREE.MeshStandardMaterial({color:'#9aa6b2',metalness:0.85,roughness:0.3,envMapIntensity:1}),
+ ghost:p=>new THREE.MeshStandardMaterial({color:p.c,roughness:0.6}),
+ vinyl:()=>new THREE.MeshPhysicalMaterial({color:'#d8eef8',roughness:0.12,clearcoat:1,clearcoatRoughness:0.1,transparent:true,opacity:0.22,depthWrite:false}),
+ paper:()=>new THREE.MeshStandardMaterial({color:'#efe9dc',roughness:0.9}),
+ tie:()=>new THREE.MeshStandardMaterial({color:'#15171a',roughness:0.6})
+};
+for(const k in mats){const f=mats[k];mats[k]=p=>{const m=f(p);m.side=THREE.DoubleSide;if('envMapIntensity' in m)m.envMapIntensity=ENV;return m}}
+
+const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
+function geom(buf){const d=JSON.parse(new TextDecoder().decode(buf));const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b64(d.v)),3));g.setIndex(new THREE.BufferAttribute(d.w===16?new Uint16Array(b64(d.i)):new Uint32Array(b64(d.i)),1));
+  return api.BGU.toCreasedNormals(g,Math.PI/7);}
+async function fetchAll(ids){
+  let got=0,done=0;const bufs={};
+  await Promise.all(ids.map(async id=>{const r=await fetch(`mesh/${id}.json`);if(!r.ok)throw new Error(id+' '+r.status);
+    const rd=r.body.getReader();const parts=[];let n=0;for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);n+=value.length;got+=value.length;$('#loadtxt').textContent=(got/1048576).toFixed(1)+' MB';}
+    const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}bufs[id]=b.buffer;$('#bar').style.width=Math.round(100*++done/ids.length)+'%';}));
+  return bufs;
+}
+let bufs;
+try{bufs=await fetchAll(PARTS.map(p=>p.id))}catch(e){$('#load').textContent='Could not load the part meshes: '+e.message;throw e}
+
+const objs={};
+const parent=p=>p.set==='rig'?G.hang:p.set==='pad'?G.pad:G.ring;
+for(const p of PARTS){const g=geom(bufs[p.id]);g.computeBoundingBox();
+  const o=new THREE.Mesh(g,mats[p.kind](p));o.userData.part=p;
+  parent(p).add(o);objs[p.id]=o;
+  if(p.kind==='black'||p.kind==='vinyl'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:p.kind==='vinyl'?'#9fc4d8':'#2a3a48',transparent:true,opacity:0.5}));e.userData.edge=1;o.add(e)}}
+
+// The glowing band: a fine polar grid on the face (and a faint copy on the back). Each point takes
+// light from every LED within 90 degrees of it, by the light model's kernel.
+const NA=360,RAD=[R_HUB,...KER.map((_,j)=>87.25+2.5*j),R_BEZ],ROW=[0,...KER.map((_,j)=>j),KER.length-1];
+function bandGeom(z,flip){
+  const pos=[],idx=[];
+  for(let j=0;j<RAD.length;j++)for(let k=0;k<=NA;k++){const a=k*D2R;pos.push(RAD[j]*Math.cos(a),RAD[j]*Math.sin(a),z)}
+  for(let j=0;j<RAD.length-1;j++)for(let k=0;k<NA;k++){const a=j*(NA+1)+k,b=a+NA+1;flip?idx.push(a,a+1,b,b,a+1,b+1):idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pos.length),3));return g;
+}
+const nv=RAD.length*(NA+1);const WOFF=new Uint32Array(nv+1),WI=[],WW=[];
+for(let j=0,v=0;j<RAD.length;j++)for(let k=0;k<=NA;k++,v++){const row=KER[ROW[j]];WOFF[v]=WI.length;
+  for(let i=0;i<N;i++){let d=k-LED_A[i];d=((d+180)%360+360)%360-180;if(d<=-89||d>=89)continue;const x=(d+90)/2-0.5,i0=Math.max(0,Math.floor(x)),f=Math.min(1,Math.max(0,x-i0)),w=row[i0]*(1-f)+row[Math.min(89,i0+1)]*f;if(w>0.004){WI.push(i);WW.push(w)}}}
+WOFF[nv]=WI.length;const WIa=Uint8Array.from(WI),WWa=Float32Array.from(WW);
+let REF=0;for(let v=0;v<nv;v++){let s=0;for(let q=WOFF[v];q<WOFF[v+1];q++)s+=WWa[q];REF+=s}REF/=nv;   // all LEDs on, full white
+const BANDM=()=>new THREE.MeshBasicMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const band=new THREE.Mesh(bandGeom(Z_FACE+0.2,false),BANDM());band.userData.part=PARTS[0];band.renderOrder=2;G.ring.add(band);
+const bandB=new THREE.Mesh(bandGeom(-4.2,true),BANDM());bandB.userData.part=PARTS.find(p=>p.id==='sc_back');G.ring.add(bandB);
+// the saucer's corner and sloped edge: the natural cone behind it glows faintly, fed from the band's outer edge
+// (an estimate: the light model stops at the face)
+const ER=[[R_BEZ,Z_FACE+0.2,1],[133.8,Z_FACE+0.1,0.45],[140.2,16.8,0.3],[146.7,1.6,0.18]];   // r, z, brightness against the band's edge
+function edgeGeom(){const pos=[],idx=[];
+  for(const [r,z] of ER)for(let k=0;k<=NA;k++){const a=k*D2R;pos.push(r*Math.cos(a),r*Math.sin(a),z)}
+  for(let j=0;j<ER.length-1;j++)for(let k=0;k<NA;k++){const a=j*(NA+1)+k,b=a+NA+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pos.length),3));return g}
+const edge=new THREE.Mesh(edgeGeom(),BANDM());edge.material.side=THREE.DoubleSide;edge.userData.part=PARTS[0];edge.renderOrder=2;G.ring.add(edge);
+const EL=new Float32Array((NA+1)*3);   // the band's outer edge, before display, for the edge
+// the LEDs themselves: 5 x 5 mm chips on the strip, lit with the firmware's colours (seen in the X-ray)
+const chips=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,5,5),new THREE.MeshBasicMaterial(),N);
+{const M=new THREE.Matrix4();for(let i=0;i<N;i++){const a=LED_A[i]*D2R,r=136.3;M.makeRotationZ(a).setPosition(r*Math.cos(a),r*Math.sin(a),6);chips.setMatrixAt(i,M);chips.setColorAt(i,new THREE.Color(0.25,0.24,0.22))}}
+chips.userData.part={id:'sc_strip',name:'LEDs'};G.ring.add(chips);
+// Light Stick v3 for scale: hex hilt 80 across the flats, blade 64 x 216, cap 80 x 35 (as it stands; 404 mm tall)
+{const gm=new THREE.MeshBasicMaterial({color:'#8ea0b2',transparent:true,opacity:0.14,depthWrite:false}),lm=new THREE.LineBasicMaterial({color:'#8ea0b2',transparent:true,opacity:0.55});
+ for(const [r,z0,z1,seg] of [[40/Math.cos(Math.PI/6),0,152,6],[32,152,368,48],[40,369,404,48]]){const g=new THREE.CylinderGeometry(r,r,z1-z0,seg,1);g.rotateX(Math.PI/2);g.translate(0,0,(z0+z1)/2);
+   const o=new THREE.Mesh(g,gm);o.userData.part={name:'Light Stick v3, for scale',size:'404 mm tall'};G.stick.add(o);o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,20),lm))}}
+const pl=new THREE.PointLight('#2fd9ff',0,700,2);root.add(pl);
+$('#load').remove();
+
+// ---------------- LEDs -> scene -----------------
+const SHOW=k=>Math.pow(Math.min(1,k),0.6);   // display boost: the dim idle glow stays visible
+const BASE=[0.1,0.115,0.125],BASEB=[0.06,0.07,0.075];   // in display (sRGB) terms   // the unlit face and back
+const LB=new Float32Array(N*3),LIN=x=>Math.pow(Math.min(1,x),2.2);
+function applyLight(){
+  const top=state.xray?0.45:0.85;
+  for(let i=0;i<N;i++){const on=LED[i*3]+LED[i*3+1]+LED[i*3+2]>0;chips.instanceColor.setXYZ(i,on?SHOW(LED[i*3]):0.25,on?SHOW(LED[i*3+1]):0.24,on?SHOW(LED[i*3+2]):0.22)}
+  chips.instanceColor.needsUpdate=true;
+  // each LED brightened as a whole (not channel by channel), so the colours stay as saturated as the firmware's
+  for(let i=0;i<N*3;i+=3){const mx=Math.max(LED[i],LED[i+1],LED[i+2]),f=mx>0?SHOW(mx)/mx:0;LB[i]=LED[i]*f;LB[i+1]=LED[i+1]*f;LB[i+2]=LED[i+2]*f}
+  const dc=band.geometry.attributes.color.array,db=bandB.geometry.attributes.color.array,gain=top/REF,gb=gain*BACK_K/top*0.8;
+  for(let v=0;v<nv;v++){let r=0,g=0,b=0;
+    for(let q=WOFF[v];q<WOFF[v+1];q++){const i=WIa[q]*3,w=WWa[q];r+=w*LB[i];g+=w*LB[i+1];b+=w*LB[i+2]}
+    // worked out in display terms, stored linear (three.js encodes vertex colours to sRGB on the way out)
+    if(v>=nv-NA-1){const e=(v-nv+NA+1)*3;EL[e]=r;EL[e+1]=g;EL[e+2]=b}
+    const o=v*3;dc[o]=LIN(BASE[0]+gain*r);dc[o+1]=LIN(BASE[1]+gain*g);dc[o+2]=LIN(BASE[2]+gain*b);
+    db[o]=LIN(BASEB[0]+gb*r);db[o+1]=LIN(BASEB[1]+gb*g);db[o+2]=LIN(BASEB[2]+gb*b)}
+  const de=edge.geometry.attributes.color.array;
+  for(let j=0,v=0;j<ER.length;j++)for(let k=0;k<=NA;k++,v++){const f=gain*ER[j][2],o=v*3,e=k*3;de[o]=LIN(BASE[0]+f*EL[e]);de[o+1]=LIN(BASE[1]+f*EL[e+1]);de[o+2]=LIN(BASE[2]+f*EL[e+2])}
+  band.geometry.attributes.color.needsUpdate=true;bandB.geometry.attributes.color.needsUpdate=true;edge.geometry.attributes.color.needsUpdate=true;
+  let ar=0,ag=0,ab=0;for(let i=0;i<N*3;i+=3){ar+=LED[i];ag+=LED[i+1];ab+=LED[i+2]}
+  const s=Math.max(ar,ag,ab)/N;
+  if(s>0.002){pl.color.setRGB(ar/N/s,ag/N/s,ab/N/s);glow.material.color.copy(pl.color)}
+  pl.intensity=6000*Math.min(1,SHOW(s));
+  band.getWorldPosition(pl.position);root.worldToLocal(pl.position);pl.position.z+=60;
+  glow.visible=state.mount==='ground';glow.scale.set(820,820,1);glow.material.opacity=0.3*SHOW(s);
+}
+function applyVis(){
+  const rig=state.mount==='rig';G.rig.visible=rig;grid.visible=rig;gridG.visible=lawn.visible=!rig;
+  grid.position.y=rig?RIG_FLOOR:0;
+  const lt=state.xray;if(lawn.material.transparent!==lt){lawn.material.transparent=lt;lawn.material.depthWrite=!lt;lawn.material.needsUpdate=true}lawn.material.opacity=lt?0.45:1;
+  G.pad.visible=!rig;G.stick.visible=state.scale;
+  for(const p of PARTS){const o=objs[p.id];o.visible=visible(p);
+    const iso=state.iso&&state.iso!==p.id&&!(p.kind==='v'&&state.iso==='sc_cover');
+    const shell=!p.ghost&&p.set==='ring'&&p.kind!=='v';const xr=state.xray&&shell;
+    o.traverse(n=>{if(!n.material)return;const edge=n.userData.edge;
+      const vin=p.kind==='vinyl';let op=n.isMesh?(vin?0.22:1):0.5;
+      if(xr)op=n.isMesh?(vin?0.08:0.12):0.2;
+      if(iso)op=n.isMesh?0.07:0;
+      const tr=op<1;if(n.material.transparent!==tr){n.material.transparent=tr;n.material.needsUpdate=true}n.material.opacity=op;
+      n.material.depthWrite=edge?false:!(iso||xr||vin);});}
+  // the glow follows its part: faint in the X-ray, hidden when another part is isolated
+  for(const [m,id] of [[band,'sc_saucer'],[bandB,'sc_back'],[edge,'sc_saucer']]){const hide=state.iso&&state.iso!==id;m.visible=!hide;
+    const op=state.xray?0.35:1,tr=op<1;if(m.material.transparent!==tr){m.material.transparent=tr;m.material.needsUpdate=true}m.material.opacity=op;m.material.depthWrite=!tr}
+  chips.visible=state.xray||state.iso==='sc_strip';
+}
+function pose(){
+  const T=G.ring;
+  if(state.mount==='rig'){
+    if(T.parent!==G.hangMount)G.hangMount.add(T);
+    // the eye's hole runs along the bar, so the ring faces along it (+x)
+    G.hangMount.matrix.makeTranslation(-EYE_Z,0,HANG_Z-EYE_TOP).multiply(new THREE.Matrix4().makeRotationZ(Math.PI/2)).multiply(new THREE.Matrix4().makeRotationX(Math.PI/2));
+    G.hangMount.matrixWorldNeedsUpdate=true;
+    G.stick.position.set(-480,0,-135);G.stick.rotation.set(Math.PI,0,0);
+  }else{
+    if(T.parent!==G.onPad)G.onPad.add(T);
+    G.stick.position.set(300,-260,0);G.stick.rotation.set(0,0,0);
+  }
+  G.pivot.rotation.x=state.tilt*D2R;
+  // the plunger rides on the back as the ring comes down, and the spring squashes with it
+  const top=plTop(state.tilt),k=(top-PL_DROP-2)/SPR_REST;
+  objs.sp_plunger.position.z=top-PL_REST;
+  objs.sp_spring.scale.z=k;objs.sp_spring.position.z=2*(1-k);
+  G.swing.rotation.y=state.swing;
+}
+function camPreset(){
+  let c=state.mount==='rig'?[[1150,-170,700],[0,-300,0],[800,4000]]:[[-330,440,680],[0,60,-10],[700,3000]];
+  const kf=Math.max(1,1.25/cam.aspect);        // a tall, narrow view (a phone): stand further back
+  if(state.scale){                              // with the stick beside it: stand back and aim between the two
+    const mid=state.mount==='rig'?[-220,-330,0]:[140,140,90];c=[c[0].map((v,i)=>mid[i]+(v-c[1][i])*1.4),mid,[c[2][0]*1.4,c[2][1]*1.4]]}
+  const [p,t,f]=c;return [p.map((v,i)=>t[i]+(v-t[i])*kf),t,[f[0]*kf,f[1]*kf]];
+}
+function frameCam(){const [p,t,f]=camPreset();camTo(p,t);scene.fog.near=f[0];scene.fog.far=f[1];}
+let ct=null;function camTo(p,t){ct={p0:cam.position.clone(),t0v:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now(),d:matchMedia('(prefers-reduced-motion:reduce)').matches?1:900}}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function sync(c){renderSide();pose();applyVis();if(c)frameCam();}
+
+// ---------------- animations -----------------
+let anim=null;
+const stat=$('#stat');function say(t,cls=''){stat.textContent=t;stat.className=cls}
+function reset(now){anim=null;state.tilt=TILT;state.swing=0;setLook('idle',now);say('')}
+function hitOr(now,msg,miss){anim.hit=1;if(anim.lit){setLook('hit',now);say(msg,'hit')}else say(miss,'ign')}
+function step(now){
+  const lt=state.freeze!=null?0:now-state.lookT0;
+  if(state.look==='countdown'&&lt>=LOOK_MS.countdown){setLook('target',now);say(`Target lit in ${state.targetName.toLowerCase()}: slap it before the light runs round`)}
+  else if(state.look==='target'&&lt>=TARGET_MS){setLook('miss',now);say('Miss: the time ran out','miss')}
+  else if(state.look==='hit'&&lt>=LOOK_MS.hit)setLook('idle',now);
+  else if(state.look==='miss'&&lt>=LOOK_MS.miss){setLook('idle',now);if(!anim)say('')}
+  else if(state.look==='show'&&lt>=LOOK_MS.show)setLook('idle',now);
+  if(!anim)return;const d=(now-anim.t0)/1000;
+  if(anim.type==='tilt'){           // snaps flat onto the bumpers, then the spring pushes it back up
+    if(d<0.09){state.tilt=TILT*(1-Math.pow(d/0.09,2));if(state.tilt<10&&!anim.hit)hitOr(now,'HIT: it tipped down past 10° in a flash','Slapped down, but it wasn\'t lit: no hit')}
+    else if(d<0.17)state.tilt=0;
+    else if(d<1.6){const x=d-0.17;state.tilt=TILT*(1-Math.exp(-x/0.11)*Math.cos(2*Math.PI*2.2*x))}
+    else{state.tilt=TILT;anim=null;say('Ready: back up at 20°')}
+  }else if(anim.type==='swing'){    // a sudden jump in spin, then a damped swing along the bar
+    const f=0.93,w=2*Math.PI*f,A=22*D2R,e=Math.exp(-d/2.4);
+    state.swing=A*e*Math.sin(w*d);
+    if(!anim.hit&&d>0.04)hitOr(now,`HIT: its swing jumped to ${Math.round(A*w/D2R)}°/s`,'Swinging, but it wasn\'t lit: no hit');
+    if(d>6.5){state.swing=0;anim=null;say('Ready')}
+  }
+}
+
+// ---------------- controls -----------------
+const now=()=>performance.now();
+$('#cols').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;state.choice=+b.dataset.c;
+  state.target=TARGETS[state.choice][1];state.targetName=TARGETS[state.choice][0];if(state.look==='idle')setLook('show',now());renderSide();});
+$$('[data-mount]').forEach(b=>b.addEventListener('click',()=>{if(state.mount===b.dataset.mount)return;reset(now());state.mount=b.dataset.mount;state.iso=null;sync(true)}));
+$('#xray').addEventListener('change',e=>{state.xray=e.target.checked;sync()});
+$('#scale').addEventListener('change',e=>{state.scale=e.target.checked;sync(true)});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.iso=state.iso===b.dataset.id?null:b.dataset.id;sync();});
+$('#count').addEventListener('click',()=>{const t=now();reset(t);pose();state.target=TARGETS[state.choice][1];state.targetName=TARGETS[state.choice][0];setLook('countdown',t);say('Countdown: 3, 2, 1')});
+function slap(){const t=now(),lit=state.look==='target';if(anim)return;
+  if(!lit&&state.look!=='idle'&&state.look!=='show')return;
+  anim={type:state.mount==='rig'?'swing':'tilt',t0:t,lit}}
+$('#slap').addEventListener('click',slap);
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let downAt=null;
+function pick(ev){const r=R.domElement.getBoundingClientRect();ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,cam);
+  const pool=[band,bandB,edge,...Object.values(objs).filter(o=>o.visible),...(G.rig.visible?G.rig.children:[]),...(G.stick.visible?G.stick.children:[])];
+  const hits=ray.intersectObjects(pool,true).filter(h=>h.object.isMesh&&h.object.visible&&h.object.material.opacity>0.2);
+  const o=hits[0]?.object;return o?(o.userData.part||o.parent.userData.part):null}
+R.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'||ev.buttons)return tip.style.display='none';const p=pick(ev);
+  if(!p){tip.style.display='none';return}const r=view.getBoundingClientRect();tip.textContent=p.name+(p.size?'  ·  '+p.size:'');tip.style.display='block';
+  tip.style.left=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-r.top+14)+'px';});
+R.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+R.domElement.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]});
+// tap the ring to slap it; tap a part in the list to isolate it
+R.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])>5)return;const p=pick(ev);
+  if(p&&p.set==='ring'&&!state.iso&&!state.xray)slap();
+  else if(p&&p.id&&state.iso!==null){state.iso=state.iso===p.id?null:p.id;sync()}
+  else if(!p&&state.iso){state.iso=null;sync()}});
+
+// ---------------- loop -----------------
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);comp.setSize(w,h);bloom.setSize(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+window.__ring={state,setLook,now,cam,ctl,sync,objs,scene,G};   // for scripted screenshots
+function frame(t){
+  if(ct){const k=Math.min(1,(t-ct.s)/ct.d),e=ease(k);cam.position.lerpVectors(ct.p0,ct.p1,e);ctl.target.lerpVectors(ct.t0v,ct.t1,e);if(k>=1)ct=null}
+  step(t);pose();render(t);applyLight();
+  ctl.update();comp.render();requestAnimationFrame(frame);
+}
+sync(true);ct=null;{const [p,t,f]=camPreset();cam.position.set(...p);ctl.target.set(...t);scene.fog.near=f[0];scene.fog.far=f[1];}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

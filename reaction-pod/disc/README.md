@@ -3,13 +3,78 @@
 Stronger alternatives to Light Stick v3: the same electronics in a flat shape, so nothing acts as a lever.
 These are concept mock-ups: true sizes, checked for clashes, but no print splits, joints or strip channels yet.
 
-## Saucer ring (current)
+## Bevel halo (current)
+
+![The bevel halo](images/bevel.png)
+
+A glowing ring 215 mm (8.5 in) across and 61 mm thick: one printed diffuser over two level turns of the strip.
+**No seams in the light, no glue, no paper, nothing to cut, all 144 LEDs.** Viewer: [`index.html`](index.html).
+
+It's a design the user sent (a strike plate, a one-piece bevel diffuser, an LED carrier and a base), with fixes
+from the light model:
+
+- **Level rows, not a spiral.** As a 2-turn spiral, the strip lights one side of the bevel about 65 % brighter than
+  the other, with a step where the ends meet. Here the bottom turn runs from 12 o'clock round, the strip climbs
+  13 mm over 24°, then the top turn runs round again. The firmware drives the 6 LEDs in the climb 1.65 times brighter.
+- **Natural PETG, not white.**
+- **A stepped bevel.** With an even 1.6 mm bevel, its inner edge is about 10 times dimmer than its outer edge.
+  Here it's 1.2 mm, with a band 2.4 mm thick from r 89 to 99 on the outside, and the striker covers the inner
+  1.5 mm. The model then puts the bevel within about ±9 % from its inner edge to its outer edge.
+- **A twist lock, and the striker locks it.** 3 lugs, a 30° clockwise twist under 45° ledges. The striker's 2 keys
+  sit in notches in the diffuser's hidden inner edge, so it can't untwist while the 4 screws are in.
+
+**To buy:** the base's steel spring (5/8 in across, 2½–3 in long). Everything else is from the stick's list:
+the strip, bank, board, sensor, switch cable, USB joint and socket, and 6 × M3 × 10 screws per ring and base.
+
+### How it works
+
+- **Base** (`bv_base`, black, one print, Ø215 × 55):
+  - a bay 158 mm across for the bank and its plugs, the board, the sensor, the switch and the USB joint;
+  - the switch's button and the charging socket through the floor (the ring's back);
+  - the carrier wall the strip winds on, rising 35 mm above the rim, and 4 screw bosses;
+  - the bayonet notches and grooves round the rim; the eye at 12 o'clock and two hinge hooks at 6 o'clock on the back.
+- **Strip** (`bv_strip`): two level turns at r 81.7, 69 LEDs each, plus 6 in the climb. Its wires go into the bay at 12 o'clock.
+- **Diffuser** (`bv_diffuser`, natural, one print, Ø215 × 40): a 1.6 mm wall, the stepped bevel at 45°, and 3 lugs inside
+  its foot. Print it bottom edge down: the bevel needs no supports.
+- **Striker** (`bv_striker`, black, Ø173 × 5) with the V raised on top, 2 keys and 4 countersunk M3 × 10 screws.
+- **The light** (light model, `kernel9.json` in the viewer):
+  - per LED, 28 % of its light leaves through the visible bevel and 13 % through the wall;
+  - one LED lights 17–27 mm of arc;
+  - face on, 128 cm² glows (r 86.5 to 107.5), plus 81 cm² round the side. The stick shows 166 cm².
+- **Spring base** (`bp_*`): as the saucer ring's, refitted. The plunger holds about 15 N at rest. Push the spring to half its
+  length on a kitchen scale: it should read about 1½ kg (3–3½ lb). A slap pushes it down 16 mm.
+- **Hung:** its centre is 240 mm below the bar and it swings at about 1 Hz. Its face tips about 9° down.
+- **Mass and filament:**
+  - about 600 g with the bank;
+  - each ring and its base: about 330 g of black PETG, 66 g of natural and 12 g of TPU;
+  - two of each: about 660 g of black, 130 g of natural and 25 g of TPU.
+- **Prints:** the base, the diffuser and the striker; for the spring base, the frame, the plunger, the pin, 3 stakes and 2 TPU bumpers. The base and the diffuser are each 215 mm across,
+  so they fit the 220 mm bed with little to spare.
+
+### Files
+
+- `bevel.scad`: the CAD. Set `part` to a name in its dispatch list; `info` echoes the derived sizes.
+- `../tools/build_bevel.py`: exports `mesh/bv_*.json` and `mesh/bp_*.json` for the viewer, and runs the checks:
+  - clashes: on its own, as the diffuser drops on, hung, and on the base both resting and slapped flat;
+  - whether the lugs hold the diffuser down, and whether the striker's keys stop it untwisting;
+  - the plunger's contact and the spring's force;
+  - print sizes, with each part turned to its smallest footprint;
+  - filament by colour, the glowing area, and the swing.
+
+### Before printing it for real
+
+1. Print the diffuser first (66 g of natural). Wind the strip round anything about 16 cm across, stand the diffuser
+   over it and switch on. Check how even the bevel is, and whether the climb at 12 o'clock shows.
+2. Test the spring in the printed cylinder and plunger.
+3. Then add clips for the strip's edges and the cables, and a cradle for the bank.
+
+## Saucer ring
 
 ![The saucer ring](images/saucer.png)
 
 The wide ring with a bought face: a **12 in clear vinyl plant saucer, upside down**. One piece, so there are no
 seams where it glows, and vinyl bends instead of cracking. Everything printed sits behind it. **No glue.**
-305 mm across and 36 mm thick, with a glowing face 58 mm wide. Viewer: [`index.html`](index.html).
+305 mm across and 36 mm thick, with a glowing face 58 mm wide. Viewer: [`saucer.html`](saucer.html).
 
 **To buy:** one saucer per ring, about $2.24
 ([Mainstays 12 in clear saucer, Walmart](https://www.walmart.com/ip/Mainstays-12-Clear-Heavy-Duty-Plastic-Circular-Plant-Saucer/443001877)),
