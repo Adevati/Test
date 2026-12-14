@@ -28,7 +28,7 @@ GATE = os.path.join(ROOT, "gate", "stl", "print")
 SHELL = ["bv_base", "bv_diffuser", "bv_striker", "bv_feet", "bv_clamp"]
 INSIDE = ["bv_strip", "bv_bank", "bv_plug", "bv_joint", "bv_board", "bv_imu", "bv_switch", "bv_socket"]
 RING = SHELL + INSIDE
-ALT = ["bv_diffuser_tpu", "bv_m11", "bv_foot", "bv_v"]
+ALT = ["bv_diffuser_tpu", "bv_foot", "bv_v"]
 RIG = ["rig_loop", "rig_carabiner"]
 CHECK_ONLY = ["bv_diffuser_in", "bv_striker_print", "bv_clamp_print"]
 PARTS = RING + ALT + RIG + CHECK_ONLY
@@ -40,6 +40,7 @@ CARABINER_Z = -109.7              # bar coordinates: where the eye's top edge re
 GLOW = (86.5, 107.5)              # face on: from the striker's edge to the diffuser's outside
 WALL = (0.0, 12.0)                # the diffuser's wall glows from the base's top to the bevel
 R_RIM, LIP_R, R_BI = 105.6, 104.0, 83.0
+BANK_P, BANK, PLUG_C = (-26, -6), (84, 53.2, 26), (26, 12, 7)   # as bevel.scad
 FOOT_BOTTOM, Z_BK = -32.0, -20.0
 EXPECTED = set()
 
@@ -60,8 +61,7 @@ PRINT = {"bv_base": ("base.stl", "black PETG, back down"),
          "bv_diffuser": ("diffuser_petg.stl", "natural PETG, bottom edge down"),
          "bv_diffuser_tpu": ("diffuser_tpu.stl", "translucent TPU, bottom edge down"),
          "bv_foot": ("foot.stl", "TPU, pad down, x4 per ring"),
-         "bv_clamp_print": ("switch_clamp.stl", "black PETG, bar down"),
-         "bv_m11": ("m11_adapter.stl", "black PETG, flange down (only for an M11 socket)")}
+         "bv_clamp_print": ("switch_clamp.stl", "black PETG, bar down")}
 
 
 def run(p):
@@ -139,8 +139,6 @@ def main():
     Q = dict(P)
     Q["bv_diffuser"] = P["bv_diffuser_tpu"]
     bad += clashes(Q, ["bv_base", "bv_diffuser", "bv_striker", "bv_strip"], "TPU diffuser")
-    Q = {"bv_base": P["bv_base"], "bv_m11": P["bv_m11"]}
-    bad += clashes(Q, ["bv_base", "bv_m11"], "M11 adapter")
     Q = {"bv_base": P["bv_base"], "bv_strip": P["bv_strip"]}
     for dz in [0.0, 10.0, 20.0, 30.0, 40.0]:                                       # the PETG diffuser on the way down
         Q["bv_diffuser"] = moved(P["bv_diffuser_in"], dz)
@@ -168,7 +166,7 @@ def main():
         print("  the seat: DOES NOT CATCH the bevel")
         bad += 1
     # the feet: the lowest points, with room to squash
-    low = min(P[n].bounds[0, 2] for n in ["bv_base", "bv_socket", "bv_m11"])
+    low = min(P[n].bounds[0, 2] for n in ["bv_base", "bv_socket"])
     fb = P["bv_feet"].bounds[0, 2]
     print(f"  the feet: the ring stands on them at z {fb:.1f}; everything else is {low - fb:.1f} mm higher"
           f" (the back, the socket's flange, the eye), so they can squash 5 mm and more")
@@ -178,6 +176,15 @@ def main():
     rib = P["bv_striker"].bounds[0, 2]
     print(f"  the striker's ribs end {rib - top:.1f} mm above the tallest thing in the bay (the bank and the USB joint on it)")
     bad += rib - top < 3
+    # the charging socket's 15 cm cable: from the back of its thread to the tail of its plug in the bank
+    sb = P["bv_socket"].bounds
+    s_top = np.array([(sb[0, 0] + sb[1, 0]) / 2, (sb[0, 1] + sb[1, 1]) / 2, sb[1, 2]])
+    tail = np.array([BANK_P[0] - PLUG_C[0], BANK_P[1] + BANK[1] / 2 - 10, -17.6 + BANK[2] / 2])
+    reach = np.linalg.norm(tail - s_top) + 10        # plus a bend at each end
+    wire = 150 - 30 - 15                             # the cable less its plug and the socket
+    print(f"  the charging socket's cable: {reach:.0f} mm from the socket to its plug's tail, {wire} mm of wire,"
+          f" so about {wire - reach:.0f} mm spare to fold beside the plugs")
+    bad += wire - reach < 15
     # hung: find where the eye's top edge rests on the carabiner, then check
     global CARABINER_Z
     lo = None

@@ -24,7 +24,6 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
   - `diffuser_petg.stl`: natural PETG;
   - or `diffuser_tpu.stl`: translucent TPU.
 - `foot.stl` × 4: TPU.
-- `m11_adapter.stl`: black PETG, **only** if your USB-C socket is the small kind with an 11 mm thread.
 
 **Bought:** the same parts as one stick ([shopping list](../stick3/SHOPPING.md)).
 - The strip (1 m, 144 LEDs).
@@ -32,7 +31,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - The Mini Sparkle Motion board (6314) and the LSM6DSOX sensor (4438) with its STEMMA QT cable.
 - The switch cable, and the short USB-A to USB-C cable.
 - A JST SM pigtail.
-- The USB-C charging socket (4218).
+- Your USB-C charging socket: the small panel socket with an M11 thread, an 18 mm flange, a dust cap and a 15 cm cable. They came as a pair, one per ring.
 - 6 × M3 × 10 screws: 4 hold the striker, 2 hold the switch clamp. Two rings use 12 of the 14 on the list.
 - 2 small zip ties for the bank strap.
 
@@ -47,22 +46,19 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 
 They give each board's outline, its holes and where every part sits, the ESP32 module on the underside included. The mounts' hooks and latches only touch the boards where nothing is mounted.
 
-### Two things to check before you print
+### One thing to check before you print the clamp
 
-1. **The switch box's height.** Lay it on the table and measure from the table to its top.
-   - The clamp is drawn for **12 mm** (`SWBOX` in `bevel.scad`: 51 × 19 × 12).
-   - Up to 1 mm lower is fine: the clamp's screws pull it down.
-   - Any other height: change `SWBOX`'s last number and export `bv_clamp_print` again. Only the clamp changes, so you can print the base now.
-   - The box lies face down over a 30 × 12 mm hole. Its button must be inside that hole: if yours is bigger or off-centre, measure where it is.
-2. **Which charging socket you have.**
-   - Adafruit's 4218 (a round socket with a big nut): it fits the base's 22.2 mm hole as it is.
-   - A small socket with an 11 mm thread: print `m11_adapter.stl` too. It fills the hole.
+**The switch box's height.** Lay it on the table and measure from the table to its top.
+- The clamp is drawn for **12 mm** (`SWBOX` in `bevel.scad`: 51 × 19 × 12).
+- Up to 1 mm lower is fine: the clamp's screws pull it down.
+- Any other height: change `SWBOX`'s last number and export `bv_clamp_print` again. Only the clamp changes, so you can print the base now.
+- The box lies face down over a 30 × 12 mm hole. Its button must be inside that hole: if yours is bigger or off-centre, measure where it is.
 
 ### Filament: two rings and the timing gate
 
 Weigh your spools before you start: these totals leave little to spare on the black.
 - **Black PETG: about 767 g of your 1 kg,** so about 233 g spare.
-  - Rings: the base, 182 g; the striker, 116 g; the clamp, 2 g. Two of each: 600 g.
+  - Rings: the base, 183 g; the striker, 116 g; the clamp, 2 g. Two of each: 600 g.
   - Gate: 2 grids, 160 g; the grid test, 7 g.
 - **Natural PETG: about 339 g of your 1 kg.**
   - Two PETG diffusers, 68 g each.
@@ -104,7 +100,7 @@ Weigh your spools before you start: these totals leave little to spare on the bl
 **The parts:**
 - **Base** (`base.stl`), black PETG, back down as the file stands.
   - 3 walls, 15 % gyroid.
-  - 215 × 215 × 57 mm, about 182 g. The longest print.
+  - 215 × 215 × 57 mm, about 183 g. The longest print.
 - **Striker** (`striker.stl`), black PETG, face down (ribs up).
   - 4 walls, 40 % infill, so the plate and its ribs are stiff.
   - 173 × 173 × 17 mm, about 116 g.
@@ -119,11 +115,10 @@ Weigh your spools before you start: these totals leave little to spare on the bl
   - Too hard? Reprint at 10 %. Too soft? 20 %.
   - Print all 4 on one plate, about 3 g each.
 - **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %.
-- **M11 adapter** (`m11_adapter.stl`), only if needed. Black PETG, flange down.
 
 ### Assembly
 
-**Tools:** a Phillips screwdriver, a small flat screwdriver for the screw terminals, side cutters, and a wrench or pliers for the socket's nut.
+**Tools:** a Phillips screwdriver, a small flat screwdriver for the screw terminals, side cutters, and a 14 mm wrench or pliers for the socket's nut.
 
 Do the board's bench test first, on the table ([stick guide, step 2](../stick3/README.md#2-bench-test-the-day-the-parts-arrive)). Then upload the ring firmware ([Firmware](#firmware)).
 
@@ -132,10 +127,10 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    - The slit down the barb lets it squeeze through.
    - Pull it out with a firm tug if you need to.
 2. **Charging socket.**
-   - Take its nut off.
-   - Push it through the round hole in the back from outside, so its flange sits flush.
-   - Tighten the nut on the inside, on the socket's boss.
-   - For an M11 socket: put the adapter into the hole from outside first, then the socket through the adapter.
+   - Take its nut off. If its dust cap's strap ends in a ring, slip the ring over the thread, up against the flange.
+   - From the back, push the socket through the 11 mm hole in the middle of the 24 mm round pocket (not one of the 4 smaller foot holes). Its flange sits in the pocket, flush with the back.
+   - Turn it so the dust cap's strap lies flat, then tighten the nut on the inside, on the socket's boss. Firm, not hard: it's plastic.
+   - Leave its plug loose for now (step 7).
 3. **Strip.** Look at the base from the front, eye at 12 o'clock.
    1. Start at the **slot just left of 12 o'clock**, near the bottom of the wall. Push the strip's input plug and its spare wires through the slot into the bay.
    2. Peel the backing off as you go. Stick the strip to the wall, LEDs facing out, **with its lower edge on the ledge** at the bottom of the wall.
@@ -159,11 +154,13 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    2. Lay the clamp over it and screw it to its 2 posts with 2 M3 × 10 screws. Snug, not tight.
    3. From the back, press the button through the slot to check it clicks.
 7. **Bank.**
-   1. Plug the switch cable's USB-A plug and the socket's USB-C plug into the bank's ports.
+   1. Plug the switch cable's USB-A plug and the socket's USB-C plug into the bank's ports. The socket sits just past the plugs' ends, so its 15 cm cable reaches with about 8 cm spare: fold that in a loop beside the plugs.
    2. Lay the bank flat in its corral, **ports toward the board**.
    3. Plug the short USB-A to USB-C cable into the switch cable's socket (this is the USB joint), and its C end into the board.
    4. Lay the joint on top of the bank. Thread a zip tie through each of the 2 anchors, one at the bank's top edge and one at its bottom edge. Join them over the bank and the joint, and pull snug.
-8. **Test.** Press the switch on (through the back). The ring should breathe at 12 o'clock. Switch off.
+8. **Test.**
+   - Press the switch on (through the back). The ring should breathe at 12 o'clock. Switch off.
+   - Plug a USB-C charger into the socket on the back. The bank's lights should show it charging.
 9. **Diffuser.**
    - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise** until it stops.
    - **TPU:** line its seam up with 12 o'clock and press the lip over the rim, working round.
@@ -204,7 +201,7 @@ The thresholds come from a model, not a real ring: **check them on the first rin
 - **Base** (black, one print):
   - The carrier wall in the middle carries the strip: two level turns at r 81.7, with a ledge under the first.
   - At its top, a 45° seat that the diffuser's hidden inner edge rests on. A slap on the bevel can't bend the diffuser: the seat takes it after 0.3 mm.
-  - The bay inside holds the bank in a corral, the board and the sensor on snap-in mounts, the switch box face down under its clamp, and the charging socket in the back.
+  - The bay inside holds the bank in a corral, the board and the sensor on snap-in mounts, the switch box face down under its clamp, and the charging socket just past the bank's plugs, its flange in a pocket in the back.
   - The striker's ribs stop the bank lifting out of its corral, with 7 mm to spare.
 - **Strip:** 69 LEDs a turn, plus 6 in the climb at 12 o'clock. Level turns, not a spiral: as a spiral, one side of the bevel came out about 65 % brighter. The firmware drives the climb's 6 LEDs 1.65 times brighter.
 - **Diffuser:** a 1.6 mm wall, and a 45° bevel with a raised band from r 89 to 99 (2.4 mm thick, the rest 1.2 mm). The band evens the glow across the bevel's width.
@@ -213,12 +210,12 @@ The thresholds come from a model, not a real ring: **check them on the first rin
   - One LED lights 17–27 mm of arc, so the two turns blend into one even ring.
 - **Striker:** 173 mm across, ribbed underneath (12 mm deep), 2 keys and 4 screws. It covers the bevel's inner 3.5 mm.
 - **Feet:** 26 mm pads, 12 mm tall, at 45° between the clock points. The ring stands 12 mm off the floor on them.
-- **Hung:** its centre is 236 mm below the bar. It swings at about 1 Hz, and its face tips about 10° down.
+- **Hung:** its centre is 235 mm below the bar. It swings at about 1 Hz, and its face tips about 10° down.
 
 ### Files
 
 - `bevel.scad`: the CAD. Set `part` to a name in its dispatch list; `info` echoes the derived sizes.
-  - The parts that change with what you buy are at the top: `SWBOX` (the switch box), `C_SOCK` (the socket), `MSM` and `IMU` (the boards).
+  - The parts that change with what you buy are at the top: `SWBOX` (the switch box), `C_SOCK` and `SOCK` (the socket), `MSM` and `IMU` (the boards).
 - [`../tools/build_bevel.py`](../tools/build_bevel.py): exports `mesh/bv_*.json` for the viewer and `stl/print/*.stl`, and runs the checks:
   - clashes: assembled with each diffuser, as the diffuser drops on, and hung;
   - whether the lugs and the TPU lip hold the diffuser down, and whether the striker's keys lock it;

@@ -37,6 +37,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
   - The charging socket on the back of the hilt. Its plug goes into the power bank, so you charge the stick with your USB-C laptop charger without opening it.
   - It fits a 21.5–27 mm hole in a panel up to 16 mm thick ([Core Electronics](https://core-electronics.com.au/usb-c-round-panel-mount-extension-cable-30cm.html)). The hilt's hole is 22.2 mm.
   - **Optional, but worth it.** Without it you charge by taking the dish off (4 screws) and plugging the charger into the bank from below, every time.
+  - **You bought a different one:** a 2-pack of small panel sockets with an M11 thread and a 15 cm cable. The halo ring's base is made for those. The stick's hilt hole is sized for the 4218, so it would need changing for them.
 - Shipping: about $10.
 
 **Adafruit: about $76 with shipping,** or $96 with the charging sockets.

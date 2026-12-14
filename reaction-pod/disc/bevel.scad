@@ -6,7 +6,7 @@
 //    - the base (black): one print, back down. The carrier wall in the middle carries the strip (two level
 //      turns, LEDs facing out) and, at its top, a 45 degree seat that the bevel's hidden inner edge rests on.
 //      The bay inside it holds the bank, the board and the sensor (both snap in, sized from Adafruit's own
-//      PCB files), the switch box and the charging socket. 4 holes in the back take the feet.
+//      PCB files), the switch box and the USB-C charging socket. 4 holes in the back take the feet.
 //    - the diffuser, either one: natural PETG (3 lugs, drop on and twist 30 degrees, like a jar lid) or
 //      translucent TPU (a lip all round that snaps over the base's rim). One piece each, so no seams in the light.
 //    - the striker (black): 173 mm across, ribbed underneath so it doesn't flex, 4 M3 x 10 screws.
@@ -15,7 +15,6 @@
 //      hard floor. That movement is what the motion sensor feels.
 //    - the switch clamp (any colour): a small bar and 2 M3 x 10 screws that hold the switch box face down
 //      over a hole in the floor. Reprint it to suit your switch box; the base doesn't change.
-//    - an adapter ring, only for a small (M11) USB-C socket. The base's hole fits Adafruit's 4218.
 //  The light goes straight from the LEDs to the diffuser: no light box, no reflector. The strip's two turns
 //  are level, not a spiral: at 12 o'clock it climbs one row. The bevel has a raised band (2.4 mm, the
 //  rest 1.2 mm) that evens the glow across its width (light model: within about +-9 %).
@@ -44,7 +43,7 @@ function polar(r, a) = [r * cos(a), r * sin(a)];
 // ---------------------------------------------------------------- bought parts
 BANK   = [84, 53.2, 26];     // INIU P50, lying flat; its ports on the -x end
 PLUG_A = [32, 20, 11.5];     // the switch cable's USB-A plug, in the bank
-PLUG_C = [26, 12, 7];        // the charging socket's USB-C plug, in the bank
+PLUG_C = [26, 12, 7];        // the charging socket's USB-C plug, in the bank (30 mm long, 4 mm of it in the port)
 SWBOX  = [51, 19, 12];       // the switch box (measure yours: length, width, height). Its button faces the back.
 SW_HOLE = [30, 12];          // the hole in the floor that you press the button through
 STRIP_W = 12;
@@ -102,7 +101,11 @@ IMU_P  = [-10, 52];          // the sensor, at 12 o'clock above the bank
 C_SW   = [-4, -47];          // the switch box's centre, face down on the floor
 C_CLAMP = [[-4, -67], [-4, -27]];   // the switch clamp's 2 screws
 CLAMP_B = 8;                 // the clamp's bosses: height above the floor
-C_SOCK = [46, -30];          // the USB-C charging socket (Adafruit 4218: 22.2 mm hole, its flange flush)
+// the USB-C charging socket: a panel socket with an M11 x 1.0 thread, an 18 mm flange, a 14 mm nut 3 mm thick and
+// a 15 cm cable to a USB-C plug. Beside the bank's ports, so that short cable reaches the bank with slack to spare.
+C_SOCK = [-66, 12];
+SOCK   = [11.4, 24, 3, 4];   // its hole; the pocket in the back its flange sits in (diameter, depth); the panel there
+SOCK_Z = Z_BK + SOCK[2] + SOCK[3];   // the top of the socket's boss, where the nut sits: z -13
 STRAP  = [40, [-9.6, 50.8]]; // the bank strap's two anchors: x, ys
 MSM_SO = 5;                  // the board's standoffs (its ESP32 module hangs under it)
 IMU_SO = 4;                  // the sensor's standoffs
@@ -171,7 +174,7 @@ module bv_base() difference() {
         for (a = BOSS[2]) translate(concat(polar(BOSS[0], a), [Z_FL - E])) cylinder(d = BOSS[1], h = Z_CT - Z_FL + E);
         // the ledge the strip's bottom turn rests on, so it winds level
         rotate_extrude($fn = 720) polygon([[R_CS - E, -E], [R_CS + LEDGE, -E], [R_CS + LEDGE, ROWS[0] - 0.2], [R_CS - E, ROWS[0] - 0.2]]);
-        translate(concat(C_SOCK, [Z_FL - E])) cylinder(d = 34, h = 3.6);           // the socket's boss
+        translate(concat(C_SOCK, [Z_FL - E])) cylinder(d = SOCK[1] + 4, h = SOCK_Z - Z_FL + E);   // the socket's boss, over its pocket
         for (p = C_CLAMP) translate(concat(p, [Z_FL - E])) cylinder(d = 9, h = CLAMP_B + E);
         bv_eye_tab();
         corral();
@@ -186,8 +189,8 @@ module bv_base() difference() {
     for (a = LUG[2]) rotate(a + TWIST - LUG[1] / 2 - 2.13) rotate_extrude(angle = LUG[1] + 4.03, $fn = 720)
         translate([LUG[0] - 0.3, Z_DB - E]) square([5, -Z_DB + 1]);
     for (a = BOSS[2]) translate(concat(polar(BOSS[0], a), [Z_CT - 14])) cylinder(d = 2.5, h = 15);
-    // the charging socket: its flange flush in the back
-    translate(concat(C_SOCK, [Z_BK - 1])) { cylinder(d = 27.4, h = 2.6 + 1); cylinder(d = 22.2, h = 10); }
+    // the charging socket: its flange in a pocket in the back, flush; the thread through a 4 mm panel
+    translate(concat(C_SOCK, [Z_BK - 1])) { cylinder(d = SOCK[1], h = SOCK[2] + 1); cylinder(d = SOCK[0], h = 30); }
     // the switch: you press its button through this hole; the box lies face down over it
     translate(concat(C_SW, [0])) rbox(SW_HOLE[0], SW_HOLE[1], 3, Z_BK - 1, Z_FL + 1);
     for (p = C_CLAMP) translate(concat(p, [Z_FL])) cylinder(d = 2.5, h = CLAMP_B + 1);
@@ -276,11 +279,6 @@ module bv_clamp() let(z = Z_FL + SWBOX[2], L = C_CLAMP[1][1] - C_CLAMP[0][1]) di
     }
 }
 module bv_clamp_print() translate([0, 0, Z_FL + SWBOX[2] + 3]) rotate([180, 0, 0]) bv_clamp();
-// for an M11 (11 mm hole) USB-C socket instead of Adafruit's 4218: this ring fills the 22.2 mm hole
-module bv_m11() translate(concat(C_SOCK, [0])) difference() {
-    union() { translate([0, 0, Z_BK]) cylinder(d = 27, h = 2.5); translate([0, 0, Z_BK]) cylinder(d = 21.9, h = 6); }
-    translate([0, 0, Z_BK - 1]) cylinder(d = 11.3, h = 10);
-}
 // the strip: the bottom turn from 98 deg round to 74, the climb, the top turn from 98 round to 74
 function strip_at(u) =    // u along the strip, 0..1: [angle, bottom edge]
     let(L = 1000, l1 = (360 - (JOG[1] - JOG[0])) / 360, rs = R_CS + 0.25, len1 = l1 * 2 * PI * rs, lj = L - 2 * len1, s = u * L)
@@ -324,9 +322,9 @@ module bv_switch() translate(concat(C_SW, [0])) {
     for (s = [-1, 1]) translate([s * (SWBOX[0] / 2 + 6), 0, Z_FL + SWBOX[2] / 2]) rotate([0, 90, 0]) cylinder(d = 4, h = 12, center = true);
 }
 module bv_socket() translate(concat(C_SOCK, [0])) {
-    translate([0, 0, Z_BK]) cylinder(d = 27, h = 2.5);
-    translate([0, 0, Z_FL + 3.6]) cylinder(d = 29.5, h = 3, $fn = 6);
-    translate([0, 0, Z_BK + 2.5]) cylinder(d = 20, h = 16);
+    translate([0, 0, Z_BK]) cylinder(d = 18, h = SOCK[2]);                  // the flange, in its pocket
+    translate([0, 0, Z_BK + SOCK[2]]) cylinder(d = 11, h = 12);             // the thread
+    translate([0, 0, SOCK_Z]) cylinder(d = 14 / cos(30), h = 3, $fn = 6);  // the nut
 }
 
 // ===================================================================== dispatch
@@ -341,7 +339,6 @@ if (part == "bv_foot")          bv_foot();
 if (part == "bv_feet")          bv_feet();
 if (part == "bv_clamp")         bv_clamp();
 if (part == "bv_clamp_print")   bv_clamp_print();
-if (part == "bv_m11")           bv_m11();
 if (part == "bv_strip")         bv_strip();
 if (part == "bv_bank")          bv_bank();
 if (part == "bv_plug")          bv_plug();
