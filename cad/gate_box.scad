@@ -247,6 +247,13 @@ module preview() {
     color("#333") translate(b0 + [6, y - 1.27, -2.5]) cube([15 * 2.54, 2.54, 2.5]);
 }
 
+// lid on, with the bank: for sensor_box.scad's size comparison
+module gate_box_closed() {
+  color("#e8e4d8") body();
+  color("#d8d2c0") lid_assembled();
+  color("#222") translate([wall, slot_y0 + bank_ct / 2, floor_t]) cube([bank[0], bank[1], bank[2]]);
+}
+
 if (part == "body") body();
 else if (part == "lid") lid_print();
 else if (part == "cradle") cradle();
