@@ -91,7 +91,7 @@ The full list, with Amazon links, is in the [shopping list](../stick/SHOPPING.md
 - A **power bank with a USB-A port rated 5 V ⎓ 3 A** (see [Power](#power)).
 
 **Printing**
-- About 167 g of black PETG for the 2 grids and the grid test, and about 200 g of natural PETG for the 2 backs, the box and the lid.
+- About 174 g of black PETG for the 2 grids and the grid test, and about 285 g of natural PETG for the 2 backs, the box and the lid.
   - Only the grids need to be black: their louvers shade the LEDs. The rest can be any PETG: natural, white or black.
 
 ---
@@ -119,14 +119,18 @@ All the files are in [`stl/print/`](stl/print), in print orientation. **None nee
 - **`grid.stl` × 2, black PETG,** face down.
   - **3 walls.** The louvers are 1.2 mm thick, so they print as solid walls.
   - 15 % infill (only the bezel has any).
-  - Print them one at a time, or both if they fit side by side.
+  - Print them one at a time, or both if they fit side by side. About 83 g and 3 h each.
 - **`back.stl` × 2, natural PETG** (or any colour), plate down with the two ears up.
   - 3 walls, 25 % infill.
   - The pole hole in each ear has a pointed top so it prints without supports. That's on purpose.
+  - About 85 g and 3 h each.
 - **`box.stl`, natural PETG** (or any colour), standing on its floor.
   - 3 walls, 20 % infill.
   - A light colour stays cooler in the sun: natural or white. Black works too.
-- **`lid.stl`, natural PETG** (or any colour), top face down. 3 walls, 20 % infill.
+  - About 106 g and 3½ h.
+- **`lid.stl`, natural PETG** (or any colour), top face down. 3 walls, 20 % infill. About 9 g and 20 minutes.
+
+**All of it: about 16 h of printing.** The grid test takes about 20 minutes and 8 g. The times are the slicer's estimates on the Adventurer 5M; Orca shows its own when you slice.
 
 **The right-hand grid and back are the same files as the left.** You turn them upside down when you put the board together.
 

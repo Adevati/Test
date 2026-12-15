@@ -56,15 +56,16 @@ They give each board's outline, its holes and where every part sits, the ESP32 m
 
 ### Filament: two rings and the timing gate
 
-Weigh your spools before you start: these totals leave little to spare on the black.
-- **Black PETG: about 767 g of your 1 kg,** so about 233 g spare.
-  - Rings: the base, 183 g; the striker, 116 g; the clamp, 2 g. Two of each: 600 g.
-  - Gate: 2 grids, 160 g; the grid test, 7 g.
-- **Natural PETG: about 339 g of your 1 kg.**
-  - Two PETG diffusers, 68 g each.
-  - Gate: the 2 backs, the box and the lid, about 200 g. They print fine in natural instead of white or black. Only the grids, with their louvers, need to be black.
-- **TPU: about 24 g** for 8 feet, plus **138 g** for two TPU diffusers if you choose them.
-- These counts use the infill settings below. A ring weighs about 630 g with everything in it.
+Weigh your spools before you start: the black is the tight one. These grams come from slicing every part with the settings below.
+- **Black PETG: about 848 g of your 1 kg,** so about 150 g spare.
+  - Rings: the base, 227 g; the striker, 108 g; the clamp, 2 g. Two of each: 674 g.
+  - Gate: 2 grids, 166 g; the grid test, 8 g.
+  - Short on black? Print the gate's grid test in natural, or skip it.
+- **Natural PETG: about 420 g of your 1 kg.**
+  - Two PETG diffusers, 67 g each.
+  - Gate: the 2 backs, the box and the lid, about 285 g. They print fine in natural instead of white or black. Only the grids, with their louvers, need to be black.
+- **TPU: about 26 g** for 8 feet, plus **140 g** for two TPU diffusers if you choose them.
+- Keep to the infill below: at 15 % the base alone takes 242 g, and the black gets too tight. A ring weighs about 670 g with everything in it.
 
 ### Which diffuser?
 
@@ -85,7 +86,8 @@ Weigh your spools before you start: these totals leave little to spare on the bl
 
 **The base and the diffusers are 215 mm across on a 220 mm plate.**
 - Put each one alone in the middle of the plate.
-- Set **Skirt loops to 0** and **Brim type to none** (Others tab). A skirt would run off the plate.
+- **Skirt loops 0** and **Brim type none** (Others tab). A skirt would run off the plate. Orca's AD5M process profile already has both: just check.
+- Start from Orca's **0.20mm Standard @Flashforge AD5M 0.4 Nozzle** process. Its infill pattern is crosshatch: change it to **gyroid** where a part below says so.
 
 **PETG:** your stick settings.
 - 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate.
@@ -99,22 +101,28 @@ Weigh your spools before you start: these totals leave little to spare on the bl
 
 **The parts:**
 - **Base** (`base.stl`), black PETG, back down as the file stands.
-  - 3 walls, 15 % gyroid.
-  - 215 × 215 × 57 mm, about 183 g. The longest print.
+  - **3 walls, 10 % gyroid.** The bay's walls and ribs are thin, so they print as solid walls anyway: the infill only fills the floor.
+  - 215 × 215 × 57 mm, about 227 g. **About 7 h:** the longest print.
 - **Striker** (`striker.stl`), black PETG, face down (ribs up).
-  - 4 walls, 40 % infill, so the plate and its ribs are stiff.
-  - 173 × 173 × 17 mm, about 116 g.
+  - **3 walls, 20 % gyroid.** The ribs make it stiff. More infill adds weight, not stiffness.
+  - 173 × 173 × 17 mm, about 108 g. **About 3½ h.**
   - The V is sunk 0.6 mm into the face. Printed face down, the layer above it bridges over it: that's fine.
 - **PETG diffuser** (`diffuser_petg.stl`), natural PETG, bottom edge down as the file stands.
   - **6 walls and 100 % infill:** solid plastic everywhere, so no infill pattern shows in the light.
   - **Seam position: Back** (Quality tab), and don't turn the part on the plate. The seam then lands at 12 o'clock, where the strip's climb is anyway.
-  - 215 × 215 × 43 mm, about 68 g.
-- **TPU diffuser** (`diffuser_tpu.stl`), TPU, bottom edge down. The same settings as the PETG one. Several hours: TPU is slow.
+  - 215 × 215 × 43 mm, about 67 g. **About 1 h 40 m.**
+- **TPU diffuser** (`diffuser_tpu.stl`), TPU, bottom edge down. The same settings as the PETG one. About 70 g and **about 4 h 40 m:** TPU is slow.
 - **Feet** (`foot.stl` × 4), TPU, pad down as the file stands.
   - **2 walls, 15 % gyroid**, so they squash.
   - Too hard? Reprint at 10 %. Too soft? 20 %.
-  - Print all 4 on one plate, about 3 g each.
-- **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %.
+  - Print all 4 on one plate, about 3 g each. **About 1 h** for the 4.
+- **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %. About 7 minutes.
+
+**How long it all takes** (the slicer's estimates; Orca shows its own when you slice, and the printer usually runs a little longer):
+- One ring with the PETG diffuser: about 13 h. Two rings: about 26 h.
+- With TPU diffusers instead: add about 3 h a ring.
+- The gate: about 16 h (see [gate/README.md](../gate/README.md#printing)).
+- **Print the PETG diffuser first.** It takes 1 h 40 m and only natural PETG, and you can hold it over a lit strip to see the glow before you spend 10 h of black on a base and striker.
 
 ### Assembly
 
@@ -210,7 +218,7 @@ The thresholds come from a model, not a real ring: **check them on the first rin
   - One LED lights 17–27 mm of arc, so the two turns blend into one even ring.
 - **Striker:** 173 mm across, ribbed underneath (12 mm deep), 2 keys and 4 screws. It covers the bevel's inner 3.5 mm.
 - **Feet:** 26 mm pads, 12 mm tall, at 45° between the clock points. The ring stands 12 mm off the floor on them.
-- **Hung:** its centre is 235 mm below the bar. It swings at about 1 Hz, and its face tips about 10° down.
+- **Hung:** its centre is 234 mm below the bar. It swings at about 1 Hz, and its face tips about 10° down.
 
 ### Files
 

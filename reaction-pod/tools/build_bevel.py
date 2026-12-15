@@ -46,13 +46,19 @@ EXPECTED = set()
 
 PETG, TPU = 1.27e-3, 1.21e-3
 # part: (density, infill, colour, how many for two rings)
-MASS = {"bv_base": (PETG, 0.15, "black", 2), "bv_striker": (PETG, 0.4, "black", 2), "bv_clamp": (PETG, 0.4, "black", 2),
+MASS = {"bv_base": (PETG, 0.10, "black", 2), "bv_striker": (PETG, 0.2, "black", 2), "bv_clamp": (PETG, 0.4, "black", 2),
         "bv_diffuser": (PETG, 1, "natural", 2), "bv_diffuser_tpu": (TPU, 1, "TPU", 2), "bv_foot": (TPU, 0.15, "TPU", 8)}
 # the timing gate's prints (gate/README.md): file: (infill, colour, how many). The louvers must be black;
 # the backs, box and lid can be natural.
 GATE_PARTS = {"grid": (0.15, "black", 2), "grid_test": (0.15, "black", 1), "back": (0.25, "natural", 2),
               "box": (0.2, "natural", 1), "lid": (0.2, "natural", 1)}
 SPOOL = {"black": 1000, "natural": 1000}
+# Sliced (PrusaSlicer 2.7, set to OrcaSlicer's "0.20mm Standard @Flashforge AD5M 0.4 Nozzle" speeds and
+# accelerations, Generic PETG 12 mm3/s, Generic TPU 3.5 mm3/s), with the settings in disc/README.md and
+# gate/README.md: grams and hours each. The quick estimate above came out about 25 % light for the base.
+SLICED = {"bv_base": (227, 7.0), "bv_striker": (108, 3.4), "bv_clamp": (2, 0.1), "bv_diffuser": (67, 1.6),
+          "bv_diffuser_tpu": (70, 4.6), "bv_foot": (3.3, 0.25),
+          "grid": (83, 3.0), "grid_test": (8, 0.3), "back": (85, 3.1), "box": (106, 3.4), "lid": (9, 0.3)}
 BOUGHT = {"bv_bank": 160, "bv_strip": 30, "bv_board": 5, "bv_imu": 2, "bv_switch": 15, "bv_plug": 12, "bv_socket": 15,
           "bv_joint": 10}
 # print files: part -> (file, how to print it)
@@ -209,22 +215,23 @@ def main():
         print(f"  {f:20s} {ext[0]:6.1f} x {ext[1]:6.1f} x {ext[2]:5.1f}  {'fits' if ok else 'TOO BIG'}   {how}")
         bad += not ok
 
-    print("\nFilament (printed estimate):")
+    print("\nFilament (sliced; quick estimate in brackets) and print time:")
     use = {}
     for n, (rho, inf, c, k) in MASS.items():
         w = printed_mass(P[n], rho, inf)
-        use.setdefault(c, []).append((n.split("_", 1)[1], w, k))
+        use.setdefault(c, []).append((n.split("_", 1)[1], SLICED[n], w, k))
     for f, (inf, c, k) in GATE_PARTS.items():
         w = printed_mass(trimesh.load(os.path.join(GATE, f + ".stl"), force="mesh"), PETG, inf, wall=1.2)
-        use.setdefault(c, []).append(("gate " + f, w, k))
+        use.setdefault(c, []).append(("gate " + f, SLICED[f], w, k))
     for c, items in use.items():
-        tot = sum(w * k for _, w, k in items)
-        print(f"  {c}: " + ", ".join(f"{n} {w:.0f} g x {k}" for n, w, k in items) + f"  = {tot:.0f} g", end="")
+        tot = sum(g * k for _, (g, h), w, k in items)
+        hrs = sum(h * k for _, (g, h), w, k in items)
+        print(f"  {c}: " + ", ".join(f"{n} {g:.0f} g [{w:.0f}] {h:.1f} h x {k}" for n, (g, h), w, k in items)
+              + f"  = {tot:.0f} g, {hrs:.0f} h", end="")
         print(f"  (of {SPOOL[c]} g: {SPOOL[c] - tot:.0f} g left)" if c in SPOOL else "")
         if c in SPOOL:
-            bad += tot > 0.85 * SPOOL[c]
-    one = sum(printed_mass(P[n], *MASS[n][:2]) for n in ["bv_base", "bv_striker", "bv_clamp", "bv_diffuser"]) + \
-        printed_mass(P["bv_feet"], TPU, 0.15)
+            bad += tot > 0.9 * SPOOL[c]
+    one = sum(SLICED[n][0] for n in ["bv_base", "bv_striker", "bv_clamp", "bv_diffuser"]) + 4 * SLICED["bv_foot"][0]
     print(f"  one ring weighs about {one + sum(BOUGHT.values()):.0f} g with its parts (printed {one:.0f} g); stick v3: {STICK3_G} g")
 
     print("\nThe glow:")
