@@ -79,7 +79,8 @@ hood_t   = 2;
 cr_box  = [58, 34];
 leg_h   = 28;      // board underside above the floor: room for the Dupont plugs
 fence   = 1.6;
-fence_h = 1.0;     // how far the fences rise above the board's top
+fence_h = 4.0;     // how far the fences rise above the board's top: in the stacked
+                   // box the bank above lets the board lift 4 mm at most
 pc      = 0.6;
 pad     = 3;                     // how far each support pad reaches under the board
 pad_y   = [4.0, 7.5];            // pad, measured from the board's long edge:
