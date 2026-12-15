@@ -99,7 +99,7 @@ Not in the total. The stock 0.4 mm nozzle prints all of it.
   - It replaces the Elegoo clear PETG in your old cart.
 - [ ] **TPU 95A, 1 kg (Sunlu or similar):** about $20. **You don't have it yet.**
   - The sticks' two foot rings take a few grams, and the halo rings' 8 feet about 26 g.
-  - If you might print the halo ring's TPU diffuser (about 69 g each), buy **clear or translucent** TPU: it does for the feet too.
+  - If you might print the halo ring's TPU diffuser (about 70 g each), buy **clear or translucent** TPU: it does for the feet too.
 - [ ] **A glue stick,** for the build plate.
 - [ ] *Optional:* **White PETG,** only if the glow test shows the bands more than you like. If you bought Sunlu white PETG for the gate boxes, use that for a second glow test.
 - [ ] *Optional:* **Spare 0.4 mm Adventurer 5M nozzle** ([B0D4YJM7FS](https://www.amazon.com/dp/B0D4YJM7FS)), about $10. Insurance if the year-old nozzle is partly clogged. Not 0.6 mm, not hardened.
