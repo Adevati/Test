@@ -194,6 +194,9 @@ module tripod_scene() {
   color("#333") for (i = [0 : len(pts) - 2]) hull() { translate(pts[i]) sphere(d = 3.5, $fn = 12); translate(pts[i + 1]) sphere(d = 3.5, $fn = 12); }
 }
 
+// lid on, with the bank: for flush_box.scad's size comparison
+module sensor_box_closed() { color("#e8e4d8") body(); color("#d8d2c0") lid_assembled(); }
+
 if (part == "body") body();
 else if (part == "lid") lid_print();
 else if (part == "cradle") cradle();
