@@ -201,6 +201,10 @@ module compare() {
   translate([0, 0, 0]) sensor_box_closed();
 }
 
+// lid on, with the bank: for size comparisons
+module flush_box_closed() { color("#e8e4d8") body(); color("#d8d2c0") lid_assembled();
+                            color("#222") translate([wall, bank_y, floor_t]) cube(bank); }
+
 if (part == "body") body();
 else if (part == "lid") lid_print();
 else if (part == "cradle") cradle();
