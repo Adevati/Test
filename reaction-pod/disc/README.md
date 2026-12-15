@@ -91,6 +91,7 @@ Weigh your spools before you start: the black is the tight one. These grams come
 
 **PETG:** your stick settings.
 - 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate.
+- **Glue, thin and even:** wash the plate with dish soap and warm water every few prints. Warm the bed, rub the glue stick on, then wipe it with a damp paper towel until it's an even haze with no streaks or lumps. Let it dry: purple glue turns clear. On the textured plate the stick alone goes on streaky; the damp wipe fixes that.
 
 **TPU (95A):**
 - Start from Orca's **Generic TPU** filament profile.

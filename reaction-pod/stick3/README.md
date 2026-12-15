@@ -171,6 +171,7 @@ Print these before the long parts. All four are laid out on one plate in [`test_
 ### Print settings
 
 - **PETG:** 240 °C nozzle, 70 °C bed, 0.2 mm layers, a glue stick on the plate. **Supports off.**
+  - Rub the glue on, then wipe it with a damp paper towel into a thin, even haze, with no streaks or lumps. Wash the plate with dish soap every few prints.
 - **Black parts:** 3 walls, 20 % gyroid, unless listed otherwise.
 - **Natural parts:**
   - **The blade and the cap: 5 walls, so their 2.2 mm walls are solid** and no infill pattern shows through. Give the cap **100 % infill** as well, so its top is solid too.
