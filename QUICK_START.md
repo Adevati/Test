@@ -25,6 +25,7 @@ Set aside about an hour the first time. After that, setup at the track takes 5 m
 
 - small Phillips screwdriver
 - flush cutters (side cutters)
+- super glue (gel is easiest)
 - a computer with **Chrome** or **Edge** (only once, to load the software)
 - the tablet
 - the file **`gate-timer.bin`** (in `firmware/bin/`)
@@ -112,7 +113,11 @@ The gate with the **FINISH** tape gets the **FINISH** lid.
 
 ![Step 1](docs/img/quickstart/step1.png)
 
-Press the nut into the six-sided hole in the middle of the floor. It sits flat and doesn't turn.
+1. Put 3 small dots of super glue on the nut's **outside** edges. Keep glue out of the threads.
+2. Press the nut into the six-sided hole in the middle of the floor, all the way down. It sits flat and doesn't turn.
+3. Wipe off any glue that squeezes up. Let it dry 10 minutes before you screw it onto a tripod.
+
+The glue keeps the nut from falling out when the box is upside down.
 
 ### Step 2: Sensor
 
@@ -203,6 +208,7 @@ To cancel a run, tap the clock **twice**.
 |---|---|
 | **Turn on** | Plug the USB cable into the power bank. |
 | **Turn off** | Pull the cable out of the power bank. It's safe at any time: finished times are already saved. |
+| **Your times** | They're saved inside the **FINISH** gate, not on the tablet. They stay there when it's off. Any phone or tablet on GateTimer sees them. |
 | **Charge** | Plug the charger into the bank at the back. The box stays closed. |
 | **How long it lasts** | A full bank runs a gate for about a day. |
 

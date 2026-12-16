@@ -79,8 +79,12 @@ Every window and slot has a pointed or 45° top, and the ledges and lugs have
 Do the bench test in [`firmware/README.md`](../firmware/README.md) (section 5)
 first, with the parts loose on the table. Then:
 
-1. **Nut.** Drop the ¼"-20 nut into the six-sided pocket in the square block in
-   the middle of the floor. Press it to the bottom. It should sit flat and not turn.
+1. **Nut.** Put 3 small dots of super glue (gel is easiest) on the ¼"-20 nut's outside
+   edges, keeping it out of the threads. Press it to the bottom of the six-sided pocket
+   in the square block in the middle of the floor. It should sit flat and not turn.
+   Let it dry 10 minutes before you use a tripod.
+   - The pocket is a slip fit, so without glue the nut falls out whenever the box is
+     upside down, and the tripod screw can push it up as you start the thread.
 2. **TF-Luna.** Plug its cable in. Lay the sensor in the shallow pocket on top of
    the pedestal at the front, on its long side, lenses toward the window.
    - Its cable can leave from either end or from the back: there's room on all

@@ -102,3 +102,4 @@ Remove any of these you added to a cart. The one-post scoreboard is replaced.
 - the 3D printer
 - USB chargers
 - a small Phillips screwdriver
+- super glue, to hold the tripod nut in each box
