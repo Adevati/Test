@@ -26,6 +26,7 @@ label   = "";
 explode = 0;
 cutaway = false;
 nobank  = false;
+step    = 0;       // part = "step": assembly picture 1-7 for QUICK_START.md
 
 // ---- From the fit test, as in gate_box.scad
 nut_af  = 11.6;
@@ -224,6 +225,56 @@ module preview() {
   outside();
 }
 
+// assembly pictures: everything placed so far, and this step's part lifted above its
+// place in orange
+module step_scene(n) {
+  hi = "#f08a24";
+  up = 24;
+  usbc = [b0[0] + pcb[0] - 1, cyc - 6.25, usb_z - 4];
+  color("#e8e4d8") body();
+  // 1: nut
+  color(n == 1 ? hi : "#9aa0a6") translate([nut_xy[0], nut_xy[1], nut_skin + (n == 1 ? up : 0)])
+    difference() { cylinder(d = 11.1 / cos(30), h = 5.56, $fn = 6); translate([0, 0, -1]) cylinder(d = 6.35, h = 8); }
+  // 2: sensor, lenses toward the window
+  if (n >= 2) translate([0, 0, n == 2 ? up : 0]) {
+    color(n == 2 ? hi : "#111") translate([luna_x0, cyc - luna_w / 2, ped_top]) cube([luna_d, luna_w, luna_h]);
+    color("#4a5a8a") for (dy = [-8, 8]) translate([luna_x0 + 0.01, cyc + dy, ped_top + luna_h / 2])
+      rotate([0, -90, 0]) cylinder(d = 8, h = 0.6);
+  }
+  // 3: board on its cradle, sensor wires already plugged on underneath
+  if (n >= 3) {
+    translate([0, 0, n == 3 ? up : 0]) {
+      color(n == 3 ? hi : "#e8e4d8") translate([cr_x, cr_y, floor_t]) cradle();
+      color("#1a5c2e") translate(b0) cube(pcb);
+      color("#999") translate(b0 + [can_off - 9, pcb[1] / 2 - 9, pcb[2]]) cube([18, 18, module_h]);
+    }
+    color("#555") cable([[luna_x0 + lx / 2, cyc + luna_w / 2, ped_top + 8], [luna_x0 + lx / 2, cyc + luna_w / 2 + 8, ped_top + 2],
+                         [cr_x + 14, cyc + 13, 14 + (n == 3 ? up : 0)]], d = 3);
+  }
+  // 4: USB cable into the board and out through the back slot
+  // (its loose USB-A end waits outside until step 7)
+  if (n >= 4) color(n == 4 ? hi : "#333") {
+    translate(usbc) cube([22, 12.5, 8]);
+    cable([[b0[0] + pcb[0] + 21, cyc, usb_z], [Lb - 14, cyc, usb_z - 4], [Lb - 4, cyc, cab_z + 4],
+           [Lb + 16, cyc, cab_z + 4], [Lb + 36, cyc, ledge_z + 7], n < 7 ? [Lb + 50, cyc, ledge_z + 7] : [Lb + 30, cyc, ledge_z + 7]]);
+    if (n < 7) translate([Lb + 50, cyc - 8, ledge_z + 3]) cube([30, 16, 8]);
+  }
+  // 5: power bank, ports at the back
+  if (n >= 5) translate([0, 0, n == 5 ? up + 10 : 0]) {
+    color(n == 5 ? hi : "#222") bank_part();
+    color("#777") for (dy = [-14, 0, 12]) translate([bank_x + bank[0] - 0.5, cyc + dy - 4, ledge_z + 4.5]) cube([1, 8, 5]);
+  }
+  // 6: lid and its 4 screws
+  if (n >= 6) translate([0, 0, n == 6 ? up : 0]) {
+    color(n == 6 ? hi : "#d8d2c0") lid_assembled();
+    color("#9aa0a6") for (p = lug_pts) translate([p[0], p[1], Hb + lid_t + (n == 6 ? 10 : 0)]) {
+      cylinder(d = 5.5, h = 2); translate([0, 0, -10]) cylinder(d = 3, h = 10);
+    }
+  }
+  // 7: plug the cable into the bank: on
+  if (n >= 7) color(hi) translate([bank_x + bank[0], cyc - 8, ledge_z + 3]) cube([30, 16, 8]);
+}
+
 // lid on, with the bank: for size comparisons
 module stacked_box_closed() { color("#e8e4d8") body(); color("#d8d2c0") lid_assembled(); }
 
@@ -240,6 +291,7 @@ if (part == "body") body();
 else if (part == "lid") lid_print();
 else if (part == "cradle") cradle();
 else if (part == "check") check();
+else if (part == "step") step_scene(step);
 else preview();
 
 echo(str("stacked box ", Lb, " x ", Wb, " x ", Hb + lid_t, " mm (", Wb + 2 * lug[1], " across the lugs)"));

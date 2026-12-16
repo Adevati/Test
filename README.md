@@ -2,6 +2,7 @@
 
 > **The design has changed.** The current build is **two identical gates** (start and finish) plus an **old tablet** as the scoreboard, with no soldering:
 >
+> - **Start here: simple assembly and setup guide:** [`QUICK_START.md`](QUICK_START.md) (printable: [`docs/QUICK_START.pdf`](docs/QUICK_START.pdf))
 > - **Shopping list:** [`SHOPPING.md`](SHOPPING.md)
 > - **Software, wiring, tablet setup and a bench test:** [`firmware/README.md`](firmware/README.md)
 > - **Gate boxes (print files and assembly):** [`docs/gate_box.md`](docs/gate_box.md)
