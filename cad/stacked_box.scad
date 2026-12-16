@@ -113,7 +113,13 @@ module body() {
       // corner lips that keep the bank in at the back; the ports sit between them
       for (y = [wall, Wb - wall - lip]) translate([Lb - lip_t, y, ledge_z - 0.01]) cube([lip_t, lip, Hb - ledge_z + 0.01]);
       // ledges round all four walls, flat on top, 45 degrees underneath
-      ledges();
+      // ledges, but not across the window or the cable slot: there they would hang
+      // in the air with nothing under them
+      difference() {
+        ledges();
+        translate([wall - 0.01, cyc - win[0] / 2 - 1, 0]) cube([ledge + 1, win[0] + 2, Hb]);
+        translate([Lb - lip_t - ledge - 1, cyc - cab_w / 2, 0]) cube([ledge + 1.02, cab_w, Hb]);
+      }
       // TF-Luna pedestal with a shallow pocket on top
       translate([luna_x0 - rim, cyc - ly / 2 - rim, floor_t - 0.01]) difference() {
         cube([lx + 2 * rim, ly + 2 * rim, ped_top - floor_t + rim_h + 0.01]);
