@@ -86,7 +86,9 @@ Nothing in the sketch needs editing. It compiles with no warnings on ESP32 Ardui
    - For 3–4 seconds the blue LED flickers fast while it looks for another finish gate.
    - Then it restarts and **blips twice every 2 seconds**. That's the finish gate, and its Wi-Fi is on.
 2. **Then the start gate.** It flickers for 3–4 seconds, finds the finish gate and **blips once every 2 seconds**. That's the start gate.
-3. **Label the boxes "FINISH" and "START".** They remember their jobs, so from now on you can switch them on in any order.
+3. **Then label the boxes "FINISH" (2 blips) and "START" (1 blip).** They remember their jobs, so from now on you can switch them on in any order.
+
+Label them only once both are on. A board that runs on its own after flashing makes itself the finish gate, so both may start out as finish gates. When two finish gates hear each other, the one with the higher id switches itself to start, whichever was plugged in first.
 
 To give a gate a different job later, use the tablet (Setup → Job). Or hold the ESP32's **BOOT** button for 5 seconds to make it forget its job.
 

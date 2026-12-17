@@ -82,10 +82,10 @@ Do this before anything goes in a box. Lay the boards pins-up, or on their foam.
 1. **Plug in the first gate.** Short cable from the board to its power bank.
    (Bank stays dark? Press its button once.)
    - Wait until the blue light **blips twice** every 2 seconds.
-   - This is your **FINISH** gate. Stick a piece of tape on it that says FINISH.
-2. **Plug in the second gate.**
-   - It **blips once** every 2 seconds.
-   - This is your **START** gate. Tape it: START.
+2. **Plug in the second gate.** Wait 10 seconds, then label them:
+   - The one that **blips twice** every 2 seconds is your **FINISH** gate. Stick a piece of tape on it that says FINISH.
+   - The one that **blips once** is your **START** gate. Tape it: START.
+   - The two gates decide this between them. The boards are the same, so either way is fine.
 3. **On the tablet,** join the Wi-Fi **GateTimer**. The password is **gatetimer**.
    - If it says "no internet", tap **Stay connected**.
 4. **Open the browser** and go to **192.168.4.1**. It says **READY**.
