@@ -36,7 +36,8 @@ exact positions, they line up.
 Box: 3.6 × 1.8 × 1.6 in (92 × 46 × 40 mm); 4.2 in (108 mm) long with the shelf
 and the roof. The beam comes out about ½ in (12 mm) above the tripod's head.
 
-Bank holder: 3.2 in (82 mm) tall. The bank stands about 2.7 in out of its top.
+Bank holder: 1.8 in (47 mm) tall, with windows in its walls to save plastic. The
+bank stands about 4 in out of its top.
 
 ## 1. Printing
 
@@ -59,10 +60,10 @@ the sparse infill pattern to **Rectilinear** there as well.
 |---|---|---|---|---|
 | Gate 1 | `cad/stl/drill_box_body.stl` <br> `cad/stl/drill_box_lid_start.stl` | as they come: <br> body floor down <br> lid top face down (tabs up) | **3 h 20 min** | 72 g |
 | Gate 2 | the same, with `drill_box_lid_finish.stl` | the same | **3 h 20 min** | 72 g |
-| Holders | `cad/stl/bank_holder.stl`, twice | as it comes (open end up) | **4 h 20 min** | 106 g |
+| Holders | `cad/stl/bank_holder.stl`, twice | as it comes (open end up) | **1 h 55 min** | 30 g |
 
 On its own, the body is 2 h 40 min (59 g), the lid 40 min (13 g), and one bank
-holder 2 h 10 min (53 g). The times are slicer estimates at the Adventurer 5M's
+holder 1 h (15 g). The times are slicer estimates at the Adventurer 5M's
 speeds; Orca's own figure may differ a little.
 
 The holders are optional: you can zip-tie a bank straight to a leg.
@@ -135,10 +136,12 @@ pressed in to make a dimple. A dimple keeps the bit from wandering.
    into the cable slots, on top of the cables. Put in the 4 screws and stop as
    soon as they're snug. PETG strips if you keep going.
 6. **Bank holder** (once per tripod).
-   - Thread a zip tie through each tunnel in the holder's back.
-   - Hold it against a tripod leg, near the top, the leg in its V-groove. Pull
+   - On the holder's back, two ribs each have two holes. Thread one zip tie
+     through the top hole of both ribs, and the other through the bottom holes.
+   - Hold it against a tripod leg, near the top, the leg between the ribs. Pull
      both zip ties tight round the leg and cut the tails.
-   - Drop the bank in, **ports up**.
+   - Drop the bank in, **ports up**. It lifts straight out, so take it out
+     before you fold or carry the tripod.
 7. **On:** plug the USB cable's big end into the bank.
 
 **To switch off,** pull the USB-A plug out of the bank.
@@ -176,7 +179,7 @@ and I'll send new files, or change the number yourself and run `cad/build.sh`.
 | The USB cable won't lie in its slot | `bslot`, 1st number (6) | +2 |
 | The sensor's cable won't lie in its slot | `fslot`, 1st number (8) | +2 |
 | Bank too tight or loose in its holder | `cup_in`, 1st and 2nd numbers (+2.5, +3) | +1 looser, −1 tighter |
-| Tripod leg too thick for the groove | `groove` (7) | +2 |
+| Holder wobbles on the leg | `rib`, 3rd number (17): the gap between the ribs | about ¾ of the leg's width |
 | Lid screws strip or split the posts | `pilot_d` (2.6) | +0.2 if they split, −0.2 if they strip |
 | Nut falls out, or won't go in | `nut_af` (11.6) | use the fit test's pick |
 

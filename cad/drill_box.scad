@@ -133,31 +133,42 @@ module lid_assembled() {
 module lid_print() translate([roof[0], Wb, Hb + lid_t]) rotate([180, 0, 0]) lid_assembled();
 
 // ------------------------------------------------------------------ bank holder
-// a cup the bank drops into, ports up, with a spine on its back: a V-groove for
-// the tripod leg and two tunnels for zip ties
-cup_in  = [bank[0] + 2.5, bank[1] + 3, 80];    // the bank stands 69 mm out of the top
-cup_w   = 2.0;
-spine   = [14, 22];                            // thickness, width
-groove  = 7;                                    // V depth: legs about 10-30 mm across
-tun_z   = [18, cup_in[2] - 18];
+// a light, open cup the bank drops into, ports up. Two ribs on its back hold the
+// tripod leg between them; two zip ties go through holes in the ribs and round
+// the leg. Windows in the front and back walls and a big hole in the floor save
+// plastic; every window has a pointed top, so nothing needs supports.
+cup_in  = [bank[0] + 2.5, bank[1] + 3, 45];    // the bank stands 104 mm out of the top
+cup_w   = 1.6;                                 // walls and floor: 4 lines of a 0.4 nozzle
+rib     = [2.4, 9, 17];                        // thickness, how far out, gap between them (legs about 10-30 mm across)
+tun_z   = [10, cup_in[2] - 8];                 // zip-tie holes
+ledge   = 4;                                   // floor left round the hole: the bank stands on it
+win     = [18, 23.5, 5];                       // window width, spacing, solid band above and below
+function co() = cup_in + [2 * cup_w, 2 * cup_w, cup_w];
+// a window in a wall: w wide, from b up to a 45-degree point at t
+module window(w, b, t) polygon([[-w / 2, b], [w / 2, b], [w / 2, t - w / 2], [0, t], [-w / 2, t - w / 2]]);
 module bank_holder() {
-  co = cup_in + [2 * cup_w, 2 * cup_w, cup_w];
+  c = co();
   difference() {
     union() {
-      cube(co);
-      translate([-spine[0], (co[1] - spine[1]) / 2, 0]) cube([spine[0] + 0.01, spine[1], co[2]]);
+      cube(c);
+      for (s = [-1, 1]) translate([-rib[1], c[1] / 2 + s * (rib[2] / 2 + rib[0] / 2) - rib[0] / 2, 0])
+        cube([rib[1] + 0.01, rib[0], c[2]]);
     }
-    translate([cup_w, cup_w, cup_w]) cube([cup_in[0], cup_in[1], co[2]]);
-    // drain hole
-    translate([co[0] / 2, co[1] / 2, -1]) cylinder(d = 6, h = cup_w + 2);
-    // V-groove along the spine's back
-    translate([-spine[0], co[1] / 2, -1]) rotate(45) translate([-groove / sqrt(2) * 2 / 2, -groove / sqrt(2) * 2 / 2, 0])
-      cube([groove * sqrt(2), groove * sqrt(2), co[2] + 2]);
-    // zip-tie tunnels across the spine: 3.5 mm by 6 mm, pointed top
-    for (z = tun_z) translate([0, co[1] / 2, z]) rotate([90, 0, 0]) linear_extrude(spine[1] + 2, center = true)
+    translate([cup_w, cup_w, cup_w]) cube([cup_in[0], cup_in[1], c[2]]);
+    // floor hole
+    translate([cup_w + ledge, cup_w + ledge, -1]) cube([cup_in[0] - 2 * ledge, cup_in[1] - 2 * ledge, cup_w + 2]);
+    // windows: three in the front wall, two in the back (its middle carries the ribs)
+    for (k = [-1, 0, 1], x = [c[0] - cup_w / 2, cup_w / 2]) if (k != 0 || x > c[0] / 2)
+      translate([x, c[1] / 2 + k * win[1], 0]) rotate([90, 0, 90])
+        linear_extrude(cup_w + 2, center = true) window(win[0], cup_w + win[2], c[2] - win[2]);
+    // zip-tie holes through both ribs: 3.5 mm by 6 mm, pointed top
+    for (z = tun_z) translate([0, c[1] / 2, z]) rotate([90, 0, 0]) linear_extrude(rib[2] + 2 * rib[0] + 2, center = true)
       polygon([[-6, -3], [-2.5, -3], [-2.5, 3], [-4.25, 4.75], [-6, 3]]);
   }
 }
+// where a 20 mm leg sits: on the ribs' tips
+leg_d = 20;
+leg_x = -rib[1] - sqrt(max(0, leg_d * leg_d / 4 - rib[2] * rib[2] / 4));
 
 // ------------------------------------------------------------------ stand-ins
 module cable(pts, d = 3.5) for (i = [0 : len(pts) - 2])
@@ -210,17 +221,16 @@ module preview() {
   board_part(); sensor_part(); screws_board(); screws_sensor();
 }
 module holder_preview() {
-  // a tripod leg, 20 mm across, leaning 20 degrees
-  color("#555") translate([-spine[0] + groove - 10 * sqrt(2), (bank[1] + 7) / 2, -30])
-    cylinder(d = 20, h = 200);
+  c = co();
+  color("#555") translate([leg_x, c[1] / 2, -30]) cylinder(d = leg_d, h = 200);
   color("#e8e4d8") bank_holder();
   color("#222") translate([cup_w + 1.25, cup_w + 1.5, cup_w]) cube(bank);
   // zip ties
   color("#f0f0f0") for (z = tun_z) translate([0, 0, z]) difference() {
-    hull() { translate([-5, (bank[1] + 7) / 2 - 12.5, -2]) cube([1, 25, 4]);
-             translate([-spine[0] + groove - 10 * sqrt(2), (bank[1] + 7) / 2, -2]) cylinder(d = 23, h = 4); }
-    hull() { translate([-4, (bank[1] + 7) / 2 - 11.5, -3]) cube([1, 23, 6]);
-             translate([-spine[0] + groove - 10 * sqrt(2), (bank[1] + 7) / 2, -3]) cylinder(d = 20.5, h = 6); }
+    hull() { translate([-5, c[1] / 2 - 13, -2]) cube([1, 26, 4]);
+             translate([leg_x, c[1] / 2, -2]) cylinder(d = leg_d + 3, h = 4); }
+    hull() { translate([-4, c[1] / 2 - 12, -3]) cube([1, 24, 6]);
+             translate([leg_x, c[1] / 2, -3]) cylinder(d = leg_d + 0.5, h = 6); }
   }
 }
 module check() {

@@ -170,11 +170,9 @@ Letters up, the roof over the sensor. The two tabs under the lid drop into the c
 
 ![Step 6](docs/img/quickstart/step6.png)
 
-1. Put a zip tie through each tunnel in the holder's back.
-2. Hold the holder against a tripod leg, near the top, with the leg in its groove. Pull both zip ties tight round the leg.
-3. Drop the power bank in, **ports up**.
-
-No holder? Zip-tie the bank straight to the leg.
+1. Thread one zip tie through both top holes in the ribs on its back, one through both bottom holes.
+2. Hold it to a tripod leg, near the top, the leg between the ribs. Pull both ties tight.
+3. Drop the bank in, **ports up**. (No holder? Zip-tie the bank to the leg.)
 
 **Done!** Build the other box the same way.
 
@@ -223,6 +221,7 @@ To cancel a run, tap the clock **twice**.
 | **Your times** | They're saved inside the **FINISH** gate, not on the tablet. They stay there when it's off. Any phone or tablet on GateTimer sees them. |
 | **Keep a copy** | Tap **Results** → **Download results**. A spreadsheet file goes to the tablet's **Downloads** folder. Open it in Google Sheets or Excel. |
 | **Charge** | Lift the bank out of its holder, or charge it right there. |
+| **Pack up** | Take the bank out of its holder before you fold the tripod. |
 | **How long it lasts** | A full bank runs a gate for about a day. |
 
 # If something's wrong

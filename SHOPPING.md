@@ -61,7 +61,7 @@ The start gate and the finish gate use the same parts.
 | 1/16 in drill bit | $0–3 | For the pilot holes you drill for those screws. Any hand drill or pin vise. |
 | 4 zip ties, 8 in or longer | $0–3 | Two per tripod, for the bank holder. |
 | 1 × 5/8"-11 female to ¼"-20 male tripod adapter | $5–8 | Only if a gate goes on the Bosch tripod (or any tripod with a 5/8" screw). |
-| Natural PETG | — | About 250 g: 145 g for both boxes and lids, 106 g for the two bank holders. No PLA: it sags in a hot car. |
+| Natural PETG | — | About 175 g: 145 g for both boxes and lids, 30 g for the two bank holders. No PLA: it sags in a hot car. |
 
 ## Changes to your stick cart
 
