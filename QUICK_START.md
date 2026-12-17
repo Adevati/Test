@@ -12,13 +12,14 @@ Set aside about an hour the first time. After that, setup at the track takes 5 m
 
 | Part | How many |
 |---|---|
-| Printed box, cradle and lid (one lid says START, one says FINISH) | 1 each |
+| Printed box and lid (one lid says START, one says FINISH) | 1 each |
+| Printed sensor bar, board bar and latch | 1 each |
 | ESP32 board | 1 |
 | TF-Luna sensor and its cable | 1 |
 | Anker power bank | 1 |
 | Short USB cable (big USB-A end, small USB-C end) | 1 |
 | ¼"-20 nut | 1 |
-| M3 × 10 screws | 4 |
+| M3 × 10 screws | 9 |
 | Tripod | 1 |
 
 **Also:**
@@ -103,11 +104,13 @@ The gates remember FINISH and START from now on. You can turn them on in any ord
 
 ---
 
-# Part B: Build each box (about 10 minutes per box)
+# Part B: Build each box (about 15 minutes per box)
 
-**In the pictures:** the window is at the **left** end. The **orange** part is the one you add in that step.
+**In the pictures:** the window is at the **right** end. The **orange** part is the one you add in that step. In pictures 1–4 the near wall is cut away so you can see inside.
 
-**First:** pick off any plastic strings. If a thin plastic strip goes **across the window** or **across the slot in the back wall**, cut it out with the flush cutters.
+**First:** pick off any plastic strings, especially in the window holes and the slot in the back wall.
+
+**Keep the sensor wired to its board** (Part A3). They go in together.
 
 The gate with the **FINISH** tape gets the **FINISH** lid.
 
@@ -116,29 +119,28 @@ The gate with the **FINISH** tape gets the **FINISH** lid.
 ![Step 1](docs/img/quickstart/step1.png)
 
 1. Put 3 small dots of super glue on the nut's **outside** edges. Keep glue out of the threads.
-2. Press the nut into the six-sided hole in the middle of the floor, all the way down. It sits flat and doesn't turn.
+2. Press the nut into the six-sided hole in the block on the floor, all the way down. It sits flat and doesn't turn.
 3. Wipe off any glue that squeezes up. Let it dry 10 minutes before you screw it onto a tripod.
-
-The glue keeps the nut from falling out when the box is upside down.
 
 ### Step 2: Sensor
 
 ![Step 2](docs/img/quickstart/step2.png)
 
-Lay the sensor on the block at the window end, on its long side. **The two lenses face the window.**
-
-- Its plug can point either way.
-- If the plug hits the edge of the block, flip the sensor over (lenses still face the window).
+1. Stand the sensor on the floor at the window end, between the two posts. **Plug on top. Lenses toward the window.**
+2. Push it forward until both lenses sit in the window holes and its face is flat against the wall.
+3. Lay the **sensor bar** (the one with a notch in the middle) across the two posts. Bumpy side down, notch toward the back.
+4. Put in its 2 screws. **Stop as soon as they're snug.**
 
 ### Step 3: Board
 
 ![Step 3](docs/img/quickstart/step3.png)
 
-1. Set the board on the cradle, **pins down**.
+1. Set the board on its 4 corner pads, **pins down**.
    - The silver metal square goes **toward the sensor**.
    - The USB socket goes **toward the back**.
    - Each corner sits inside its little fence.
-2. Set the cradle on the floor over the nut, between the 4 small corner stops.
+2. Lay the **board bar** (the straight one) across the two tall posts, over the silver square. Bumpy side down.
+3. Put in its 2 screws. **Stop as soon as they're snug.**
 
 ### Step 4: USB cable
 
@@ -146,19 +148,21 @@ Lay the sensor on the block at the window end, on its long side. **The two lense
 
 1. Plug the small end (**USB-C**) into the board.
 2. Lay the cable down into the **slot in the back wall**, so the big end hangs outside.
-3. Tuck any spare cable behind the cradle. **Keep everything low,** or the bank won't sit flat.
 
-### Step 5: Power bank
+### Step 5: Lid
 
 ![Step 5](docs/img/quickstart/step5.png)
 
-Ports **toward the back.** Hold it by the sides, using the finger notches, and lower it in flat until it rests on the ledges.
+Letters up. The flap under the lid goes into the cable slot, on top of the cable. Put in the 4 screws. **Stop as soon as they're snug.** Tighter strips the plastic.
 
-### Step 6: Lid
+### Step 6: Power bank
 
 ![Step 6](docs/img/quickstart/step6.png)
 
-Letters up. Put in the 4 screws. **Stop as soon as they're snug.** Tighter strips the plastic.
+1. **Ports toward you.** Slide the bank into the narrow slot at the back, all the way in.
+2. Screw the **latch** on beside it. Turn the latch over the bank's corner. Tighten until it only turns when you push it.
+
+**To take the bank out:** turn the latch down, and push the bank out with a finger through the hole in the front.
 
 ### Step 7: Turn it on
 
@@ -226,7 +230,7 @@ To cancel a run, tap the clock **twice**.
 | **No sensor data, check its wires** | Open that box and check the 4 wires (Part A3). |
 | The clock starts or stops by itself | Something is in the beam (a cone, a bag, tall grass), or the beam is too long. Redo **Set the beam width**. |
 | A gate misses runners | Point the window straight across. Redo **Set the beam width**. Keep the lane under 8 ft. |
-| A power bank turns itself off | Press the bank's button **twice** (its light turns green). |
+| A power bank turns itself off | Latch down, slide the bank back, press its button **twice** (light turns green). |
 | Bright sun makes the tablet hard to read | **Setup** → **Sun mode**. |
 
 More detail: [`firmware/README.md`](firmware/README.md) (software) and [`docs/gate_box.md`](docs/gate_box.md) (box).

@@ -6,12 +6,16 @@ mkdir -p stl
 build() { echo "-> stl/$1.stl"; openscad -q -o "stl/$1.stl" "${@:3}" "$2"; }
 # Two-gate tablet timer: printer fit test, then one box per gate (docs/gate_box.md)
 build fit_test             fit_test.scad
-build stacked_box_body        stacked_box.scad -D 'part="body"'
-build stacked_box_lid_start   stacked_box.scad -D 'part="lid"' -D 'label="START"'
-build stacked_box_lid_finish  stacked_box.scad -D 'part="lid"' -D 'label="FINISH"'
-build stacked_box_cradle      stacked_box.scad -D 'part="cradle"'
-# The other box shapes we compared (gate_box.scad, flush_box.scad, sensor_box.scad)
-# are not built; stacked_box.scad borrows the cradle and helpers from gate_box.scad.
+build side_box_fit_check   side_box.scad -D 'part="fit_check"'
+build side_box_body        side_box.scad -D 'part="body"'
+build side_box_lid_start   side_box.scad -D 'part="lid"' -D 'label="START"'
+build side_box_lid_finish  side_box.scad -D 'part="lid"' -D 'label="FINISH"'
+build side_box_sensor_bar  side_box.scad -D 'part="sensor_bar"'
+build side_box_board_bar   side_box.scad -D 'part="board_bar"'
+build side_box_latch       side_box.scad -D 'part="latch"'
+# The other box shapes we compared (gate_box.scad, flush_box.scad, sensor_box.scad,
+# and stacked_box.scad, whose bank sat on the electronics) are not built;
+# side_box.scad borrows helpers from gate_box.scad.
 # OLD DESIGNS below, kept for reference: don't print these for the tablet timer
 # One-gate finish kit
 build display_box        display_box.scad   -D 'part="box"'

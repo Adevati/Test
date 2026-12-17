@@ -39,7 +39,7 @@ The start gate and the finish gate use the same parts.
 
 [Amazon Basics 50-inch lightweight tripod](https://www.amazon.com/s?k=Amazon+Basics+50+inch+lightweight+tripod): 2 at about $20–25 each.
 
-**A $7 phone tripod works too.** A finished gate weighs only about 14 oz, so it needs just three things:
+**A $7 phone tripod works too.** A finished gate weighs only about 15 oz, so it needs just three things:
 
 1. **Height:** the top reaches at least 18 in with the legs spread.
    - Many $7 tripods are 6–12 in tabletop ones, and those are too low.
@@ -56,9 +56,9 @@ The start gate and the finish gate use the same parts.
 | Item | ≈ Cost | Notes |
 |---|---|---|
 | 3 × ¼"-20 hex nuts | $1 | One locks into each gate box so it screws onto a tripod, plus a spare. |
-| 8 × M3 × 10 mm Phillips pan-head screws | $2 | Four per box lid. |
+| 18 × M3 × 10 mm Phillips pan-head screws | $3 | Nine per box: 4 for the lid, 2 for each clamp bar, 1 for the bank latch. #4 × ½" pan-head sheet-metal screws work for the bars and latch. |
 | 1 × 5/8"-11 female to ¼"-20 male tripod adapter | $5–8 | Only if a gate goes on the Bosch tripod (or any tripod with a 5/8" screw). |
-| Natural PETG | — | About 250 g for both boxes, lids and cradles. No PLA: it sags in a hot car. |
+| Natural PETG | — | About 360 g for both boxes and the fit check. No PLA: it sags in a hot car. |
 
 ## Changes to your stick cart
 
