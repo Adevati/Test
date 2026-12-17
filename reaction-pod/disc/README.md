@@ -12,7 +12,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - No glue. 6 screws, 2 zip ties, and everything else snaps or pushes in.
 - It lies on the ground on 4 squashy TPU feet, or hangs on the rig from the eye at 12 o'clock.
 
-3D viewer: [`index.html`](index.html).
+3D viewer: [`index.html`](index.html). Printable assembly and setup guide, with a picture for each step: [`halo-ring-guide.pdf`](halo-ring-guide.pdf) (half-letter, 5.5 × 8.5 in).
 
 ### What you need for one ring
 
@@ -37,7 +37,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 
 **Still to buy:** TPU 95A, about $20. You don't have any yet.
 - The feet need about 12 g per ring.
-- A TPU diffuser needs about 69 g more.
+- A TPU diffuser needs about 70 g more.
 - If you might print the TPU diffuser, buy **clear or translucent** TPU. It does for the feet too.
 
 **The boards fit exactly.** The board and sensor mounts are sized from Adafruit's own PCB files:
