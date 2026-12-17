@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Timer tablet demo</title>
+<meta name="claude:search" content="A working demo of the Gate Timer tablet page for a DIY sprint timing gate. The real scoreboard page runs inside a tablet frame against a pretend finish gate. Buttons beside it make a runner cross the start and finish beams, stand in a beam to set its range, switch a gate off or loosen a sensor wire. A top-down running lane shows the beams breaking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f0,#0c1611);--ink:light-dark(#13231a,#e4ede7);--mute:light-dark(#56675c,#9db0a3);
+--panel:light-dark(#ffffff,#13211a);--line:light-dark(#d7dfd6,#243529);--clay:#c8452d;--grass:light-dark(#2f7a4a,#2b6b42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:22px;padding-bottom:14px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px}
+header p{margin:0;max-width:62ch;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"tab ctl" "tips ctl";gap:22px 26px;align-items:start;padding-bottom:40px}
+.tab{grid-area:tab}aside{grid-area:ctl}.tips{grid-area:tips}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"tab" "ctl" "tips"}}
+.tablet{background:#111;border:1px solid light-dark(#111,#34463b);border-radius:28px;padding:20px 22px;box-shadow:0 18px 40px rgba(0,0,0,.28);position:relative}
+.tablet::before{content:"";position:absolute;left:50%;top:8px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#333}
+.screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:#000}
+.screen iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0}
+.cap{color:var(--mute);font-size:14px;margin:10px 4px 0}
+.ph{display:none}@media(max-width:600px) and (orientation:portrait){.ph{display:inline}}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+aside h2{font-size:20px;margin:0 0 8px;font-weight:800}
+aside h3{font-size:15px;margin:18px 0 6px;font-weight:800}
+svg{display:block;width:100%;max-width:440px;height:auto;border-radius:10px}
+.beam{stroke:rgba(255,255,255,.6);stroke-width:2;stroke-dasharray:5 4}
+.beam.on{stroke:#ffe14d;stroke-width:4;stroke-dasharray:none}
+.gate{fill:#ece7da;stroke:#555}.gate.off{fill:#6d6d6d}
+button{font:600 16px/1.2 Overpass,Arial,sans-serif;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);
+background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--clay);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+#run{width:100%;background:var(--clay);border-color:var(--clay);color:#fff;font-size:18px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+label input{position:absolute;opacity:0;width:1px;height:1px}
+label span{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}
+label span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+label input:checked+span{background:var(--grass)}
+label input:checked+span::after{left:21px}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 0}
+#stat{font-weight:800;margin:10px 0 0}
+.tips h2{font-size:22px;margin:0 0 8px;font-weight:800}
+ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 28px;margin:0;padding-left:1.2em}
+li b{color:var(--clay)}
+@media(prefers-reduced-motion:reduce){label span,label span::after{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gate Timer tablet</h1>
+  <p>This is the real tablet page, running against a pretend finish gate. Use the track to send a runner past the gates, and tap the tablet as you would at the field.</p>
+</header>
+
+<main>
+  <div class="tab">
+    <div class="tablet"><div class="screen"><iframe id="tab" src="tablet.html" title="Tablet screen"></iframe></div></div>
+    <p class="cap">Sample runners and times. Nothing here reaches a real gate.<span class="ph"> Turn your phone sideways for a bigger tablet.</span></p>
+  </div>
+
+  <aside>
+    <h2>At the track</h2>
+    <svg viewBox="0 0 300 150" role="img" aria-label="Running lane seen from above, with the start and finish gates">
+      <rect width="300" height="150" fill="#2f7a4a"/>
+      <rect y="38" width="300" height="74" fill="#c8452d"/>
+      <line x1="0" y1="38" x2="300" y2="38" stroke="#fff" stroke-width="2"/>
+      <line x1="0" y1="112" x2="300" y2="112" stroke="#fff" stroke-width="2"/>
+      <line x1="70" y1="38" x2="70" y2="112" stroke="#fff" stroke-width="3"/>
+      <line x1="250" y1="38" x2="250" y2="112" stroke="#fff" stroke-width="3"/>
+      <text x="70" y="26" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">START</text>
+      <text x="250" y="26" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">FINISH</text>
+      <line id="beamS" class="beam" x1="74" y1="122" x2="74" y2="40"/>
+      <line id="beamF" class="beam" x1="254" y1="122" x2="254" y2="40"/>
+      <rect id="gateS" class="gate" x="66" y="120" width="16" height="22" rx="2"/>
+      <rect id="gateF" class="gate" x="246" y="120" width="16" height="22" rx="2"/>
+      <circle id="standS" cx="74" cy="48" r="6" fill="#13231a" stroke="#fff" stroke-width="2" visibility="hidden"/>
+      <circle id="standF" cx="254" cy="48" r="6" fill="#13231a" stroke="#fff" stroke-width="2" visibility="hidden"/>
+      <circle id="runner" cx="36" cy="80" r="7" fill="#fff" stroke="#13231a" stroke-width="2"/>
+    </svg>
+    <p id="stat" aria-live="polite">Clock: ready</p>
+    <button id="run">Run 40 yd</button>
+    <div class="two">
+      <button id="xs">Cross start beam</button>
+      <button id="xf">Cross finish beam</button>
+    </div>
+
+    <h3>Setting the beam width</h3>
+    <label><input type="checkbox" id="stS"><span></span>Someone stands across from START</label>
+    <label><input type="checkbox" id="stF"><span></span>Someone stands across from FINISH</label>
+    <p class="hint">Open Setup on the tablet first, then tap Far side = where it sees now in that gate's box.</p>
+
+    <h3>Problems to try</h3>
+    <label><input type="checkbox" id="pwS" checked><span></span>Start gate switched on</label>
+    <label><input type="checkbox" id="wrS" checked><span></span>Start gate's sensor wired</label>
+  </aside>
+
+  <div class="tips">
+  <h2>Things to try</h2>
+  <ol>
+    <li><b>Pick a runner.</b> Tap Runner at the top left, then a name, or add one.</li>
+    <li><b>Run.</b> The clock starts when the runner crosses the start beam. The time pops up at the finish, with a gold banner for a personal best.</li>
+    <li><b>Cancel a run.</b> Press Cross start beam, then tap the running clock twice.</li>
+    <li><b>Set the beam width.</b> Open Setup, switch on Someone stands across from START, then tap Far side = where it sees now. While Setup is open, the beams don't start runs.</li>
+    <li><b>See the warnings.</b> Switch the start gate off, or loosen its sensor wire.</li>
+    <li><b>Download results.</b> In Results. On the tablet it saves a spreadsheet file; here it shows what's in it.</li>
+  </ol>
+  </div>
+</main>
+
+
+
+<script>
+{
+  const fr = document.getElementById('tab'), scr = fr.parentNode, $ = id => document.getElementById(id);
+  const fit = new ResizeObserver(() => { fr.style.transform = 'scale(' + scr.clientWidth / 1280 + ')'; });
+  fit.observe(scr);
+
+  const send = m => fr.contentWindow && fr.contentWindow.postMessage(Object.assign({ gt: 1 }, m), '*');
+  const toggles = [['stS', 'stand', 'start'], ['stF', 'stand', 'finish'], ['pwS', 'power', 'start'], ['wrS', 'wire', 'start']];
+  toggles.forEach(([id, cmd, gate]) => $(id).addEventListener('change', e => send({ cmd, gate, on: e.target.checked })));
+  fr.addEventListener('load', () => toggles.forEach(([id, cmd, gate]) => send({ cmd, gate, on: $(id).checked })));
+  $('xs').addEventListener('click', () => send({ cmd: 'cross', gate: 'start' }));
+  $('xf').addEventListener('click', () => send({ cmd: 'cross', gate: 'finish' }));
+
+  // The runner: crosses the start beam, then the finish beam 4.9 to 6.3 s later.
+  const runner = $('runner'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const LEAD = 400, X0 = 36, XS = 74, XF = 254, X1 = 292;
+  $('run').addEventListener('click', () => {
+    const T = 4900 + Math.random() * 1400, t0 = performance.now();
+    $('run').disabled = true;
+    setTimeout(() => send({ cmd: 'cross', gate: 'start' }), LEAD);
+    setTimeout(() => send({ cmd: 'cross', gate: 'finish' }), LEAD + T);
+    setTimeout(() => { $('run').disabled = false; runner.setAttribute('cx', X0); }, LEAD + T + 1200);
+    const step = now => {
+      const e = now - t0;
+      const x = e < LEAD ? X0 + (XS - X0) * e / LEAD : e < LEAD + T ? XS + (XF - XS) * (e - LEAD) / T
+        : XF + (X1 - XF) * Math.min(1, (e - LEAD - T) / 600);
+      if (!still.matches) runner.setAttribute('cx', x.toFixed(1));
+      if (e < LEAD + T + 1100) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // What the pretend gate says the beams and clock are doing.
+  const words = ['Clock: ready', 'Clock: running', 'Clock: finished'];
+  addEventListener('message', e => {
+    const d = e.data;
+    if (e.source !== fr.contentWindow || !d || d.gt !== 1) return;
+    $('beamS').classList.toggle('on', d.start.b);
+    $('beamF').classList.toggle('on', d.finish.b);
+    $('gateS').classList.toggle('off', !d.start.on);
+    $('gateF').classList.toggle('off', !d.finish.on);
+    $('beamS').style.visibility = d.start.on && d.start.wired ? 'visible' : 'hidden';
+    $('standS').setAttribute('visibility', d.start.stand ? 'visible' : 'hidden');
+    $('standF').setAttribute('visibility', d.finish.stand ? 'visible' : 'hidden');
+    if ($('stat').textContent !== words[d.st]) $('stat').textContent = words[d.st];
+  });
+}
+</script>
+</body>
+</html>

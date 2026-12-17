@@ -186,7 +186,7 @@ Plug the big end (**USB-A**) into the power bank.
 ### Set the beam width (once for each new place)
 
 1. Tap **Setup**.
-2. Someone stands at the far side of the lane, right across from the **START** gate.
+2. Someone stands at the far side of the lane, right across from the **START** gate. (While Setup is open, this won't start the clock.)
 3. In the **Start gate** box, tap **Far side = where it sees now**.
 4. Do the same at the **FINISH** gate, in the **Finish gate** box.
 5. Tap **Close**.

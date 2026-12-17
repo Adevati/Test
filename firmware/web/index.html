@@ -98,7 +98,7 @@ body.sun input{background:#fff;color:#000}
 <div class="panel" id="pSet">
   <button class="close" data-close="pSet">Close</button>
   <h2>Setup</h2>
-  <div class="note">Wave a hand in front of a gate: its box lights up here.</div>
+  <div class="note">Wave a hand in front of a gate: its box lights up here. While Setup is open, the beams don't start runs.</div>
   <div id="gateList"></div>
   <h3>Course</h3>
   <input id="course" maxlength="11"><button id="bCourse">Save</button>
@@ -336,6 +336,7 @@ body.sun input{background:#fff;color:#000}
       }
       var sp = splitText(S.sp);
       if (sp) sub = sp + (sub ? ' &middot; ' + sub : '');
+      sub = problems() || sub;  // a gate gone quiet matters more: the next start would be missed
     } else {
       msg = '<span class="ready">READY</span>';
       sub = problems() || (S.one ? 'One gate: cross it to start, cross again to finish' : 'Waiting for the start gate');

@@ -152,6 +152,8 @@ Each gate only reacts to things closer than its range (default 6 ft 7 in, about 
 2. Have someone stand at the far side of the lane, in the beam.
 3. Tap **Far side = where it sees now**. That sets the range to their distance plus 6 in.
 
+While a tablet has Setup open, beam breaks don't start runs, so walking into place doesn't leave a stray time. A run that's already going still finishes.
+
 Keep it under about 8 ft: in full sun, the TF-Luna reliably sees dark clothing out to about 2.5 m. Mount the gates so the beam is 18–24 in off the ground.
 
 ## 5. Bench test (kitchen table, 10 minutes)
@@ -212,7 +214,10 @@ cd firmware/gate_tests/host
 g++ -std=gnu++17 -Istubs -I../../Gate -o host_hub host_hub.cpp ../../Gate/hub.cpp ../../Gate/core.cpp
 ./host_hub 8766 /tmp     # then open http://127.0.0.1:8766; /sim?x=start, /sim?x=finish
 python3 test_storage.py ./host_hub   # saving, converting and downloading results
+python3 test_setup.py ./host_hub     # beams don't start runs while Setup is open
 ```
+
+`docs/tablet_demo/` is a hands-on demo of the tablet page that runs in any browser, with a pretend finish gate written in JavaScript (`mockgate.js`). After editing `web/index.html`, run `python3 docs/tablet_demo/make_demo.py` to rebuild its `tablet.html`.
 
 To rebuild `bin/gate-timer.bin` after changing the sketch:
 

@@ -37,6 +37,7 @@ const int kMaxNodes = 6;
 const int64_t kBeaconUs = 500000;
 const int64_t kSyncUs = 150000;
 const int64_t kOnlineUs = 3000000;  // a gate unheard for 3 s shows as offline
+const int64_t kSetupHoldUs = 1500000;  // runs can start again this soon after Setup closes
 
 // Saved results, in the gate's flash (LittleFS):
 //   /runs.log    every finished run, oldest first. Each run is added to the end,
@@ -91,7 +92,8 @@ size_t logRuns = 0;     // runs in /runs.log
 int64_t epochBase = 0;  // tablet clock minus our uptime, in seconds (0 = unknown)
 int16_t tzMin = 0;      // the tablet's local time minus UTC, in minutes
 bool tzKnown = false;
-int64_t setupUntilUs = 0;
+int64_t setupUntilUs = 0;  // a tablet has Setup open (status comes faster)
+int64_t setupPollUs = -10000000;  // the last time a tablet with Setup open asked
 int64_t lastBeaconUs = 0, lastSyncUs = 0, lastPrintUs = 0;
 uint8_t lastFlags = 0;
 int32_t lastDelta = 0;
@@ -333,6 +335,11 @@ void syncConfigs(int64_t t) {
 
 // ---- the clock -----------------------------------------------------------------
 
+// While a tablet has Setup open (it asks 4 times a second), a beam break only
+// lights that gate's box: people walk through the beams to set the range, and
+// that mustn't start a run. A run already going still finishes and takes splits.
+bool holdStarts(int64_t t) { return t - setupPollUs < kSetupHoldUs && timer.state() != RunTimer::RUNNING; }
+
 void onTimer(RunTimer::Ev ev, int64_t t) {
   if (ev == RunTimer::EV_NONE) return;
   beaconNow = true;
@@ -415,7 +422,7 @@ void handleRadio(int64_t t) {
       a.hubId = radio::nodeId();
       a.seq = p.seq;
       radio::send(a);
-      if (dedup.seen(p.nodeId, p.seq)) continue;
+      if (dedup.seen(p.nodeId, p.seq) || holdStarts(t)) continue;
       const int64_t tBreak = it.rxUs - (int64_t)p.value - RADIO_LATENCY_US;
       onTimer(timer.onBreak(p.role, tBreak, t), t);
     }
@@ -453,7 +460,10 @@ void handleState() {
       tzKnown = true;
     }
   }
-  if (server.hasArg("setup")) setupUntilUs = t + 3000000;
+  if (server.hasArg("setup")) {
+    setupUntilUs = t + 3000000;
+    setupPollUs = t;
+  }
 
   const RunResult& r = timer.result();
   String j;
@@ -844,7 +854,8 @@ void hub::loop() {
 
   int64_t t = nowUs();
   int64_t breakUs;
-  while (sensor::popBreak(&breakUs)) onTimer(timer.onBreak(ROLE_FINISH, breakUs, t), t);
+  while (sensor::popBreak(&breakUs))
+    if (!holdStarts(t)) onTimer(timer.onBreak(ROLE_FINISH, breakUs, t), t);
   handleRadio(t);
   onTimer(timer.update(t), t);
 
