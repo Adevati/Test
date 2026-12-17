@@ -77,6 +77,8 @@ Push 4 of the sensor cable's sockets onto the board's pins:
 
 Do this before anything goes in a box. Lay the boards pins-up, or on their foam.
 
+**Aim both sensors at open space more than 7 ft away**, across the room or down a hallway. A wall or cabinet that's closer looks like someone standing in the beam: the blue light stays on and waving does nothing.
+
 1. **Plug in the first gate.** Short cable from the board to its power bank.
    (Bank stays dark? Press its button once.)
    - Wait until the blue light **blips twice** every 2 seconds.

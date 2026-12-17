@@ -161,6 +161,7 @@ Keep it under about 8 ft: in full sun, the TF-Luna reliably sees dark clothing o
 Do this before you put the parts in the boxes ([`docs/gate_box.md`](../docs/gate_box.md)), and keep the parts' packaging until it passes.
 
 1. Flash both boards and wire both TF-Lunas (sections 1–2).
+   - Aim both sensors at open space more than 7 ft away (the default range is 6 ft 7 in). Anything closer, such as a wall, keeps the beam blocked, so a wave does nothing.
 2. Power the finish gate and then the start gate from the power banks. The LEDs should show 2 blips and 1 blip.
 3. Join GateTimer on the tablet and open http://192.168.4.1.
    - It should say **READY**.
