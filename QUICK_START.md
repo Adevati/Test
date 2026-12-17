@@ -13,18 +13,21 @@ Set aside about an hour the first time. After that, setup at the track takes 5 m
 | Part | How many |
 |---|---|
 | Printed box and lid (one lid says START, one says FINISH) | 1 each |
-| Printed sensor bar, board bar and latch | 1 each |
+| Printed bank holder | 1 |
 | ESP32 board | 1 |
 | TF-Luna sensor and its cable | 1 |
 | Anker power bank | 1 |
 | Short USB cable (big USB-A end, small USB-C end) | 1 |
 | ¼"-20 nut | 1 |
-| M3 × 10 screws | 9 |
+| M3 × 10 screws (for the lid) | 4 |
+| Small screws, M2, about ¼ in long (old-laptop screws are fine) | 6 |
+| Zip ties | 2 |
 | Tripod | 1 |
 
 **Also:**
 
 - small Phillips screwdriver
+- a drill and a **1/16 in** bit, a bit of tape, and a fine marker
 - flush cutters (side cutters)
 - super glue (gel is easiest)
 - a computer with **Chrome** or **Edge** (only once, to load the software)
@@ -104,13 +107,18 @@ The gates remember FINISH and START from now on. You can turn them on in any ord
 
 ---
 
-# Part B: Build each box (about 15 minutes per box)
+# Part B: Build each box (about 20 minutes per box)
 
-**In the pictures:** the window is at the **right** end. The **orange** part is the one you add in that step. In pictures 1–4 the near wall is cut away so you can see inside.
+**You drill 6 small holes per box: 4 for the board, 2 for the sensor.** You hold each part in place and mark through its own holes, so the holes always line up. The box body is printed at **100 % infill** ([`docs/gate_box.md`](docs/gate_box.md)), so the screws bite wherever you drill.
 
-**First:** pick off any plastic strings, especially in the window holes and the slot in the back wall.
+**First, the small screws.**
 
-**Keep the sensor wired to its board** (Part A3). They go in together.
+- They must slide through the sensor's ear holes. **M2** screws do. Old-laptop screws are mostly M2 or M2.5, and M2.5 won't fit the sensor.
+- About **¼ in** long under the head, or a little longer.
+- Use the **1/16 in** bit. Hold it behind a screw: you should see the threads stick out on both sides.
+- Wrap tape round the bit **¼ in** from its tip. Stop drilling when the tape touches the plastic.
+
+**In the pictures:** the sensor end is at the **right**. The **orange** part is the one you add in that step.
 
 The gate with the **FINISH** tape gets the **FINISH** lid.
 
@@ -119,28 +127,31 @@ The gate with the **FINISH** tape gets the **FINISH** lid.
 ![Step 1](docs/img/quickstart/step1.png)
 
 1. Put 3 small dots of super glue on the nut's **outside** edges. Keep glue out of the threads.
-2. Press the nut into the six-sided hole in the block on the floor, all the way down. It sits flat and doesn't turn.
-3. Wipe off any glue that squeezes up. Let it dry 10 minutes before you screw it onto a tripod.
+2. Press the nut into the six-sided hole in the floor, all the way down. It sits flat and doesn't turn.
+3. Let it dry 10 minutes before you screw it onto a tripod.
 
-### Step 2: Sensor
+### Step 2: Board
 
 ![Step 2](docs/img/quickstart/step2.png)
 
-1. Stand the sensor on the floor at the window end, between the two posts. **Plug on top. Lenses toward the window.**
-2. Push it forward until both lenses sit in the window holes and its face is flat against the wall.
-3. Lay the **sensor bar** (the one with a notch in the middle) across the two posts. Bumpy side down, notch toward the back.
-4. Put in its 2 screws. **Stop as soon as they're snug.**
+The sensor stays wired to the board. Let it hang outside the front for now.
 
-### Step 3: Board
+1. Set the board on the 4 posts, **pins down**, its wires hanging between them.
+   - The silver metal square goes **toward the sensor end**.
+   - Push that end against the **little stop** on the front posts.
+2. Mark through the board's 4 corner holes. Lift it off.
+3. Drill each mark straight down, to the tape.
+4. Set the board back and put in its 4 screws. **Stop as soon as they're snug.**
+
+### Step 3: Sensor
 
 ![Step 3](docs/img/quickstart/step3.png)
 
-1. Set the board on its 4 corner pads, **pins down**.
-   - The silver metal square goes **toward the sensor**.
-   - The USB socket goes **toward the back**.
-   - Each corner sits inside its little fence.
-2. Lay the **board bar** (the straight one) across the two tall posts, over the silver square. Bumpy side down.
-3. Put in its 2 screws. **Stop as soon as they're snug.**
+1. Lay the sensor's cable down into the **slot in the front wall**.
+2. Stand the sensor on the **shelf** outside, its **back flat against the wall**, plug on top, under the slot. Lenses face out.
+3. Hold it there and mark through its 2 ear holes. Take it away.
+4. Drill both marks straight in, to the tape.
+5. Put in its 2 screws. **Snug.**
 
 ### Step 4: USB cable
 
@@ -153,22 +164,17 @@ The gate with the **FINISH** tape gets the **FINISH** lid.
 
 ![Step 5](docs/img/quickstart/step5.png)
 
-Letters up. The flap under the lid goes into the cable slot, on top of the cable. Put in the 4 screws. **Stop as soon as they're snug.** Tighter strips the plastic.
+Letters up, the roof over the sensor. The two tabs under the lid drop into the cable slots, on top of the cables. Put in the 4 screws. **Stop as soon as they're snug.**
 
-### Step 6: Power bank
+### Step 6: Bank holder (once, on each tripod)
 
 ![Step 6](docs/img/quickstart/step6.png)
 
-1. **Ports toward you.** Slide the bank into the narrow slot at the back, all the way in.
-2. Screw the **latch** on beside it. Turn the latch over the bank's corner. Tighten until it only turns when you push it.
+1. Put a zip tie through each tunnel in the holder's back.
+2. Hold the holder against a tripod leg, near the top, with the leg in its groove. Pull both zip ties tight round the leg.
+3. Drop the power bank in, **ports up**.
 
-**To take the bank out:** turn the latch down, and push the bank out with a finger through the hole in the front.
-
-### Step 7: Turn it on
-
-![Step 7](docs/img/quickstart/step7.png)
-
-Plug the big end (**USB-A**) into the power bank.
+No holder? Zip-tie the bank straight to the leg.
 
 **Done!** Build the other box the same way.
 
@@ -176,16 +182,16 @@ Plug the big end (**USB-A**) into the power bank.
 
 # Part C: At the track
 
-![Seen from above: START gate at the start line, FINISH gate at the finish line, both on the same side, windows facing across the lane](docs/img/quickstart/track.svg)
+![Seen from above: START gate at the start line, FINISH gate at the finish line, both on the same side, sensors facing across the lane](docs/img/quickstart/track.svg)
 
 1. **Tripods:** screw a box onto each tripod. Snug, not tight.
 2. **Place them:**
    - START gate at the start line, FINISH gate at the finish line, both on the same side of the lane.
-   - Point each window **straight across** the lane.
+   - Point each sensor **straight across** the lane.
    - Nothing is needed on the other side.
-3. **Height:** the window should be **18–24 in** off the ground.
+3. **Height:** the sensor should be **18–24 in** off the ground.
 4. **Lane width:** **6 ft or less** works best. Don't go over 8 ft.
-5. **Turn both gates on.** Plug the cables into the banks.
+5. **Turn both gates on.** Plug each box's cable into its bank.
 6. **Tablet:** join **GateTimer**, then open **192.168.4.1**.
    - **Tip:** in the browser menu, tap **Add to Home screen**. Next time it's one tap.
 
@@ -216,7 +222,7 @@ To cancel a run, tap the clock **twice**.
 | **Turn off** | Pull the cable out of the power bank. It's safe at any time: finished times are already saved. |
 | **Your times** | They're saved inside the **FINISH** gate, not on the tablet. They stay there when it's off. Any phone or tablet on GateTimer sees them. |
 | **Keep a copy** | Tap **Results** → **Download results**. A spreadsheet file goes to the tablet's **Downloads** folder. Open it in Google Sheets or Excel. |
-| **Charge** | Plug the charger into the bank at the back. The box stays closed. |
+| **Charge** | Lift the bank out of its holder, or charge it right there. |
 | **How long it lasts** | A full bank runs a gate for about a day. |
 
 # If something's wrong
@@ -229,8 +235,8 @@ To cancel a run, tap the clock **twice**.
 | **Can't hear the start gate** | Move the gates closer together, or lift them off the ground. |
 | **No sensor data, check its wires** | Open that box and check the 4 wires (Part A3). |
 | The clock starts or stops by itself | Something is in the beam (a cone, a bag, tall grass), or the beam is too long. Redo **Set the beam width**. |
-| A gate misses runners | Point the window straight across. Redo **Set the beam width**. Keep the lane under 8 ft. |
-| A power bank turns itself off | Latch down, slide the bank back, press its button **twice** (light turns green). |
+| A gate misses runners | Point the sensor straight across. Redo **Set the beam width**. Keep the lane under 8 ft. |
+| A power bank turns itself off | Press the bank's button **twice** (its light turns green). |
 | Bright sun makes the tablet hard to read | **Setup** → **Sun mode**. |
 
 More detail: [`firmware/README.md`](firmware/README.md) (software) and [`docs/gate_box.md`](docs/gate_box.md) (box).

@@ -24,7 +24,7 @@ The start gate and the finish gate use the same parts.
 |---|---|---|---|
 | [Benewake TF-Luna LiDAR](https://www.amazon.com/dp/B086MJQSLR) (backup: [youyeetoo kit](https://www.amazon.com/dp/B088BBJ9SQ)) | 2 | $27 each | **Check listing.** Your stick cart already has one: change it to 2. In the photos, the cable's loose end must be **6 separate black sockets** (female Dupont). They push straight onto the ESP32's pins. |
 | [ESP32 dev boards, 3-pack](https://www.amazon.com/s?k=ESP32+WROOM-32+development+board+USB-C+30+pin+soldered+3+pack) (backup: [ShillehTek pre-soldered, CP2102, USB-C](https://shillehtek.com/products/esp32-wroom-dev-board-cp2102-usb-c-presoldered)) | 1 pack | $16–20 | **Check listing.** It must say **ESP32-WROOM-32** (not S2, S3 or C3), **pins already soldered**, and USB-C. 30-pin or 38-pin both work. One per gate, plus a spare. |
-| [Anker 313 Power Bank (PowerCore 10K)](https://www.amazon.com/s?k=Anker+313+Power+Bank+PowerCore+10K+A1229) | 2 | $18–22 each | **Check listing.** Model **A1229**: 149 × 68 × 14 mm, 10,000 mAh, with a USB-A port. It is not on Anker's recall list. (The Anker 321 in the first version of this list was recalled.) Any 5,000–10,000 mAh bank **with a USB-A port** also works; send me its size, and I'll size the gate boxes to whatever you buy. Skip wireless and MagSafe banks. |
+| [Anker 313 Power Bank (PowerCore 10K)](https://www.amazon.com/s?k=Anker+313+Power+Bank+PowerCore+10K+A1229) | 2 | $18–22 each | **Check listing.** Model **A1229**: 149 × 68 × 14 mm, 10,000 mAh, with a USB-A port. It is not on Anker's recall list. (The Anker 321 in the first version of this list was recalled.) Any 5,000–10,000 mAh bank **with a USB-A port** also works; send me its size, and I'll size the bank holder to whatever you buy. Skip wireless and MagSafe banks. |
 | [Short USB-A to USB-C cables, 3-pack](https://www.amazon.com/s?k=short+USB+A+to+USB+C+cable+1+ft+data+sync+3+pack) | 1 pack | $8–10 | Must say **data** or **sync**. Use these, not C-to-C: some of these boards don't power up from a C-to-C cable. |
 
 ## Cheap insurance
@@ -39,7 +39,7 @@ The start gate and the finish gate use the same parts.
 
 [Amazon Basics 50-inch lightweight tripod](https://www.amazon.com/s?k=Amazon+Basics+50+inch+lightweight+tripod): 2 at about $20–25 each.
 
-**A $7 phone tripod works too.** A finished gate weighs only about 15 oz, so it needs just three things:
+**A $7 phone tripod works too.** The box on top weighs only about 4 oz (the bank rides on a leg), so it needs just three things:
 
 1. **Height:** the top reaches at least 18 in with the legs spread.
    - Many $7 tripods are 6–12 in tabletop ones, and those are too low.
@@ -56,9 +56,12 @@ The start gate and the finish gate use the same parts.
 | Item | ≈ Cost | Notes |
 |---|---|---|
 | 3 × ¼"-20 hex nuts | $1 | One locks into each gate box so it screws onto a tripod, plus a spare. |
-| 18 × M3 × 10 mm Phillips pan-head screws | $3 | Nine per box: 4 for the lid, 2 for each clamp bar, 1 for the bank latch. #4 × ½" pan-head sheet-metal screws work for the bars and latch. |
+| 8 × M3 × 10 mm Phillips pan-head screws | $3 | Four per box, for the lid. |
+| 12 × small M2 screws, 5–8 mm long | $0–6 | Six per box: 4 hold the board, 2 the sensor. Old-laptop screws are fine, or a small M2 screw kit. M2.5 fits the board but not the sensor. |
+| 1/16 in drill bit | $0–3 | For the pilot holes you drill for those screws. Any hand drill or pin vise. |
+| 4 zip ties, 8 in or longer | $0–3 | Two per tripod, for the bank holder. |
 | 1 × 5/8"-11 female to ¼"-20 male tripod adapter | $5–8 | Only if a gate goes on the Bosch tripod (or any tripod with a 5/8" screw). |
-| Natural PETG | — | About 360 g for both boxes and the fit check. No PLA: it sags in a hot car. |
+| Natural PETG | — | About 250 g: 145 g for both boxes and lids, 106 g for the two bank holders. No PLA: it sags in a hot car. |
 
 ## Changes to your stick cart
 
