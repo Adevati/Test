@@ -12,7 +12,8 @@
 /* Written for old tablets: no CSS variables, grid or flex gap; ES5 script. */
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%;background:#000;color:#ddd;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-text-size-adjust:100%}
-button{font:inherit;color:#eee;background:#1d1d1d;border:1px solid #444;border-radius:.3em;padding:0 .7em;height:2.2em;line-height:2.1em;margin:0 .15em .3em 0;cursor:pointer;vertical-align:middle}
+button,a.btn{font:inherit;color:#eee;background:#1d1d1d;border:1px solid #444;border-radius:.3em;padding:0 .7em;height:2.2em;line-height:2.1em;margin:0 .15em .3em 0;cursor:pointer;vertical-align:middle}
+a.btn{display:inline-block;text-decoration:none;box-sizing:border-box}
 button.on{background:#7a0d08;border-color:#ff3b2f;color:#fff}
 button.big{height:2.8em;line-height:2.7em;font-size:1.1em;min-width:6em}
 input{font:inherit;font-size:1em;height:2.2em;padding:0 .5em;border-radius:.3em;border:1px solid #555;background:#111;color:#fff;width:11em;vertical-align:middle;margin:0 .3em .3em 0}
@@ -56,7 +57,7 @@ body.sun{background:#fff;color:#222}
 body.sun #msg{color:#000}
 body.sun .panel{background:#fff}
 body.sun .panel h2,body.sun .row .t{color:#000}
-body.sun button{background:#eee;color:#000;border-color:#999}
+body.sun button,body.sun a.btn{background:#eee;color:#000;border-color:#999}
 body.sun button.on{background:#c00;color:#fff}
 body.sun .pill{border-color:#bbb;color:#333}
 body.sun #recent b{color:#000}
@@ -84,8 +85,11 @@ body.sun input{background:#fff;color:#000}
 <div class="panel" id="pRes">
   <button class="close" data-close="pRes">Close</button>
   <h2>Results</h2>
+  <a class="btn" id="bDl" href="/results.csv" download="gate-results.csv">Download results</a>
+  <div class="note">Saves every run and best time to this tablet's Downloads, as a spreadsheet file (CSV).</div>
   <div id="bests"></div>
   <div id="runs"></div>
+  <div class="note" id="runsMore"></div>
   <h3>Tidy up</h3>
   <button id="bClrRuns">Clear the run list</button>
   <div class="note">Best times are kept. "Reset everything" is in Setup.</div>
@@ -166,7 +170,7 @@ body.sun input{background:#fff;color:#000}
     pollTimer = setTimeout(doPoll, wait);
   }
   function doPoll() {
-    var url = '/s?t=' + Math.floor(Date.now() / 1000) + (openPanel === 'pSet' ? '&setup=1' : '');
+    var url = '/s?t=' + Math.floor(Date.now() / 1000) + '&z=' + zone() + (openPanel === 'pSet' ? '&setup=1' : '');
     getJson(url, function (j) { fails = 0; onState(j); poll(); },
       function () { fails++; if (fails >= 2) offline(); poll(); });
   }
@@ -450,8 +454,12 @@ body.sun input{background:#fff;color:#000}
     h = h % 12 || 12;
     return h + ':' + pad2(d.getMinutes()) + ' ' + ap;
   }
+  function zone() { return -new Date().getTimezoneOffset(); }  // minutes ahead of UTC
   function renderResults() {
     if (!R) return;
+    $('bDl').href = '/results.csv?z=' + zone();
+    $('runsMore').innerHTML = R.n > R.runs.length ? 'Showing the newest ' + R.runs.length + ' of ' + R.n +
+      ' runs. Download results to see them all.' : '';
     var course = S ? S.cs : '', i, h = '', rec = '';
     var bests = R.best.slice(0).sort(function (a, b) { return a[1] === b[1] ? a[2] - b[2] : (a[1] === course ? -1 : (b[1] === course ? 1 : (a[1] < b[1] ? -1 : 1))); });
     var lastCourse = null, rank = 0;

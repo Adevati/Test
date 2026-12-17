@@ -78,6 +78,7 @@ class RunTimer {
 
 #define RF_PB    0x01  // beat this runner's best time on this course
 #define RF_FIRST 0x02  // this runner's first time on this course
+#define RF_TZ    0x04  // tzq holds the tablet's time zone when the run was made
 
 struct RunRec {
   uint32_t epoch;     // seconds since 1970, from the tablet's clock (0 = unknown)
@@ -86,7 +87,8 @@ struct RunRec {
   char name[16];      // "" = guest
   char course[12];
   uint8_t flags;      // RF_*
-  uint8_t pad[3];
+  int8_t tzq;         // local time minus UTC, in quarter hours (valid with RF_TZ)
+  uint8_t pad[2];
 };
 
 struct BestRec {
@@ -95,15 +97,24 @@ struct BestRec {
   uint32_t ms;
 };
 
+// Both are saved to flash as they are: changing them needs a new file version.
+static_assert(sizeof(RunRec) == 52, "RunRec layout changed");
+static_assert(sizeof(BestRec) == 32, "BestRec layout changed");
+static_assert(HISTORY_RUNS <= 65535 && MAX_BESTS <= 255, "limits too big for the counters");
+
 class Records {
  public:
-  // Adds a run (newest first; the oldest drops off when full) and updates the
-  // runner's best time. Returns RF_* flags; *deltaMs = time minus the previous
-  // best (negative = faster), 0 if there was none. Guests get no records.
+  // Adds a run (the oldest drops off when full) and updates the runner's best
+  // time. Returns RF_* flags; *deltaMs = time minus the previous best
+  // (negative = faster), 0 if there was none. Guests get no records.
+  // Keeps the caller's RF_TZ flag and tzq.
   uint8_t add(RunRec r, int32_t* deltaMs);
+  // Adds a run as it was saved, without touching the best times (loading).
+  void push(const RunRec& r);
 
   size_t count() const { return n_; }
-  const RunRec& run(size_t i) const { return runs_[i]; }  // 0 = newest
+  // 0 = newest
+  const RunRec& run(size_t i) const { return runs_[(head_ + HISTORY_RUNS - 1 - i) % HISTORY_RUNS]; }
   size_t bestCount() const { return nb_; }
   const BestRec& best(size_t i) const { return bests_[i]; }
   uint32_t bestFor(const char* name, const char* course) const;  // 0 = none
@@ -111,18 +122,15 @@ class Records {
   void clearHistory();  // the list of runs; best times stay
   void clearAll();      // runs and best times
 
-  // Raw storage for saving to flash. After loading, call fixup().
-  RunRec* runsData() { return runs_; }
+  // Loading best times: copy up to MAX_BESTS in, then call fixup().
   BestRec* bestsData() { return bests_; }
-  static size_t runsBytes() { return sizeof(RunRec) * HISTORY_RUNS; }
-  static size_t bestsBytes() { return sizeof(BestRec) * MAX_BESTS; }
-  uint16_t& runCountRef() { return n_; }
   uint16_t& bestCountRef() { return nb_; }
   void fixup();
 
  private:
-  RunRec runs_[HISTORY_RUNS] = {};
+  RunRec runs_[HISTORY_RUNS] = {};  // a ring: head_ is where the next run goes
   BestRec bests_[MAX_BESTS] = {};
   uint16_t n_ = 0;
+  uint16_t head_ = 0;
   uint16_t nb_ = 0;
 };

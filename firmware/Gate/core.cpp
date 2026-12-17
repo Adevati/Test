@@ -163,7 +163,8 @@ uint32_t Records::bestFor(const char* name, const char* course) const {
 uint8_t Records::add(RunRec r, int32_t* deltaMs) {
   r.name[sizeof(r.name) - 1] = 0;
   r.course[sizeof(r.course) - 1] = 0;
-  r.flags = 0;
+  r.flags &= RF_TZ;
+  if (!(r.flags & RF_TZ)) r.tzq = 0;
   if (deltaMs) *deltaMs = 0;
 
   if (r.name[0]) {
@@ -188,32 +189,33 @@ uint8_t Records::add(RunRec r, int32_t* deltaMs) {
     }
   }
 
-  const size_t keep = n_ < HISTORY_RUNS ? n_ : HISTORY_RUNS - 1;
-  memmove(&runs_[1], &runs_[0], keep * sizeof(RunRec));
-  runs_[0] = r;
-  n_ = (uint16_t)(keep + 1);
-  return r.flags;
+  push(r);
+  return r.flags & (RF_PB | RF_FIRST);
+}
+
+void Records::push(const RunRec& r) {
+  RunRec& d = runs_[head_];
+  d = r;
+  d.name[sizeof(d.name) - 1] = 0;
+  d.course[sizeof(d.course) - 1] = 0;
+  head_ = (uint16_t)((head_ + 1) % HISTORY_RUNS);
+  if (n_ < HISTORY_RUNS) ++n_;
 }
 
 void Records::clearHistory() {
   n_ = 0;
+  head_ = 0;
   memset(runs_, 0, sizeof(runs_));
 }
 
 void Records::clearAll() {
-  n_ = 0;
+  clearHistory();
   nb_ = 0;
-  memset(runs_, 0, sizeof(runs_));
   memset(bests_, 0, sizeof(bests_));
 }
 
 void Records::fixup() {
-  if (n_ > HISTORY_RUNS) n_ = 0;
   if (nb_ > MAX_BESTS) nb_ = 0;
-  for (uint16_t i = 0; i < n_; ++i) {
-    runs_[i].name[sizeof(runs_[i].name) - 1] = 0;
-    runs_[i].course[sizeof(runs_[i].course) - 1] = 0;
-  }
   for (uint16_t i = 0; i < nb_; ++i) {
     bests_[i].name[sizeof(bests_[i].name) - 1] = 0;
     bests_[i].course[sizeof(bests_[i].course) - 1] = 0;

@@ -46,6 +46,7 @@
                                    // if the start arrives within this time
 
 // ---- Records -------------------------------------------------------------------
-#define HISTORY_RUNS        100    // runs kept on the finish gate (survive power-off)
-#define MAX_RUNNERS         16
-#define MAX_BESTS           48     // best time per runner per course
+#define HISTORY_RUNS        1000   // runs kept on the finish gate (survive power-off)
+#define RESULTS_SHOWN       100    // newest runs listed on the tablet (the download has all)
+#define MAX_RUNNERS         32
+#define MAX_BESTS           96     // best time per runner per course

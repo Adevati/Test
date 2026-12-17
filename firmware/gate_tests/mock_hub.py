@@ -83,7 +83,21 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, json.dumps({"cv": s["cv"], "mx": s["mx"], "one": s["one"],
                                               "names": s["names"], "rn": s["rn"], "cs": s["cs"]}))
         if u.path == "/r":
-            return self.send(200, json.dumps({"rv": s["rv"], "runs": s["runs"], "best": s["best"]}))
+            return self.send(200, json.dumps({"rv": s["rv"], "n": len(s["runs"]), "runs": s["runs"][:100],
+                                              "best": s["best"]}))
+        if u.path == "/results.csv":  # simpler than the real gate's: enough to test the button
+            rows = ["Date,Time of day,Runner,Course,Seconds"]
+            for r in reversed(s["runs"]):
+                t = time.strftime("%Y-%m-%d,%H:%M:%S", time.localtime(r[0]))
+                rows.append(f"{t},{r[2] or 'Guest'},{r[3]},{r[1] // 1000}.{r[1] % 1000 // 10:02d}")
+            self.send_response(200)
+            body = ("\r\n".join(rows) + "\r\n").encode()
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="gate-results.csv"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if u.path == "/a":
             x, n, v, g = q.get("x"), q.get("n", ""), q.get("v", ""), q.get("g", "")
             if x == "run":

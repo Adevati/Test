@@ -121,10 +121,37 @@ static void testRecords() {
   rec.clearAll();
   CHECK(rec.count() == 0 && rec.bestCount() == 0);
   // Corrupt storage is repaired.
-  rec.runCountRef() = 5000;
   rec.bestCountRef() = 5000;
   rec.fixup();
-  CHECK(rec.count() == 0 && rec.bestCount() == 0);
+  CHECK(rec.bestCount() == 0);
+
+  // Loading runs back (push) keeps their order and flags and leaves the best times alone.
+  rec.clearAll();
+  RunRec r = mk("Mia", "60 yd", 9100);
+  r.flags = RF_PB | RF_TZ;
+  r.tzq = -20;
+  rec.push(r);
+  rec.push(mk("Mia", "60 yd", 9000));
+  CHECK(rec.count() == 2 && rec.bestCount() == 0);
+  CHECK(rec.run(0).ms == 9000 && rec.run(1).ms == 9100 && rec.run(1).flags == (RF_PB | RF_TZ) && rec.run(1).tzq == -20);
+  // add() keeps the caller's time zone, and only that, from the flags it's given.
+  rec.clearAll();
+  r = mk("Mia", "60 yd", 9100);
+  r.flags = RF_TZ | RF_PB;
+  r.tzq = 4;
+  CHECK(rec.add(r, &d) == RF_FIRST);
+  CHECK(rec.run(0).flags == (RF_FIRST | RF_TZ) && rec.run(0).tzq == 4);
+  r = mk("Mia", "60 yd", 9200);
+  r.tzq = 9;  // without RF_TZ the zone is dropped
+  rec.add(r, &d);
+  CHECK(rec.run(0).flags == 0 && rec.run(0).tzq == 0);
+  // The ring wraps many times over and still lists newest first.
+  rec.clearAll();
+  for (int i = 0; i < 3 * HISTORY_RUNS + 7; ++i) rec.add(mk("", "x", (uint32_t)i), &d);
+  CHECK(rec.count() == HISTORY_RUNS);
+  bool inOrder = true;
+  for (size_t i = 0; i < rec.count(); ++i) inOrder = inOrder && rec.run(i).ms == (uint32_t)(3 * HISTORY_RUNS + 6 - i);
+  CHECK(inOrder);
 }
 
 static void testCleanText() {

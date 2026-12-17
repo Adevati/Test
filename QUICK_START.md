@@ -209,6 +209,7 @@ To cancel a run, tap the clock **twice**.
 | **Turn on** | Plug the USB cable into the power bank. |
 | **Turn off** | Pull the cable out of the power bank. It's safe at any time: finished times are already saved. |
 | **Your times** | They're saved inside the **FINISH** gate, not on the tablet. They stay there when it's off. Any phone or tablet on GateTimer sees them. |
+| **Keep a copy** | Tap **Results** → **Download results**. A spreadsheet file goes to the tablet's **Downloads** folder. Open it in Google Sheets or Excel. |
 | **Charge** | Plug the charger into the bank at the back. The box stays closed. |
 | **How long it lasts** | A full bank runs a gate for about a day. |
 

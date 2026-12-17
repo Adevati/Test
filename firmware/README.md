@@ -15,7 +15,9 @@ The tablet shows a scoreboard-style page:
 - big red digits that run during the run
 - the result, which flashes at the finish
 - a gold **NEW PERSONAL BEST!** banner when a runner beats their best
-- a list of runs and best times for each runner, kept on the finish gate even after it's switched off
+- a list of runs and best times for each runner, kept on the finish gate even after it's switched off:
+  the last 1,000 runs and up to 32 runners
+- a **Download results** button that saves everything to the tablet as a spreadsheet file
 
 | Folder | What's in it |
 |---|---|
@@ -61,7 +63,12 @@ If no port appears, the computer needs the board's USB driver:
 
 Windows usually installs these by itself.
 
-**Updating later:** flash `bin/gate-timer-update.bin` at `0x10000` instead. This keeps each gate's job, beam range and runner names. Results are never erased by either file.
+**Updating later:** flash `bin/gate-timer-update.bin` at `0x10000` instead.
+
+- It keeps each gate's job, beam range and runner names. Results are never erased by either file.
+- **You don't need to open the box.** The board's USB cable already comes out of the back: unplug it from the power bank and plug that end into the computer.
+- Update every gate, so they all run the same version.
+- The first time the finish gate starts on a version that stores results differently, it converts the saved results. Nothing is lost.
 
 ### Or: Arduino IDE
 
@@ -126,7 +133,12 @@ To give a gate a different job later, use the tablet (Setup → Job). Or hold th
 - **Starting:** just run. The clock starts when the start beam breaks.
 - **Finishing:** the result pops up when the finish beam breaks.
 - **Cancelling:** tap the running clock twice.
-- **Results:** shows today's runs and each runner's best times. Best times are kept separately for each course name (Setup → Course).
+- **Results:** shows each runner's best times and the newest 100 runs. Best times are kept separately for each course name (Setup → Course).
+- **Download results** (at the top of Results): saves every run and best time to the tablet's **Downloads** folder as a spreadsheet file, such as `gate-results-2026-12-17.csv`.
+  - It needs no internet: the file comes from the finish gate.
+  - Open it in Google Sheets or Excel. Each row is one run: date, time of day, runner, course, time in seconds, splits, and "New best" or "First time". The best times follow underneath.
+  - Use the browser (Chrome) or the home-screen shortcut. The small window some tablets open when you join a Wi-Fi network can't save files.
+  - To get the file off the tablet, wait until it's back on your home Wi-Fi, then email it or save it to Google Drive.
 - **Setup:**
   - shows each gate live
   - sets how far across the lane each beam reaches
@@ -171,6 +183,12 @@ Do this before you put the parts in the boxes ([`docs/gate_box.md`](../docs/gate
   - Most of it comes from which part of the runner crosses each beam first: a knee or a hand.
   - That's well inside the 0.1 s goal.
 
+**Where the results are kept:** in the finish gate's flash memory (LittleFS, 1.4 MB, of which 1,000 runs use about 52 KB).
+
+- `/runs.log`: every run, oldest first. Each finished run is added to the end, so a save stays small (one flash block) and the gate never pauses long right after a finish. At start-up the log is trimmed to the newest 1,000 runs.
+- `/bests.bin`: the best-times table, rewritten when a best time changes.
+- The first version kept 100 runs in `/records.bin`. It's converted at start-up and then removed.
+
 **Rules, all set in `Gate/config.h`:**
 
 - A finish less than 1 s after the start is ignored.
@@ -193,6 +211,7 @@ python3 firmware/gate_tests/mock_hub.py # the page against a pretend finish gate
 cd firmware/gate_tests/host
 g++ -std=gnu++17 -Istubs -I../../Gate -o host_hub host_hub.cpp ../../Gate/hub.cpp ../../Gate/core.cpp
 ./host_hub 8766 /tmp     # then open http://127.0.0.1:8766; /sim?x=start, /sim?x=finish
+python3 test_storage.py ./host_hub   # saving, converting and downloading results
 ```
 
 To rebuild `bin/gate-timer.bin` after changing the sketch:
