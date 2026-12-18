@@ -28,7 +28,7 @@ GATE = os.path.join(ROOT, "gate", "stl", "print")
 SHELL = ["bv_base", "bv_diffuser", "bv_striker", "bv_feet", "bv_clamp"]
 INSIDE = ["bv_strip", "bv_bank", "bv_plug", "bv_joint", "bv_board", "bv_imu", "bv_switch", "bv_socket"]
 RING = SHELL + INSIDE
-ALT = ["bv_diffuser_tpu", "bv_foot", "bv_v"]
+ALT = ["bv_diffuser_tpu", "bv_foot", "bv_v", "bv_ties"]
 RIG = ["rig_loop", "rig_carabiner"]
 CHECK_ONLY = ["bv_diffuser_in", "bv_striker_print", "bv_clamp_print"]
 PARTS = RING + ALT + RIG + CHECK_ONLY
@@ -56,7 +56,7 @@ SPOOL = {"black": 1000, "natural": 1000}
 # Sliced (PrusaSlicer 2.7, set to OrcaSlicer's "0.20mm Standard @Flashforge AD5M 0.4 Nozzle" speeds and
 # accelerations, Generic PETG 12 mm3/s, Generic TPU 3.5 mm3/s), with the settings in disc/README.md and
 # gate/README.md: grams and hours each. The quick estimate above came out about 25 % light for the base.
-SLICED = {"bv_base": (227, 7.0), "bv_striker": (108, 3.4), "bv_clamp": (2, 0.1), "bv_diffuser": (67, 1.6),
+SLICED = {"bv_base": (231, 7.2), "bv_striker": (108, 3.4), "bv_clamp": (2, 0.1), "bv_diffuser": (67, 1.6),
           "bv_diffuser_tpu": (70, 4.6), "bv_foot": (3.3, 0.25),
           "grid": (83, 3.0), "grid_test": (8, 0.3), "back": (85, 3.1), "box": (106, 3.4), "lid": (9, 0.3)}
 BOUGHT = {"bv_bank": 160, "bv_strip": 30, "bv_board": 5, "bv_imu": 2, "bv_switch": 15, "bv_plug": 12, "bv_socket": 15,

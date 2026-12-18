@@ -6,7 +6,8 @@
 //    - the base (black): one print, back down. The carrier wall in the middle carries the strip (two level
 //      turns, LEDs facing out) and, at its top, a 45 degree seat that the bevel's hidden inner edge rests on.
 //      The bay inside it holds the bank, the board and the sensor (both snap in, sized from Adafruit's own
-//      PCB files), the switch box and the USB-C charging socket. 4 holes in the back take the feet.
+//      PCB files), the switch box and the USB-C charging socket. 12 cross-shaped tie anchors on the floor let
+//      every cable be zip-tied near its plug. 4 holes in the back take the feet.
 //    - the diffuser, either one: natural PETG (3 lugs, drop on and twist 30 degrees, like a jar lid) or
 //      translucent TPU (a lip all round that snaps over the base's rim). One piece each, so no seams in the light.
 //    - the striker (black): 173 mm across, ribbed underneath so it doesn't flex, 4 M3 x 10 screws.
@@ -107,6 +108,17 @@ C_SOCK = [-66, 12];
 SOCK   = [11.4, 24, 3, 4];   // its hole; the pocket in the back its flange sits in (diameter, depth); the panel there
 SOCK_Z = Z_BK + SOCK[2] + SOCK[3];   // the top of the socket's boss, where the nut sits: z -13
 STRAP  = [40, [-9.6, 50.8]]; // the bank strap's two anchors: x, ys
+// cross-shaped tie anchors on the floor, so every cable can be tied down a few cm from its plug: a tug pulls
+// on the base, not the plug or the screw terminals. More than you need; pick the ones that suit your cables.
+TIES   = [[-41, -2],         // the STEMMA QT cable, where it leaves the board
+          [-6, -13], [20, -14], [-18, -31],   // the short USB cable from the board's USB-C to the joint
+          [-48, -42], [40, -28],              // the switch box's two cords
+          [-68, -14],        // the strip's pigtail, where it leaves the board's terminals
+          [-64, 32],         // the switch cable's USB-A plug in the bank, and the pigtail on its way past
+          [-45, 45],         // the pigtail, and the socket's spare cable
+          [-30, 62],         // the pigtail's JST SM plug, near the strip's input slot
+          [33, 62],          // the STEMMA QT cable at the sensor, and the strip's far-end wires
+          [68, 20]];         // spare cable coiled past the bank's far end
 MSM_SO = 5;                  // the board's standoffs (its ESP32 module hangs under it)
 IMU_SO = 4;                  // the sensor's standoffs
 
@@ -119,6 +131,13 @@ module tie_anchor(p, a = 0) translate([p[0], p[1], Z_FL - E]) rotate(a) differen
     hull() { ccube([5, 8.5, 2.4 + E], 0); ccube([5, 5, 4.2], 0); }
     translate([-3, -2.1, 0]) cube([6, 4.2, 2.4]);
 }
+// a cross-shaped one: two tunnels at right angles, so the tie can go either way (9 x 9, 4.4 tall).
+// g grows it a little, only for the guide's picture of them
+module tie_cross(p, g = 0) translate([p[0], p[1], Z_FL - E]) difference() {
+    hull() { ccube([9 + 2 * g, 9 + 2 * g, 3.4 + g], 0); ccube([7 + 2 * g, 7 + 2 * g, 4.4 + g], 0); }
+    for (a = [0, 90]) rotate(a) translate([-5 - g, -2.1 + g, 0]) cube([10 + 2 * g, 4.2 - 2 * g, 2.4 - g]);
+}
+module bv_ties() for (p = TIES) tie_cross(p, 0.15);    // (for the guide and viewer: the anchors on their own)
 // a board on standoffs. Local u, v from the board's corner. holes: [u, v, pin?]. Fixed hooks on one long edge,
 // snap latches on the other; tilt the board in under the hooks, press the latch edge down onto the pins.
 module pcb_post(p, so) translate([p[0], p[1], 0]) {
@@ -179,6 +198,7 @@ module bv_base() difference() {
         bv_eye_tab();
         corral();
         for (y = STRAP[1]) tie_anchor([STRAP[0], y], 90);
+        for (p = TIES) tie_cross(p);
         at_msm() msm_mount();
         at_imu() imu_mount();
     }
@@ -347,6 +367,7 @@ if (part == "bv_board")         bv_board();
 if (part == "bv_imu")           bv_imu();
 if (part == "bv_switch")        bv_switch();
 if (part == "bv_socket")        bv_socket();
+if (part == "bv_ties")          bv_ties();
 if (part == "rig_loop")         rig_loop();
 if (part == "rig_carabiner")    rig_carabiner();
 if (part == "info") echo(carrier_top = Z_CT, turn = 2 * PI * (R_CS + 0.25), seat_apex = seat_apex(),

@@ -9,7 +9,8 @@ Stronger alternatives to Light Stick v3: the same electronics in a flat shape, s
 
 A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light round it.
 - One printed diffuser over two level turns of the strip: **all 144 LEDs, no seams in the light, no paper, nothing to cut.**
-- No glue. 6 screws, 2 zip ties, and everything else snaps or pushes in.
+- No glue. 6 screws and about 12 small zip ties; everything else snaps or pushes in.
+- Built to take a beating: every cable is zip-tied to an anchor in the floor near its plug, so a slap, kick or drop can't pull a plug out.
 - It lies on the ground on 4 squashy TPU feet, or hangs on the rig from the eye at 12 o'clock.
 
 3D viewer: [`index.html`](index.html). Printable assembly and setup guide, with a picture for each step: [`halo-ring-guide.pdf`](halo-ring-guide.pdf) (half-letter, 5.5 × 8.5 in).
@@ -33,7 +34,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - A JST SM pigtail.
 - Your USB-C charging socket: the small panel socket with an M11 thread, an 18 mm flange, a dust cap and a 15 cm cable. They came as a pair, one per ring.
 - 6 × M3 × 10 screws: 4 hold the striker, 2 hold the switch clamp. Two rings use 12 of the 14 on the list.
-- 2 small zip ties for the bank strap.
+- About 12 small zip ties (100 mm, 2.5 mm wide, from the shopping list): 2 for the bank strap, the rest to tie the cables down.
 
 **Still to buy:** TPU 95A, about $20. You don't have any yet.
 - The feet need about 12 g per ring.
@@ -57,15 +58,15 @@ They give each board's outline, its holes and where every part sits, the ESP32 m
 ### Filament: two rings and the timing gate
 
 Weigh your spools before you start: the black is the tight one. These grams come from slicing every part with the settings below.
-- **Black PETG: about 848 g of your 1 kg,** so about 150 g spare.
-  - Rings: the base, 227 g; the striker, 108 g; the clamp, 2 g. Two of each: 674 g.
+- **Black PETG: about 856 g of your 1 kg,** so about 145 g spare.
+  - Rings: the base, 231 g; the striker, 108 g; the clamp, 2 g. Two of each: 682 g.
   - Gate: 2 grids, 166 g; the grid test, 8 g.
   - Short on black? Print the gate's grid test in natural, or skip it.
 - **Natural PETG: about 420 g of your 1 kg.**
   - Two PETG diffusers, 67 g each.
   - Gate: the 2 backs, the box and the lid, about 285 g. They print fine in natural instead of white or black. Only the grids, with their louvers, need to be black.
 - **TPU: about 26 g** for 8 feet, plus **140 g** for two TPU diffusers if you choose them.
-- Keep to the infill below: at 15 % the base alone takes 242 g, and the black gets too tight. A ring weighs about 670 g with everything in it.
+- Keep to the infill below: at 15 % the base alone takes about 15 g more, and the black gets too tight. A ring weighs about 670 g with everything in it.
 
 ### Which diffuser?
 
@@ -103,7 +104,8 @@ Weigh your spools before you start: the black is the tight one. These grams come
 **The parts:**
 - **Base** (`base.stl`), black PETG, back down as the file stands.
   - **3 walls, 10 % gyroid.** The bay's walls and ribs are thin, so they print as solid walls anyway: the infill only fills the floor.
-  - 215 × 215 × 57 mm, about 227 g. **About 7 h:** the longest print.
+  - 215 × 215 × 57 mm, about 231 g. **About 7¼ h:** the longest print.
+  - The 12 small crosses on the bay floor are the tie anchors. Their tunnels bridge 4 mm, so they print without supports.
 - **Striker** (`striker.stl`), black PETG, face down (ribs up).
   - **3 walls, 20 % gyroid.** The ribs make it stiff. More infill adds weight, not stiffness.
   - 173 × 173 × 17 mm, about 108 g. **About 3½ h.**
@@ -157,7 +159,7 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    1. Plug the STEMMA QT cable into the sensor, and into the board's STEMMA QT socket.
    2. The sensor goes on its mount near 12 o'clock, **chip up**.
    3. Its 2 holes go toward 12 o'clock. Tilt the other long edge in under the 2 hooks, then press the edge with the holes down onto the pins until the latches click.
-   4. Coil the spare cable beside the board.
+   4. Coil the spare cable beside the board. You'll tie it down in step 8.
 6. **Switch.**
    1. Lay the switch box **face down** (button down) over the slot in the floor, near 6 o'clock. Its cords run toward 3 and 9 o'clock.
    2. Lay the clamp over it and screw it to its 2 posts with 2 M3 × 10 screws. Snug, not tight.
@@ -167,19 +169,34 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    2. Lay the bank flat in its corral, **ports toward the board**.
    3. Plug the short USB-A to USB-C cable into the switch cable's socket (this is the USB joint), and its C end into the board.
    4. Lay the joint on top of the bank. Thread a zip tie through each of the 2 anchors, one at the bank's top edge and one at its bottom edge. Join them over the bank and the joint, and pull snug.
-8. **Test.**
+8. **Tie the cables down.** This is what keeps every plug in when the ring gets slapped, kicked or dropped.
+   - The floor has 12 small cross-shaped anchors. A zip tie threads under each one either way, so use whichever suit how your cables run. You won't need them all.
+   - Tie each cable 2–4 cm from its plug, leaving a little slack between the tie and the plug. Then a tug pulls on the tie, not the plug.
+   - Snug, not tight: the cable shouldn't slide through, but don't crush it.
+   - At least these:
+     - **STEMMA QT cable:** at the anchor just above the board, and at the one just right of the sensor.
+     - **Short USB cable:** at the anchor just right of the board's USB-C plug, or the one below the plug if your plug's cable points down.
+     - **Pigtail:** at the anchor left of the board, by its terminals. Its JST SM plug goes to the anchor left of the sensor, under the strip's input slot.
+     - **Switch box:** each cord at the anchor beside its end of the box.
+     - **The switch cable's USB-A plug:** at the anchor by the wall just past the bank's plugs, at about 10 o'clock.
+   - Coil the spare STEMMA QT cable and the socket's spare cable, and tie each coil to a free anchor.
+   - Tie the strip's far-end wires to the anchor right of the sensor, so they can't rattle.
+   - Trim every tail flush.
+   - To unplug something later, snip its tie and use a new one.
+9. **Test.**
    - Press the switch on (through the back). The ring should breathe at 12 o'clock. Switch off.
    - Plug a USB-C charger into the socket on the back. The bank's lights should show it charging.
-9. **Diffuser.**
-   - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise** until it stops.
-   - **TPU:** line its seam up with 12 o'clock and press the lip over the rim, working round.
-   - Either way, its hidden inner edge now rests on the seat at the top of the wall.
-10. **Striker.**
+10. **Diffuser.**
+    - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise** until it stops.
+    - **TPU:** line its seam up with 12 o'clock and press the lip over the rim, working round.
+    - Either way, its hidden inner edge now rests on the seat at the top of the wall.
+11. **Striker.**
     - Drop it on with its 2 keys in the 2 notches in the diffuser's inner edge, at 3 and 9 o'clock.
     - The V points to 12 o'clock.
     - Screw it down with 4 M3 × 10 screws. Snug, not tight.
 
 **To open it:** the 4 striker screws, then twist the PETG diffuser back (anticlockwise) or peel the TPU lip off. Charging doesn't need it opened: use the socket in the back.
+To unplug anything inside, snip its zip tie and use a new one when you plug it back in.
 
 ### Firmware
 
@@ -211,6 +228,7 @@ The thresholds come from a model, not a real ring: **check them on the first rin
   - The carrier wall in the middle carries the strip: two level turns at r 81.7, with a ledge under the first.
   - At its top, a 45° seat that the diffuser's hidden inner edge rests on. A slap on the bevel can't bend the diffuser: the seat takes it after 0.3 mm.
   - The bay inside holds the bank in a corral, the board and the sensor on snap-in mounts, the switch box face down under its clamp, and the charging socket just past the bank's plugs, its flange in a pocket in the back.
+  - 12 cross-shaped tie anchors on the bay floor, one or two near every plug, so each cable can be tied down a few cm from its plug.
   - The striker's ribs stop the bank lifting out of its corral, with 7 mm to spare.
 - **Strip:** 69 LEDs a turn, plus 6 in the climb at 12 o'clock. Level turns, not a spiral: as a spiral, one side of the bevel came out about 65 % brighter. The firmware drives the climb's 6 LEDs 1.65 times brighter.
 - **Diffuser:** a 1.6 mm wall, and a 45° bevel with a raised band from r 89 to 99 (2.4 mm thick, the rest 1.2 mm). The band evens the glow across the bevel's width.
