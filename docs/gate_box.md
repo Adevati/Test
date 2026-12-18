@@ -81,14 +81,22 @@ tell me if anything's off before you print gate 2.
 |---|---|
 | 1 × ¼"-20 hex nut | Already on the list (3 bought: one spare). |
 | 4 × M3 × 10 mm pan-head screws | The lid. They cut their own thread. |
-| 6 × small screws, **M2**, about ¼ in (6 mm) long | 4 for the board, 2 for the sensor. Old-laptop screws are fine. |
+| 6 × **M2 × 6 mm** pan-head screws | 4 for the board, 2 for the sensor. Self-tapping is best; machine screws (old-laptop screws) work too. |
 | 2 zip ties, 8 in or longer | The bank holder to a tripod leg. |
 | The 1 ft USB-A to USB-C cable | Bank to ESP32. |
 | The TF-Luna's cable with the 6 loose sockets | Sensor to ESP32. |
 
 **The small screws.** The sensor's ear holes are 2.2 mm, so its screws must be
 M2. M2.5 laptop screws are too thick for the sensor but fit the board's holes
-(about 2.8 mm). Anything between 5 and 8 mm long under the head works.
+(about 2.8 mm). #2 sheet-metal screws (2.2 mm) are too thick for the sensor too.
+
+- **Self-tapping** M2 screws (sold for plastic, coarse thread) grip best and
+  strip least.
+- **Machine screws** (like laptop screws) also work: they cut their own thread
+  in PETG. Turn them in gently and stop at snug, because the fine thread strips
+  more easily.
+- **6 mm** long under the head. Longer screws need a deeper hole: move the tape
+  on the bit to match.
 
 **The drill bit.** About the thickness of the screw's core, without the threads:
 

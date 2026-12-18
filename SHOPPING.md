@@ -57,7 +57,7 @@ The start gate and the finish gate use the same parts.
 |---|---|---|
 | 3 × ¼"-20 hex nuts | $1 | One locks into each gate box so it screws onto a tripod, plus a spare. |
 | 8 × M3 × 10 mm Phillips pan-head screws | $3 | Four per box, for the lid. |
-| 12 × small M2 screws, 5–8 mm long | $0–6 | Six per box: 4 hold the board, 2 the sensor. Old-laptop screws are fine, or a small M2 screw kit. M2.5 fits the board but not the sensor. |
+| 12 × M2 × 6 mm pan-head screws, self-tapping | $0–9 | Six per box: 4 hold the board, 2 the sensor. A kit sold as "M2 self tapping screws, pan head" is easiest. Machine screws (old-laptop screws) work too. Not #2 sheet-metal screws: at 2.2 mm they won't pass the sensor's holes. |
 | 1/16 in drill bit | $0–3 | For the pilot holes you drill for those screws. Any hand drill or pin vise. |
 | 4 zip ties, 8 in or longer | $0–3 | Two per tripod, for the bank holder. |
 | 1 × 5/8"-11 female to ¼"-20 male tripod adapter | $5–8 | Only if a gate goes on the Bosch tripod (or any tripod with a 5/8" screw). |

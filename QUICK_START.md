@@ -114,7 +114,7 @@ The gates remember FINISH and START from now on. You can turn them on in any ord
 **First, the small screws.**
 
 - They must slide through the sensor's ear holes. **M2** screws do. Old-laptop screws are mostly M2 or M2.5, and M2.5 won't fit the sensor.
-- About **¼ in** long under the head, or a little longer.
+- About **¼ in** (6 mm) long under the head. Self-tapping screws grip best; machine screws work too.
 - Use the **1/16 in** bit. Hold it behind a screw: you should see the threads stick out on both sides.
 - Wrap tape round the bit **¼ in** from its tip. Stop drilling when the tape touches the plastic.
 
