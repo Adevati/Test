@@ -211,6 +211,10 @@ The ring runs the stick's firmware with one setting changed. Sticks and rings wo
   - If kids are jumping nearby and the floor keeps shaking, the threshold rises to 3 times the background, so thuds don't count.
   - The reaction time is taken from the start of the slap.
 - **Hung on the rig:** the same detection as a stick. A slap on the face swings it front to back. Rocking in the plane of its face, from a bump on its edge, is ignored.
+  - It looks for the slap's kick, not the size of the swing: the swing speed jumps within about 10 ms. A moving bar changes it smoothly, so a swing of any size never counts.
+  - In the simulation, a ring swinging 45° each way for 20 s never counted. Its biggest kick was 7°/s, against 45°/s for ages 6–8. A slap of 55°/s on top of that swing did count.
+  - The thresholds (45, 70 and 100°/s by age) are the kick a slap gives. From rest, they swing it about 7°, 11° and 15°.
+  - A bar that jolts, or a knock that rings out, is ignored too. With both rings on the same bar, a kick both feel at once is the bar, not a slap.
 - **The looks:**
   - A target drains round the ring like a clock, back to 12.
   - The 3-2-1 countdown fills the whole ring, then two thirds, then a third.

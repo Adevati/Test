@@ -424,6 +424,30 @@ struct RingSensor {
         s.gyro = lpG + BIAS + v3(noise(0.3f), noise(0.3f), noise(0.3f));
         return s;
     }
+    // Hung and swinging front to back, with the swing's own acceleration. The sensor sits
+    // 182 mm below the bar (52 mm above the ring's centre, which hangs 234 mm below it), so
+    // along the swing it mostly feels the swing, not gravity, and the string pulls it toward
+    // the bar. ang (deg), rate (deg/s), angAcc (deg/s^2): a slap is a spike in angAcc.
+    Sample readSwing(uint32_t t, float ang, float rate, float angAcc) {
+        const float R = 0.182f, G = 9.81f;
+        float a = ang * D2R, w = rate * D2R;
+        V3 acc = v3(0, cosf(a) + R * w * w / G, sinf(a) + R * angAcc * D2R / G);
+        V3 g = v3(rate, 0, 0);
+        if (!started) { lpA = acc; started = true; }
+#ifdef SENSOR_LSM6DS
+        lpG = lpG + (g - lpG) * 0.88f;
+        lpA = lpA + (acc - lpA) * 0.80f;
+#else
+        lpG = lpG + (g - lpG) * 0.57f;
+        lpA = lpA + (acc - lpA) * 0.75f;
+#endif
+        Sample s;
+        s.t = t;
+        s.acc = lpA + v3(noise(0.003f), noise(0.003f), noise(0.003f));
+        s.acc = v3(clampf(s.acc.x, -4, 4), clampf(s.acc.y, -4, 4), clampf(s.acc.z, -4, 4));
+        s.gyro = lpG + BIAS + v3(noise(0.3f), noise(0.3f), noise(0.3f));
+        return s;
+    }
 };
 
 // A jolt on Z that peaks at amp g (before the sensor's filter): f Hz, dying
@@ -620,6 +644,50 @@ static void testRingHanging() {
     CHECK(q.ev.kind == Ev::None, "rocking 25 degrees in the face's plane is not a hit (jump %.1f)", q.r.peak2s);
 }
 
+// Kids on the rig keep the bar moving, and the hung ring swings with it: here 45 degrees each
+// way, for 20 s, with no damping. The rig looks for the slap's kick (a sudden change in swing
+// rate), not the size of the swing, so a smooth swing of any size never counts, and the
+// smallest slap for ages 6-8 still does.
+static void testRingBusyRig() {
+    printf("ring: on a busy rig, swinging 45 degrees each way\n");
+    for (float amp : {20.0f, 45.0f}) {
+        Ring r;
+        r.r.jumpDps = 45;                // ages 6-8: the lowest threshold
+        Pendulum p;
+        p.f = 1.03f;
+        p.damp = 0;
+        p.phi = amp;
+        bool hung = true;
+        float tMin = 180, tMax = 0, jMax = 0;
+        auto run = [&](uint32_t until, uint32_t kickAt, float kick) {
+            for (; r.t < until; r.t += 5) {
+                float before = p.rate;
+                if (r.t == kickAt) p.rate += kick;
+                p.step(0.005f);
+                r.feed(r.s.readSwing(r.t, p.phi, p.rate, (p.rate - before) / 0.005f));
+                if (r.t >= 300 && kickAt == 0) {
+                    hung = hung && r.m.hanging();
+                    if (r.m.tilt < tMin) tMin = r.m.tilt;
+                    if (r.m.tilt > tMax) tMax = r.m.tilt;
+                    if (r.r.jump > jMax) jMax = r.r.jump;
+                }
+            }
+        };
+        run(4000, 0, 0);
+        r.r.light(r.t);
+        uint32_t lit = r.t;
+        run(lit + 20000, 0, 0);
+        CHECK(hung, "swinging %.0f deg it stays in rig mode (tilt %.0f to %.0f)", amp, tMin, tMax);
+        CHECK(r.ev.kind == Ev::None, "20 s swinging %.0f deg is never a hit (biggest jump %.1f deg/s)", amp, jMax);
+        CHECK(r.r.ready(r.m), "swinging %.0f deg, but ready after the shake time", amp);
+        uint32_t slap = r.t + 135;       // on a 5 ms sample
+        run(r.t + 1500, slap, 55);
+        CHECK(r.ev.kind == Ev::Hit, "a 55 deg/s slap on a ring swinging %.0f deg counts", amp);
+        CHECK(abs((int)(r.ev.reactionMs - (slap - lit))) <= 12, "reaction %u vs %u", r.ev.reactionMs, slap - lit);
+        printf("  swinging %2.0f deg: tilt %.0f to %.0f, biggest jump %.1f deg/s (threshold 45)\n", amp, tMin, tMax, jMax);
+    }
+}
+
 int main() {
 #ifdef SENSOR_LSM6DS
     printf("sensor model: LSM6DS (67 Hz gyro filter)\n");
@@ -646,6 +714,7 @@ int main() {
     testRingBackground();
     testRingLockout();
     testRingHanging();
+    testRingBusyRig();
     printf("\n%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }
