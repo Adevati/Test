@@ -106,6 +106,7 @@ Weigh your spools before you start: the black is the tight one. These grams come
   - **3 walls, 10 % gyroid.** The bay's walls and ribs are thin, so they print as solid walls anyway: the infill only fills the floor.
   - 215 × 215 × 57 mm, about 231 g. **About 7¼ h:** the longest print.
   - The 12 small crosses on the bay floor are the tie anchors. Their tunnels bridge 4 mm, so they print without supports.
+  - The charging socket's hole is printed closed by a thin skin (0.4 mm), where it meets the round pocket in the back. The pocket's roof then prints as one clean bridge; a hole starting in that roof would have its edge printed in mid-air. You cut the skin out in step 2.
 - **Striker** (`striker.stl`), black PETG, face down (ribs up).
   - **3 walls, 20 % gyroid.** The ribs make it stiff. More infill adds weight, not stiffness.
   - 173 × 173 × 17 mm, about 108 g. **About 3½ h.**
@@ -120,6 +121,7 @@ Weigh your spools before you start: the black is the tight one. These grams come
   - Too hard? Reprint at 10 %. Too soft? 20 %.
   - Print all 4 on one plate, about 3 g each. **About 1 h** for the 4.
 - **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %. About 7 minutes.
+  - Its 2 screw holes are closed by a thin skin where the wide part for the screw head narrows, for the same reason. You poke it through in step 6.
 
 **How long it all takes** (the slicer's estimates; Orca shows its own when you slice, and the printer usually runs a little longer):
 - One ring with the PETG diffuser: about 13 h. Two rings: about 26 h.
@@ -129,7 +131,7 @@ Weigh your spools before you start: the black is the tight one. These grams come
 
 ### Assembly
 
-**Tools:** a Phillips screwdriver, a small flat screwdriver for the screw terminals, side cutters, and a 14 mm wrench or pliers for the socket's nut.
+**Tools:** a Phillips screwdriver, a small flat screwdriver for the screw terminals, side cutters, a craft knife, and a 14 mm wrench or pliers for the socket's nut.
 
 Do the board's bench test first, on the table ([stick guide, step 2](../stick3/README.md#2-bench-test-the-day-the-parts-arrive)). Then upload the ring firmware ([Firmware](#firmware)).
 
@@ -139,6 +141,7 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    - Pull it out with a firm tug if you need to.
 2. **Charging socket.**
    - Take its nut off. If its dust cap's strap ends in a ring, slip the ring over the thread, up against the flange.
+   - First cut out the thin skin: from the inside, run a craft knife round the inside of the hole in the socket's boss, and push the disc out. Trim any rough edge so the flange will sit flat.
    - From the back, push the socket through the 11 mm hole in the middle of the 24 mm round pocket (not one of the 4 smaller foot holes). Its flange sits in the pocket, flush with the back.
    - Turn it so the dust cap's strap lies flat, then tighten the nut on the inside, on the socket's boss. Firm, not hard: it's plastic.
    - Leave its plug loose for now (step 7).
@@ -162,7 +165,7 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    4. Coil the spare cable beside the board. You'll tie it down in step 8.
 6. **Switch.**
    1. Lay the switch box **face down** (button down) over the slot in the floor, near 6 o'clock. Its cords run toward 3 and 9 o'clock.
-   2. Lay the clamp over it and screw it to its 2 posts with 2 M3 × 10 screws. Snug, not tight.
+   2. Poke through the thin skin at the bottom of each of the clamp's 2 screw holes with a small screwdriver. Lay the clamp over the box and screw it to its 2 posts with 2 M3 × 10 screws. Snug, not tight.
    3. From the back, press the button through the slot to check it clicks.
 7. **Bank.**
    1. Plug the switch cable's USB-A plug and the socket's USB-C plug into the bank's ports. The socket sits just past the plugs' ends, so its 15 cm cable reaches with about 8 cm spare: fold that in a loop beside the plugs.
@@ -187,11 +190,13 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
    - Press the switch on (through the back). The ring should breathe at 12 o'clock. Switch off.
    - Plug a USB-C charger into the socket on the back. The bank's lights should show it charging.
 10. **Diffuser.**
-    - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise** until it stops.
+    - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise**, until the 2 notches in its inner edge are at **3 and 9 o'clock**. The lugs are then under the rim, so it can't lift off.
+      - It still turns freely, and nothing stops it at 30°. That's normal: the striker locks it in step 11. No glue.
     - **TPU:** line its seam up with 12 o'clock and press the lip over the rim, working round.
     - Either way, its hidden inner edge now rests on the seat at the top of the wall.
 11. **Striker.**
     - Drop it on with its 2 keys in the 2 notches in the diffuser's inner edge, at 3 and 9 o'clock.
+    - The keys stop the diffuser turning, and the striker's skirt holds its inner edge down. That's what holds the diffuser on.
     - The V points to 12 o'clock.
     - Screw it down with 4 M3 × 10 screws. Snug, not tight.
 

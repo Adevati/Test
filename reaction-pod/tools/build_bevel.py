@@ -42,7 +42,9 @@ WALL = (0.0, 12.0)                # the diffuser's wall glows from the base's to
 R_RIM, LIP_R, R_BI = 105.6, 104.0, 83.0
 BANK_P, BANK, PLUG_C = (-26, -6), (84, 53.2, 26), (26, 12, 7)   # as bevel.scad
 FOOT_BOTTOM, Z_BK = -32.0, -20.0
-EXPECTED = set()
+# overlaps that are meant to be there: pair -> the most it can be (mm3). The socket's thread passes through
+# the 0.4 mm skin over its hole, which you cut out after printing (pi x 5.5^2 x 0.4 = 38 mm3).
+EXPECTED = {("bv_base", "bv_socket"): 40}
 
 PETG, TPU = 1.27e-3, 1.21e-3
 # part: (density, infill, colour, how many for two rings)
@@ -102,7 +104,7 @@ def clashes(M, names, label):
     for a, b in itertools.combinations(names, 2):
         v = overlap(M[a], M[b])
         if v > 0.05:
-            tag = "expected" if (a, b) in EXPECTED or (b, a) in EXPECTED else "CHECK"
+            tag = "expected" if v <= EXPECTED.get((a, b), EXPECTED.get((b, a), 0)) else "CHECK"
             bad += tag == "CHECK"
             print(f"  {label}: {a:15s} x {b:15s} {v:9.2f} mm3  {tag}")
     return bad
@@ -119,6 +121,17 @@ def bed_fit(m):
         if best is None or max(e) < max(best):
             best = e
     return [best[0], best[1], m.extents[2]]
+
+
+def floating_holes(m):
+    """roofs printed over air (flat, facing down, above the bed) with a hole in them: the hole's edge would be
+    printed in mid-air. Returns (height, area) for each."""
+    n, c = m.face_normals, m.triangles_center
+    sel = np.where((n[:, 2] < -0.99) & (c[:, 2] > m.bounds[0, 2] + 0.25))[0]
+    if not len(sel):
+        return []
+    roofs = m.submesh([sel], append=True).split(only_watertight=False)
+    return [(r.bounds[0, 2] - m.bounds[0, 2], r.area) for r in roofs if r.area > 0.5 and len(r.outline().entities) > 1]
 
 
 def to_bed(m):
@@ -214,6 +227,9 @@ def main():
         ok = all(e <= 220 for e in ext)
         print(f"  {f:20s} {ext[0]:6.1f} x {ext[1]:6.1f} x {ext[2]:5.1f}  {'fits' if ok else 'TOO BIG'}   {how}")
         bad += not ok
+        for z, a in floating_holes(m):
+            print(f"    A HOLE IN A ROOF {z:.1f} mm up ({a:.0f} mm2): its edge would print in mid-air")
+            bad += 1
 
     print("\nFilament (sliced; quick estimate in brackets) and print time:")
     use = {}

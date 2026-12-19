@@ -107,6 +107,9 @@ CLAMP_B = 8;                 // the clamp's bosses: height above the floor
 C_SOCK = [-66, 12];
 SOCK   = [11.4, 24, 3, 4];   // its hole; the pocket in the back its flange sits in (diameter, depth); the panel there
 SOCK_Z = Z_BK + SOCK[2] + SOCK[3];   // the top of the socket's boss, where the nut sits: z -13
+// a hole that starts in the roof of a pocket printed upside down has its edge printed in mid-air, so the
+// pocket's roof is printed whole, as a thin skin you cut out after printing: the socket's hole and the clamp's
+SKIN   = 0.4;
 STRAP  = [40, [-9.6, 50.8]]; // the bank strap's two anchors: x, ys
 // cross-shaped tie anchors on the floor, so every cable can be tied down a few cm from its plug: a tug pulls
 // on the base, not the plug or the screw terminals. More than you need; pick the ones that suit your cables.
@@ -209,8 +212,10 @@ module bv_base() difference() {
     for (a = LUG[2]) rotate(a + TWIST - LUG[1] / 2 - 2.13) rotate_extrude(angle = LUG[1] + 4.03, $fn = 720)
         translate([LUG[0] - 0.3, Z_DB - E]) square([5, -Z_DB + 1]);
     for (a = BOSS[2]) translate(concat(polar(BOSS[0], a), [Z_CT - 14])) cylinder(d = 2.5, h = 15);
-    // the charging socket: its flange in a pocket in the back, flush; the thread through a 4 mm panel
-    translate(concat(C_SOCK, [Z_BK - 1])) { cylinder(d = SOCK[1], h = SOCK[2] + 1); cylinder(d = SOCK[0], h = 30); }
+    // the charging socket: its flange in a pocket in the back, flush; the thread through a 4 mm panel.
+    // The hole starts above a 0.4 mm skin, so the pocket's roof bridges cleanly: cut the skin out after printing.
+    translate(concat(C_SOCK, [Z_BK - 1])) cylinder(d = SOCK[1], h = SOCK[2] + 1);
+    translate(concat(C_SOCK, [Z_BK + SOCK[2] + SKIN])) cylinder(d = SOCK[0], h = 30);
     // the switch: you press its button through this hole; the box lies face down over it
     translate(concat(C_SW, [0])) rbox(SW_HOLE[0], SW_HOLE[1], 3, Z_BK - 1, Z_FL + 1);
     for (p = C_CLAMP) translate(concat(p, [Z_FL])) cylinder(d = 2.5, h = CLAMP_B + 1);
@@ -294,7 +299,7 @@ module bv_clamp() let(z = Z_FL + SWBOX[2], L = C_CLAMP[1][1] - C_CLAMP[0][1]) di
         for (p = C_CLAMP) translate(concat(p, [Z_FL + CLAMP_B + 0.1])) cylinder(d = 10, h = z + 3 - Z_FL - CLAMP_B - 0.1);
     }
     for (p = C_CLAMP) translate(concat(p, [0])) {
-        translate([0, 0, Z_FL]) cylinder(d = 3.4, h = 40);
+        translate([0, 0, Z_FL]) cylinder(d = 3.4, h = CLAMP_B + 2.1 - SKIN);   // stops under a skin: poke it through
         translate([0, 0, Z_FL + CLAMP_B + 2.1]) cylinder(d = 6.4, h = 40);    // the screw head sits 2 mm above the boss
     }
 }
