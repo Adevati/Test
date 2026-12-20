@@ -94,7 +94,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 Not in the total. The stock 0.4 mm nozzle prints all of it.
 
 - [ ] **Elegoo black PETG, 1 kg (your pick):** about $15. The sticks use about 400 g (hilts, dishes, lids and dividers), and the two grass pads about 120 g more.
-  - **Halo rings instead:** two rings and the gate's 2 grids use about 856 g ([disc/README.md](../disc/README.md#filament-two-rings-and-the-timing-gate)). The gate's backs, box and lid then go in natural PETG.
+  - **Halo rings instead:** two rings and the gate's 2 grids use about 858 g ([disc/README.md](../disc/README.md#filament-two-rings-and-the-timing-gate)). The gate's backs, box and lid then go in natural PETG.
 - [ ] **Natural PETG, 1 kg:** about $15–20. The blades, caps, cores and crowns use about 480 g, with the test pieces and the open rings.
   - **Natural, not clear.** Natural PETG is undyed and prints milky, which is what spreads the light into a glow. Look for "natural" in the colour name. Crystal-clear or "transparent" PETG prints more see-through, so the strip would show.
   - It replaces the Elegoo clear PETG in your old cart.

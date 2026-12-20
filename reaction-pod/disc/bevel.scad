@@ -45,7 +45,7 @@ function polar(r, a) = [r * cos(a), r * sin(a)];
 BANK   = [84, 53.2, 26];     // INIU P50, lying flat; its ports on the -x end
 PLUG_A = [32, 20, 11.5];     // the switch cable's USB-A plug, in the bank
 PLUG_C = [26, 12, 7];        // the charging socket's USB-C plug, in the bank (30 mm long, 4 mm of it in the port)
-SWBOX  = [51, 19, 12];       // the switch box (measure yours: length, width, height). Its button faces the back.
+SWBOX  = [51, 19, 17];       // the switch box: length, width, and its height lying button down (17, measured). Its button faces the back.
 SW_HOLE = [30, 12];          // the hole in the floor that you press the button through
 STRIP_W = 12;
 LED_PITCH = 1000 / 144;
@@ -102,6 +102,7 @@ IMU_P  = [-10, 52];          // the sensor, at 12 o'clock above the bank
 C_SW   = [-4, -47];          // the switch box's centre, face down on the floor
 C_CLAMP = [[-4, -67], [-4, -27]];   // the switch clamp's 2 screws
 CLAMP_B = 8;                 // the clamp's bosses: height above the floor
+CLAMP_SQ = 0.3;              // the clamp's bar is drawn this much lower than the box's top, so it grips it
 // the USB-C charging socket: a panel socket with an M11 x 1.0 thread, an 18 mm flange, a 14 mm nut 3 mm thick and
 // a 15 cm cable to a USB-C plug. Beside the bank's ports, so that short cable reaches the bank with slack to spare.
 C_SOCK = [-66, 12];
@@ -293,7 +294,7 @@ module bv_ribs() translate([0, 0, Z_CT - RIB[0]]) linear_extrude(RIB[0] + E) {
 module bv_striker_print() translate([0, 0, Z_CT + ST_T]) rotate([180, 0, 0]) bv_striker();
 module bv_v() translate([0, 0, Z_CT + ST_T - 0.6]) linear_extrude(0.6 - E) scale(1.6) v_glyph();   // (the recess, for the viewer)
 // the switch clamp: a bar over the box, 2 screws into the bosses. Print it upside down (bar on the bed).
-module bv_clamp() let(z = Z_FL + SWBOX[2], L = C_CLAMP[1][1] - C_CLAMP[0][1]) difference() {
+module bv_clamp() let(z = Z_FL + SWBOX[2] - CLAMP_SQ, L = C_CLAMP[1][1] - C_CLAMP[0][1]) difference() {
     union() {
         translate([C_SW[0], (C_CLAMP[0][1] + C_CLAMP[1][1]) / 2, 0]) rbox(10, L + 11, 3, z, z + 3);
         for (p = C_CLAMP) translate(concat(p, [Z_FL + CLAMP_B + 0.1])) cylinder(d = 10, h = z + 3 - Z_FL - CLAMP_B - 0.1);
@@ -303,7 +304,7 @@ module bv_clamp() let(z = Z_FL + SWBOX[2], L = C_CLAMP[1][1] - C_CLAMP[0][1]) di
         translate([0, 0, Z_FL + CLAMP_B + 2.1]) cylinder(d = 6.4, h = 40);    // the screw head sits 2 mm above the boss
     }
 }
-module bv_clamp_print() translate([0, 0, Z_FL + SWBOX[2] + 3]) rotate([180, 0, 0]) bv_clamp();
+module bv_clamp_print() translate([0, 0, Z_FL + SWBOX[2] - CLAMP_SQ + 3]) rotate([180, 0, 0]) bv_clamp();
 // the strip: the bottom turn from 98 deg round to 74, the climb, the top turn from 98 round to 74
 function strip_at(u) =    // u along the strip, 0..1: [angle, bottom edge]
     let(L = 1000, l1 = (360 - (JOG[1] - JOG[0])) / 360, rs = R_CS + 0.25, len1 = l1 * 2 * PI * rs, lj = L - 2 * len1, s = u * L)

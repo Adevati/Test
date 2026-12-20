@@ -47,19 +47,20 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 
 They give each board's outline, its holes and where every part sits, the ESP32 module on the underside included. The mounts' hooks and latches only touch the boards where nothing is mounted.
 
-### One thing to check before you print the clamp
+### The switch box and its clamp
 
-**The switch box's height.** Lay it on the table and measure from the table to its top.
-- The clamp is drawn for **12 mm** (`SWBOX` in `bevel.scad`: 51 × 19 × 12).
-- Up to 1 mm lower is fine: the clamp's screws pull it down.
-- Any other height: change `SWBOX`'s last number and export `bv_clamp_print` again. Only the clamp changes, so you can print the base now.
+**The clamp is drawn for your switch box: 17 mm tall** at its highest point, lying button down (`SWBOX` in `bevel.scad`).
+- Its bar is drawn 0.3 mm lower than the box, so the screws squeeze it a little and it can't rattle.
+- Still loose once the screws are snug? Wrap 2 or 3 turns of electrical tape round the box where the bar crosses it.
+- A different box: change `SWBOX`'s last number and export `bv_clamp_print` again. Only the clamp changes.
+- The box must fit between the clamp's 2 posts: up to about 27 mm wide.
 - The box lies face down over a 30 × 12 mm hole. Its button must be inside that hole: if yours is bigger or off-centre, measure where it is.
 
 ### Filament: two rings and the timing gate
 
 Weigh your spools before you start: the black is the tight one. These grams come from slicing every part with the settings below.
-- **Black PETG: about 856 g of your 1 kg,** so about 145 g spare.
-  - Rings: the base, 231 g; the striker, 108 g; the clamp, 2 g. Two of each: 682 g.
+- **Black PETG: about 858 g of your 1 kg,** so about 140 g spare.
+  - Rings: the base, 231 g; the striker, 108 g; the clamp, 3 g. Two of each: 684 g.
   - Gate: 2 grids, 166 g; the grid test, 8 g.
   - Short on black? Print the gate's grid test in natural, or skip it.
 - **Natural PETG: about 420 g of your 1 kg.**
@@ -120,7 +121,8 @@ Weigh your spools before you start: the black is the tight one. These grams come
   - **2 walls, 15 % gyroid**, so they squash.
   - Too hard? Reprint at 10 %. Too soft? 20 %.
   - Print all 4 on one plate, about 3 g each. **About 1 h** for the 4.
-- **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %. About 7 minutes.
+- **Switch clamp** (`switch_clamp.stl`), black PETG, bar down. 3 walls, 40 %. About 10 minutes.
+  - Its screw holes are 6.4 mm wide and 10 mm deep, so use a screwdriver with a thin shaft (a #1 Phillips).
   - Its 2 screw holes are closed by a thin skin where the wide part for the screw head narrows, for the same reason. You poke it through in step 6.
 
 **How long it all takes** (the slicer's estimates; Orca shows its own when you slice, and the printer usually runs a little longer):

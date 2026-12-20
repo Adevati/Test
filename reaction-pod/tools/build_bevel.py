@@ -44,7 +44,8 @@ BANK_P, BANK, PLUG_C = (-26, -6), (84, 53.2, 26), (26, 12, 7)   # as bevel.scad
 FOOT_BOTTOM, Z_BK = -32.0, -20.0
 # overlaps that are meant to be there: pair -> the most it can be (mm3). The socket's thread passes through
 # the 0.4 mm skin over its hole, which you cut out after printing (pi x 5.5^2 x 0.4 = 38 mm3).
-EXPECTED = {("bv_base", "bv_socket"): 40}
+EXPECTED = {("bv_base", "bv_socket"): 40,
+            ("bv_clamp", "bv_switch"): 60}     # the clamp's bar grips the box: 0.3 mm over 10 x 19 mm
 
 PETG, TPU = 1.27e-3, 1.21e-3
 # part: (density, infill, colour, how many for two rings)
@@ -58,7 +59,7 @@ SPOOL = {"black": 1000, "natural": 1000}
 # Sliced (PrusaSlicer 2.7, set to OrcaSlicer's "0.20mm Standard @Flashforge AD5M 0.4 Nozzle" speeds and
 # accelerations, Generic PETG 12 mm3/s, Generic TPU 3.5 mm3/s), with the settings in disc/README.md and
 # gate/README.md: grams and hours each. The quick estimate above came out about 25 % light for the base.
-SLICED = {"bv_base": (231, 7.2), "bv_striker": (108, 3.4), "bv_clamp": (2, 0.1), "bv_diffuser": (67, 1.6),
+SLICED = {"bv_base": (231, 7.2), "bv_striker": (108, 3.4), "bv_clamp": (3, 0.2), "bv_diffuser": (67, 1.6),
           "bv_diffuser_tpu": (70, 4.6), "bv_foot": (3.3, 0.25),
           "grid": (83, 3.0), "grid_test": (8, 0.3), "back": (85, 3.1), "box": (106, 3.4), "lid": (9, 0.3)}
 BOUGHT = {"bv_bank": 160, "bv_strip": 30, "bv_board": 5, "bv_imu": 2, "bv_switch": 15, "bv_plug": 12, "bv_socket": 15,
