@@ -40,5 +40,5 @@ struct HWSerial {
 void pinMode(uint8_t pin, uint8_t mode);
 int digitalRead(uint8_t pin);
 extern HWSerial Serial;
-struct EspClass { void restart(); };
+struct EspClass { void restart(); uint64_t getEfuseMac(); };
 extern EspClass ESP;

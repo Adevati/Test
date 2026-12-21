@@ -137,9 +137,11 @@ void radioInit() {
     esp_wifi_set_promiscuous(true);
     esp_wifi_set_channel(WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
     esp_wifi_set_promiscuous(false);
-    uint8_t mac[6];
-    WiFi.macAddress(mac);
-    myId = ((uint16_t)mac[4] << 8) | mac[5];
+    // the id: the last 2 bytes of the chip's own MAC address, burned into it at the factory. Not from
+    // WiFi.macAddress(): on the ESP32 core 3.x that can still read 00:00:00:00:00:00 this soon after
+    // WiFi.mode(), which gave every board the id 0001, so two rings ignored each other as "myself"
+    uint64_t mac = ESP.getEfuseMac();            // the MAC's first byte is the lowest byte here
+    myId = (uint16_t)((((mac >> 32) & 0xFF) << 8) | ((mac >> 40) & 0xFF));
     if (myId == 0 || myId == TO_ALL) myId = 1;
     esp_now_init();
     esp_now_register_recv_cb(onRecv);
