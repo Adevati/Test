@@ -83,6 +83,7 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
 - [ ] **2-part epoxy,** a slow-setting one (20–30 minutes to work) if they have it: about $6–8, hardware store or Walmart. It glues each blade into its lid. Epoxy fills the 0.3 mm gap and takes knocks better than super glue ([Hackaday's PETG glue test](https://hackaday.com/2025/01/30/comparing-adhesives-for-gluing-petg-prints)).
 - From the hardware store, the metric bins (M3-0.5 thread):
   - [ ] **14 × M3 × 10 mm Phillips pan-head screws:** 6 per stick and 2 spare (4 hold the dish, 2 hold the lid). About $3–5. If you already bought some with the gate's 8, you need 14 on top of those.
+  - **Halo rings instead:** per ring, **4 × M3 × 10 flat-head (countersunk)** for the striker and **2 × M3 × 10 pan-head** for the switch clamp.
   - [ ] *Grass pad only:* **2 × ½ in × 2 in zinc-plated steel fender washers,** 1 per grass pad. **Not stainless:** take a magnet to the store. It must snap on hard.
 
 **Hardware: about $15 for the screws, zip ties and epoxy,** and about $16 more for the grass pad's magnets, staples and washers.

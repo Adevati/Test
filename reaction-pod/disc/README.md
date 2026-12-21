@@ -33,7 +33,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - The switch cable, and the short USB-A to USB-C cable.
 - A JST SM pigtail.
 - Your USB-C charging socket: the small panel socket with an M11 thread, an 18 mm flange, a dust cap and a 15 cm cable. They came as a pair, one per ring.
-- 6 × M3 × 10 screws: 4 hold the striker, 2 hold the switch clamp. Two rings use 12 of the 14 on the list.
+- 6 × M3 × 10 Phillips screws: **4 flat-head (countersunk)** for the striker, so they sit flush in its face, and **2 pan-head** for the switch clamp.
 - 13 small zip ties (100 mm, 2.5 mm wide, from the shopping list): 2 for the bank strap, 11 to tie the cables down. Keep spares: you use a new one whenever you unplug something.
 
 **Still to buy:** TPU 95A, about $20. You don't have any yet.
@@ -169,7 +169,7 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    4. Coil the spare cable beside the board. You'll tie it down in step 8.
 6. **Switch.**
    1. Lay the switch box **face down** (button down) over the slot in the floor, near 6 o'clock. Its cords run toward 3 and 9 o'clock.
-   2. Poke through the thin skin at the bottom of each of the clamp's 2 screw holes with a small screwdriver. Lay the clamp over the box and screw it to its 2 posts with 2 M3 × 10 screws. Snug, not tight.
+   2. Poke through the thin skin at the bottom of each of the clamp's 2 screw holes with a small screwdriver. Lay the clamp over the box and screw it to its 2 posts with 2 M3 × 10 pan-head screws. Snug, not tight.
    3. From the back, press the button through the slot to check it clicks.
 7. **Bank.**
    1. Plug the switch cable's USB-A plug and the socket's USB-C plug into the bank's ports. The socket sits just past the plugs' ends, so its 15 cm cable reaches with about 8 cm spare: fold that in a loop beside the plugs.
@@ -202,7 +202,7 @@ Do the board's bench test first, on the table. **Step by step, with every click:
     - Drop it on with its 2 keys in the 2 notches in the diffuser's inner edge, at 3 and 9 o'clock.
     - The keys stop the diffuser turning, and the striker's skirt holds its inner edge down. That's what holds the diffuser on.
     - The V points to 12 o'clock.
-    - Screw it down with 4 M3 × 10 screws. Snug, not tight.
+    - Screw it down with the 4 M3 × 10 flat-head screws. They sit flush in the striker's countersinks. Snug, not tight.
 
 **To open it:** the 4 striker screws, then twist the PETG diffuser back (anticlockwise) or peel the TPU lip off. Charging doesn't need it opened: use the socket in the back.
 To unplug anything inside, snip its zip tie and use a new one when you plug it back in.
