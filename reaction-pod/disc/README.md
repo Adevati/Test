@@ -135,7 +135,7 @@ Weigh your spools before you start: the black is the tight one. These grams come
 
 **Tools:** a Phillips screwdriver, a small flat screwdriver for the screw terminals, side cutters, a craft knife, and a 14 mm wrench or pliers for the socket's nut.
 
-Do the board's bench test first, on the table ([stick guide, step 2](../stick3/README.md#2-bench-test-the-day-the-parts-arrive)). Then upload the ring firmware ([Firmware](#firmware)).
+Do the board's bench test first, on the table. **Step by step, with every click:** [bench-test-guide.pdf](bench-test-guide.pdf) (or the short version in the [stick guide, step 2](../stick3/README.md#2-bench-test-the-day-the-parts-arrive)). Then upload the ring firmware ([Firmware](#firmware)).
 
 1. **Feet.**
    - Push a foot into each of the 4 holes in the back, barb first, until its barb pops out inside.
