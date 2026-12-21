@@ -150,13 +150,13 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    - Turn it so the dust cap's strap lies flat, then tighten the nut on the inside, on the socket's boss. Firm, not hard: it's plastic.
    - Leave its plug loose for now (step 7).
 3. **Strip.** Look at the base from the front, eye at 12 o'clock.
-   1. Start at the **slot just left of 12 o'clock**, near the bottom of the wall. Push the strip's input plug and its spare wires through the slot into the bay.
+   1. Start at the **slot just left of 12 o'clock**, near the bottom of the wall. Push the strip's input plug (and its spare wires, if it has any) through the slot into the bay.
    2. Peel the backing off as you go. Stick the strip to the wall, LEDs facing out, **with its lower edge on the ledge** at the bottom of the wall.
    3. Wind **anticlockwise** (toward 9 o'clock) once round. Its own tape holds it.
    4. Back at 12 o'clock, the strip climbs: angle it up across the gap at 12 o'clock so it comes round again **right on top of the first turn**.
    5. Wind the second turn round, its lower edge on top of the first turn's upper edge.
-   6. It ends just right of 12 o'clock. Push the far end's plug and spare wires through the **slot just past the end**, near the top of the wall.
-   7. Tape over the bare ends of the spare red and white wires at both ends, each one on its own.
+   6. It ends just right of 12 o'clock. Push the far end's plug (and any spare wires) through the **slot just past the end**, near the top of the wall.
+   7. If your strip has spare red and white wires (many don't), tape over their bare ends at both ends, each one on its own.
 4. **Board.**
    1. The pigtail's 3 wires should still be in the board's terminals from the bench test: **red `5V`, green `33`, white `G`**. If not, screw them in. Tug each one.
    2. Click the pigtail into the strip's input plug.

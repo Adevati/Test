@@ -94,14 +94,14 @@ Open **one** Mini Sparkle Motion and **one** sensor. Test them with one strip an
 
 1. **Strip:**
    1. Unroll it on the table, LEDs up. Leave the backing on.
-   2. Find its **input** end: the small arrows on the strip point away from it. Its plug there is a 3-pin JST SM, with a spare red and a spare white wire beside it.
+   2. Find its **input** end: the small arrows on the strip point away from it. Its plug there is a 3-pin JST SM. Some strips also have a spare red and a spare white wire beside it; many don't.
    3. Click a **JST SM pigtail** into that plug.
    4. Put the pigtail's 3 bare ends into the board's screw terminals, then tighten each screw until the wire won't pull out:
       - **red → `5V`**
       - **green → `33`**
       - **white → `G`** (ground)
       - The block's fourth terminal, `32`, stays empty.
-   5. **Tape over the bare ends of the strip's spare red and white wires,** each one on its own, so they can't touch anything. The far end of the strip has spare wires too: tape those the same way.
+   5. **If your strip has spare red and white wires, tape over their bare ends,** each one on its own, so they can't touch anything. Do the same at the far end. No spare wires: skip this.
 2. **Sensor:** plug the STEMMA QT cable into the sensor and into the board's STEMMA QT socket. It only goes in one way.
 3. **Power:**
    1. Plug the **switch cable** (a USB-A extension with an on/off button) into the power bank's **USB-A** port.
@@ -231,7 +231,7 @@ The slices are seen from above, with the back of the stick (the switch and the c
 
 It's the bench-test wiring, inside the stick:
 
-- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `5V`, green → `33`, white → `G`**. The strip's spare wires stay taped off.
+- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `5V`, green → `33`, white → `G`**. The strip's spare wires, if it has any, stay taped off.
 - **Sensor → board:** the 300 mm STEMMA QT cable. Fold its spare length beside the bank's plugs and hold it with a zip tie.
 - **Power:** power bank USB-A → switch cable → USB joint → USB-A to USB-C cable → board.
 - **Charging:** socket on the back of the hilt → its 30 cm cable → one of the bank's USB-C ports. Coil the spare cable in the back half of the hilt.
@@ -247,7 +247,7 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
 
 1. **Magnets.** Press the 3 magnets into the dish floor pockets from above, all the **same way up**. Check each one with another magnet before you press it in, so all 3 pull the grass pad's washer, not push it. A drop of super glue holds them for good.
 2. **Wind the strip onto the core.**
-   1. Feed the strip's input plug and its spare wires in through the **slot at the bottom of the spiral**, from outside to inside the core. Pull them down the middle and out of the bottom of the cone.
+   1. Feed the strip's input plug (and any spare wires) in through the **slot at the bottom of the spiral**, from outside to inside the core. Pull them down the middle and out of the bottom of the cone.
    2. Stick the strip into the channel, turn by turn, LEDs facing out, peeling the backing as you go. It's the same as the channel test: the lower edge into the slot behind the lip first, then press it flat.
    3. Keep it snug as you go, up to the top of the core. **Leave the last 15 cm or so loose:** it goes round the crown later, once the lid is on.
 3. **Fit out the hilt.** Stand it on the table, top up. It's open at both ends, so you can reach every seat.
@@ -264,7 +264,7 @@ The strip draws at most 1.5 A (set in firmware), and the bank's USB-A port gives
    3. Lower the lid straight down over the core, threading the loose end of the strip up through its hole first. The hole just clears the LEDs, so go slowly and keep it centred.
    4. Seat the lid on the hilt's top lip and fix it with **2 × M3 × 10** pan-head screws, in the two corners.
    5. **Crown:** line up the wide gap between its fingers with the rib inside the core's top, and push it straight down until it snaps in.
-   6. Stick the rest of the strip round the crown the same way. On the crown the slot is behind the channel's **upper** edge, so tuck the upper edge in first. Tuck its far end, its plug and its taped spare wires into the **slot near the crown's top**, and push the plug down the hole, below the thread, so it's out of the cap's way.
+   6. Stick the rest of the strip round the crown the same way. On the crown the slot is behind the channel's **upper** edge, so tuck the upper edge in first. Tuck its far end, its plug and any taped spare wires into the **slot near the crown's top**, and push the plug down the hole, below the thread, so it's out of the cap's way.
 6. **Connect the strip.** Reach in from the bottom of the hilt, find the strip's input plug and click the pigtail into it.
 7. **Close the bottom.**
    1. **Sensor:** chip up, into its pocket on the dish's deck. Thread a small zip tie through the tunnel under the deck, over the sensor, and pull it snug. Don't crush it.
