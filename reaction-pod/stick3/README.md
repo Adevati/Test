@@ -26,7 +26,7 @@ What's new in v3 is **how it's built.** There's no soldering iron. Every part is
 - **Weight:** about 690 g. It tips past 10°, so a light slap knocks it over. A steady wind of 26 km/h (16 mph) does too.
 - **On grass:** it stands on the v2 grass pad. 3 magnets in its base hold it down in wind up to about 33 km/h (21 mph).
 - **On the rig:** it hangs upside down from a cord loop and a carabiner, under any bar, monkey bars included.
-- **Phone:** the same phone page and drills as v2. The sticks make their own Wi-Fi, so no app and no internet are needed.
+- **Phone:** the same phone page as v2, with four drills: random, in turn, beat the clock and versus. The sticks make their own Wi-Fi, so no app and no internet are needed.
 
 **What to buy:** [SHOPPING.md](SHOPPING.md), or the tick-off page [shopping.html](shopping.html). About $185–205 for two sticks, plus filament, or about $225–240 with the optional charging sockets and grass hold-down.
 
@@ -313,32 +313,44 @@ The bank's own charge lights are hidden inside the hilt, and the phone page does
 
 ## 8. Using it
 
-### A drill
+### The drills
 
-1. On the phone page, pick the **age** (6–8, 9–14 or adults), the number of **hits** (5, 10 or 20) and the **target colour**. Tap **Start**.
-2. **The countdown:** 3, 2, 1 in orange. The whole blade, then its lower two thirds, then its lower third. The cap pulses orange with each count.
-3. **A random stick lights** in the target colour.
-   - The blade drains from the top as the time runs out. The cap stays lit in its own colour to the end.
-   - The time allowed is 4 s for ages 6–8, 3 s for 9–14 and 2 s for adults.
-   - **Hit it:** the whole spiral flashes green, and the time shows on the phone.
-   - **Too slow:** it blinks red, and that's a miss.
-4. After a random pause, the next stick lights. On the ground, someone stands the hit stick back up: only standing sticks get picked.
-5. **At the end,** the sticks pulse green. The page shows the last, average and best times, the misses and every hit.
+On the phone page, pick the **drill**, the **age** (6–8, 9–14 or adults) and the **target colour**, then tap **Start**. Every drill starts with a **3, 2, 1 countdown in white**: the whole blade, then its lower two thirds, then its lower third. The cap pulses with each count.
+
+- **Random:** one stick lit at a time, any stick. The same one can come up to 3 times in a row, so nobody can guess the next. Pick 5, 10 or 20 hits.
+- **In turn:** one at a time, taking turns: stick 1, 2, 1, 2… It waits for the next one to be ready, and skips it only if it still isn't after 3 s (knocked over, say). Pick 5, 10 or 20 hits.
+- **Beat the clock:** pick a time: 10, 20, 30, 60 or 90 s. On "go" every stick lights, and they all drain together over that time. Hit them all before they run out.
+  - Each hit one turns green and stays green.
+  - The page shows the time left, then your time: when the last one was hit. If one runs out, the clock wins.
+- **Versus:** a race, side by side. Pick a time, as for beat the clock.
+  - Sticks 1 and 2 on the page are **team blue** and **team orange**. Choosing Versus, or tapping **Swap teams**, shows each its team colour for 2 s.
+  - On "go" both light in their team colour and drain together.
+  - The faster hit glows **green**. The other glows its **team colour** when it's hit. The times are each stick's own, so a slow radio can't change the winner.
+  - The page says who won, with both times, and keeps the score until **Reset score**.
+
+In random and in turn:
+- The target drains from the top as its time runs out. The cap stays lit in its own colour to the end.
+- The time allowed is 4 s for ages 6–8, 3 s for 9–14 and 2 s for adults.
+- **Hit it:** the whole spiral flashes green, and the time shows on the phone. **Too slow:** it blinks red, and that's a miss.
+- After a random pause, the next stick lights. On the ground, someone stands the hit stick back up: only standing sticks get picked.
+- **At the end,** the sticks pulse green. The page shows the last, average and best times, the misses and every hit.
+
+**A hit stays green for 15 s,** or until that stick lights again, a new Start, or **Reset lights** on the phone page.
 
 ### The colours
 
-Pick on the phone page: **cyan, blue, purple, pink, white** or **mix**. Mix picks a new colour each time and never the same one twice in a row. None of them looks like hit green, miss red or countdown orange.
+Pick on the phone page: **cyan, blue, purple, pink, orange** or **mix**. Mix picks a new colour each time and never the same one twice in a row. None of them looks like hit green, miss red or the white countdown. Versus always uses team blue and team orange.
 
 ### What the lights mean
 
 - **The cap breathing slowly and dimly:** on and ready.
 - **The cap steady and dim:** a drill is running, and it's waiting its turn.
 - **The blade lit, draining from the top, and the cap bright:** hit me!
-- **Green flash, blade and cap:** hit. **Red blinks:** miss.
-- **Orange:** the countdown.
-- **White flashes:** someone tapped Find.
-- **Amber blinking:** it's lying down, so stand it up. After 30 s lying still it drops to one amber blip every 4 s.
-- **Slow amber blinking while standing:** it's leaning more than 4°. Press the pad flat or move it.
+- **Green, flashing then held for 15 s:** hit. **Fast red blinks:** miss.
+- **Its team colour, held:** versus, hit but beaten.
+- **White pulses, shrinking:** the countdown. **White flashes:** someone tapped Find.
+- **Red blinking:** it's lying down, so stand it up. After 30 s lying still it drops to one red blip every 4 s.
+- **Slow red blinking while standing:** it's leaning more than 4°. Press the pad flat or move it.
 - **Magenta blinking:** the motion sensor isn't answering. Check the STEMMA QT cable at both ends.
 
 **Switch it off after use.** Even dark, the 144 LEDs and the board draw about 0.2 A.
@@ -353,7 +365,7 @@ It stands on its TPU foot ring, with no stake.
 - **A hit:** it tilts past 30°. It can't come back from there, because it already tips past 10°. The time is taken from when it **starts** to tip.
 - **A light slap is enough:** about 0.10 N·s on the blade. That's a gentle tap with an open hand.
 - **Where it lands:** on a corner of the hilt and the rim of the cap, lying almost flat.
-- **Wind:** a steady 26 km/h (16 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks amber and doesn't count. On a windy day, use the grass pad.
+- **Wind:** a steady 26 km/h (16 mph) blows it over on bare ground. If it falls when it isn't lit, it blinks red and doesn't count. On a windy day, use the grass pad.
 
 ### On grass
 

@@ -64,7 +64,8 @@ struct Lighting {
     uint16_t seq = 0, lastSeq = 0xFFFF;
     Rgb color = CYAN;
     uint32_t litAt = 0;
-    uint16_t timeoutMs = 3000;
+    uint32_t timeoutMs = 3000;
+    uint8_t place = 0;                // versus: 1 won, 2 second, 0 not yet known
 } lightCmd;
 
 Look look = L_IDLE;
@@ -350,7 +351,7 @@ bool saveLevel() {
 
 // ===================================================================== the stick
 void sendResult(bool hit, uint32_t ms);
-void hubResult(uint16_t from, uint16_t seq, bool hit, uint16_t ms);
+void hubResult(uint16_t from, uint16_t seq, bool hit, uint32_t ms);
 
 void setLook(Look l, uint32_t now) {
     look = l;
@@ -396,7 +397,7 @@ void onSample(const Sample &s) {
     }
     if (e.kind == Ev::Hit && lightCmd.on) {
         unlight();
-        setLook(L_HIT, millis());
+        setLook(lightCmd.place == 2 ? L_SECOND : L_HIT, millis());   // versus: beaten shows the team colour
         sendResult(true, e.reactionMs);
     } else if (e.kind == Ev::FellUnlit) {
         fellUnlit = true;
@@ -405,15 +406,15 @@ void onSample(const Sample &s) {
 }
 
 void sendResult(bool hit, uint32_t ms) {
-    if (ms > 60000) ms = 60000;
-    if (isHub) { hubResult(myId, lightCmd.seq, hit, (uint16_t)ms); return; }
+    if (ms > 600000) ms = 600000;
+    if (isHub) { hubResult(myId, lightCmd.seq, hit, ms); return; }
     Msg m;
     memset(&m, 0, sizeof(m));
     m.type = M_RESULT;
     m.to = hubId;
     m.u.result.litSeq = lightCmd.seq;
     m.u.result.hit = hit;
-    m.u.result.ms = (uint16_t)ms;
+    m.u.result.ms = ms;
     radioSend(m, 3);
 }
 
@@ -426,7 +427,8 @@ void handleCmd(const Msg &m) {
         lightCmd.color.r = m.u.cmd.r;
         lightCmd.color.g = m.u.cmd.g;
         lightCmd.color.b = m.u.cmd.b;
-        lightCmd.timeoutMs = m.u.cmd.timeoutMs;
+        lightCmd.timeoutMs = m.u.cmd.timeoutMs ? m.u.cmd.timeoutMs : 1;
+        lightCmd.place = 0;
         lightCmd.on = true;
         lightCmd.pending = true;         // the clock starts when the LEDs are on
         setLook(L_TARGET, now);
@@ -440,6 +442,17 @@ void handleCmd(const Msg &m) {
         setLook(L_COUNTDOWN, now);
         break;
     case C_DONE: unlight(); setLook(L_DONE, now); break;
+    case C_PLACE:   // versus: the hub knows who was faster. Already hit: show it now; still lit: when hit
+        lightCmd.place = m.u.cmd.place;
+        if (look == L_HIT || look == L_SECOND) look = lightCmd.place == 2 ? L_SECOND : L_HIT;
+        break;
+    case C_SHOW:    // a colour for a moment, unless lit: the colour just picked, or this ring's team
+        if (lightCmd.on) break;
+        lightCmd.color.r = m.u.cmd.r;
+        lightCmd.color.g = m.u.cmd.g;
+        lightCmd.color.b = m.u.cmd.b;
+        setLook(L_SHOW, now);
+        break;
     case C_FIND: setLook(L_FIND, now); break;
     case C_CAL_LEVEL: setLook(saveLevel() ? L_CAL_OK : L_CAL_BAD, now); break;
     case C_TUNE_QUIET: tuner.startQuiet(now); break;
@@ -567,6 +580,9 @@ StickInfo sticks[MAXST];
 int nSticks = 0;
 Drill drill;
 uint8_t hubAge = DEFAULT_AGE, hubHits = DEFAULT_HITS, hubColor = DEFAULT_COLOR;
+uint8_t hubMode = DM_RANDOM;          // random, sequence, beat the clock, versus
+uint8_t hubSecs = 30;                 // beat the clock and versus: the total time
+bool hubSwap = false;                 // versus: swap which ring is blue and which orange
 int lastColor = -1;
 uint16_t hubTuned = 0;                // rig threshold from tuning; 0 = use the age profile
 
@@ -574,7 +590,8 @@ uint16_t hubThr() { return hubTuned ? hubTuned : PROFILES[hubAge].rigDps; }
 
 int stickIndex(uint16_t id, bool add) {
     for (int i = 0; i < nSticks; i++) if (sticks[i].v.id == id) return i;
-    if (!add || nSticks >= MAXST || drill.st != Drill::Idle) return -1;
+    // a ring switched on during a drill joins after it ends (the drill knows the rings by their place in the list)
+    if (!add || nSticks >= MAXST || (drill.st != Drill::Idle && drill.st != Drill::Done)) return -1;
     // keep the list sorted by id, so the numbering stays the same each session
     int k = nSticks;
     while (k > 0 && sticks[k - 1].v.id > id) { sticks[k] = sticks[k - 1]; k--; }
@@ -601,7 +618,7 @@ void hubStatus(const Msg &m, uint32_t now) {
     s.slaps = m.u.status.slaps;
 }
 
-void sendCmd(uint16_t to, uint8_t cmd, const Rgb *c, uint16_t timeoutMs, uint16_t litSeq) {
+void sendCmd(uint16_t to, uint8_t cmd, const Rgb *c, uint32_t timeoutMs, uint16_t litSeq, uint8_t place = 0) {
     Msg m;
     memset(&m, 0, sizeof(m));
     m.type = M_CMD;
@@ -610,6 +627,7 @@ void sendCmd(uint16_t to, uint8_t cmd, const Rgb *c, uint16_t timeoutMs, uint16_
     if (c) { m.u.cmd.r = c->r; m.u.cmd.g = c->g; m.u.cmd.b = c->b; }
     m.u.cmd.timeoutMs = timeoutMs;
     m.u.cmd.litSeq = litSeq;
+    m.u.cmd.place = place;
     if (to == myId || to == TO_ALL) handleCmd(m);
     if (to != myId) radioSend(m, 3);
 }
@@ -618,20 +636,40 @@ void doOut(const Drill::Out &o) {
     switch (o.kind) {
     case Drill::Out::Countdown: sendCmd(TO_ALL, C_COUNTDOWN, nullptr, 0, 0); break;
     case Drill::Out::Light: {
-        lastColor = pickColor(hubColor, lastColor, (uint32_t)random(0x7FFFFFFF));
-        sendCmd(sticks[o.stick].v.id, C_LIGHT, &TARGETS[lastColor].c, drill.prof.timeoutMs, o.litSeq);
+        const Rgb *c;
+        if (o.team == 0 || o.team == 1) c = &TARGETS[TEAM[o.team]].c;   // versus: team blue, team orange
+        else {
+            // beat the clock lights them all at once: with "mix" each gets its own colour
+            lastColor = pickColor(hubColor, lastColor, (uint32_t)random(0x7FFFFFFF));
+            c = &TARGETS[lastColor].c;
+        }
+        sendCmd(sticks[o.stick].v.id, C_LIGHT, c, o.timeoutMs, o.litSeq);
         break;
     }
     case Drill::Out::Off: if (o.stick >= 0) sendCmd(sticks[o.stick].v.id, C_OFF, nullptr, 0, o.litSeq); break;
-    case Drill::Out::Finish: sendCmd(TO_ALL, C_DONE, nullptr, 0, 0); break;
+    case Drill::Out::Place: if (o.stick >= 0) sendCmd(sticks[o.stick].v.id, C_PLACE, nullptr, 0, 0, o.place); break;
+    case Drill::Out::Finish: if (o.celebrate) sendCmd(TO_ALL, C_DONE, nullptr, 0, 0); break;   // a race: hits stay as they are
     default: break;
     }
 }
+void doOuts(const Drill::Outs &r) {
+    for (int i = 0; i < r.n; i++) doOut(r.o[i]);
+}
 
-void hubResult(uint16_t from, uint16_t seq, bool hit, uint16_t ms) {
+void hubResult(uint16_t from, uint16_t seq, bool hit, uint32_t ms) {
     int i = stickIndex(from, false);
     if (i < 0) return;
-    doOut(drill.result(i, seq, hit, ms, millis()));
+    doOuts(drill.result(i, seq, hit, ms, millis()));
+}
+
+// versus: show the two racing rings (the first two by id) their team colours for a moment, so the kids know
+// which is theirs
+void showTeams() {
+    int k = 0;
+    int pick[2] = {-1, -1};
+    for (int i = 0; i < nSticks && k < 2; i++) if (sticks[i].v.online) pick[k++] = i;
+    if (k == 2 && hubSwap) { int t = pick[0]; pick[0] = pick[1]; pick[1] = t; }
+    for (int j = 0; j < k; j++) sendCmd(sticks[pick[j]].v.id, C_SHOW, &TARGETS[TEAM[j]].c, 0, 0);
 }
 
 void hubLoop(uint32_t now) {
@@ -655,21 +693,33 @@ void hubLoop(uint32_t now) {
         if (now - sticks[i].seen > 2000) { sticks[i].v.online = false; sticks[i].v.ready = false; }
     StickView views[MAXST];
     for (int i = 0; i < nSticks; i++) views[i] = sticks[i].v;
-    doOut(drill.tick(now, views, nSticks));
+    doOuts(drill.tick(now, views, nSticks));
     server.handleClient();
 }
 
 // ---------------------------------------------------------------- phone page
 void sendState() {
-    static char buf[2600];
+    static char buf[3000];
     int n = 0;
     const int L = sizeof(buf);
-    n += snprintf(buf + n, L - n, "{\"st\":%d,\"done\":%d,\"want\":%d,\"hits\":%d,\"misses\":%d,\"avg\":%d,\"best\":%d,\"wait\":%d,\"age\":%d,\"nh\":%d,\"col\":%d,\"thr\":%d,\"tuned\":%d,\"t\":[",
-                  drill.st, drill.done, drill.hitsWanted, drill.hits, drill.misses, drill.average(), drill.best(),
-                  drill.waitingForStick ? 1 : 0, hubAge, hubHits, hubColor, hubThr(), hubTuned);
+    uint32_t now = millis();
+    // the run's mode (dm), as started; the phone page's choices (md, secs, sw); versus: wins (sc), the race's
+    // winner (win: 0 blue, 1 orange, 2 a tie) and which ring is which team (tb, to); time lit so far (el)
+    int tb = drill.teamStick(0), to = drill.teamStick(1);
+    n += snprintf(buf + n, L - n,
+                  "{\"st\":%d,\"done\":%d,\"want\":%d,\"hits\":%d,\"misses\":%d,\"avg\":%lu,\"best\":%lu,\"wait\":%d,\"age\":%d,\"nh\":%d,\"col\":%d,\"thr\":%d,\"tuned\":%d,"
+                  "\"dm\":%d,\"md\":%d,\"secs\":%d,\"tt\":%lu,\"sw\":%d,\"sc\":[%u,%u],\"win\":%d,\"tb\":%u,\"to\":%u,\"ct\":%lu,\"nl\":%d,\"el\":%lu,\"t\":[",
+                  drill.st, drill.done, drill.hitsWanted, drill.hits, drill.misses, (unsigned long)drill.average(),
+                  (unsigned long)drill.best(), drill.waitingForStick ? 1 : 0, hubAge, hubHits, hubColor, hubThr(), hubTuned,
+                  drill.mode, hubMode, hubSecs, (unsigned long)drill.totalMs, hubSwap ? 1 : 0, drill.score[0], drill.score[1],
+                  drill.winner, tb >= 0 ? sticks[tb].v.id : 0, to >= 0 ? sticks[to].v.id : 0, (unsigned long)drill.clockTime(),
+                  drill.nLit, (unsigned long)drill.sinceLit(now));
     int shown = drill.done < Drill::MAXHITS ? drill.done : Drill::MAXHITS;
-    for (int i = 0; i < shown && n < L - 40; i++)
-        n += snprintf(buf + n, L - n, "%s[%d,%d]", i ? "," : "", drill.times[i], drill.who[i]);
+    for (int i = 0; i < shown && n < L - 60; i++) {
+        int w = drill.who[i];
+        n += snprintf(buf + n, L - n, "%s[%lu,%u]", i ? "," : "", (unsigned long)drill.times[i],
+                      w >= 0 && w < nSticks ? sticks[w].v.id : 0);
+    }
     n += snprintf(buf + n, L - n, "],\"s\":[");
     for (int i = 0; i < nSticks && n < L - 200; i++) {
         const StickInfo &s = sticks[i];
@@ -687,6 +737,9 @@ void saveHub() {
     prefs.putUChar("age", hubAge);
     prefs.putUChar("hits", hubHits);
     prefs.putUChar("color", hubColor);
+    prefs.putUChar("mode", hubMode);
+    prefs.putUChar("secs", hubSecs);
+    prefs.putBool("swap", hubSwap);
     prefs.putUShort("tuned", hubTuned);
     prefs.end();
 }
@@ -696,6 +749,9 @@ void webInit() {
     hubAge = prefs.getUChar("age", DEFAULT_AGE) % 3;
     hubHits = prefs.getUChar("hits", DEFAULT_HITS);
     hubColor = prefs.getUChar("color", DEFAULT_COLOR) % (MIX + 1);
+    hubMode = prefs.getUChar("mode", DM_RANDOM) % DM_COUNT;
+    hubSecs = constrain(prefs.getUChar("secs", 30), 5, 120);
+    hubSwap = prefs.getBool("swap", false);
     hubTuned = prefs.getUShort("tuned", 0);
     prefs.end();
 
@@ -705,23 +761,42 @@ void webInit() {
         if (server.hasArg("age")) hubAge = server.arg("age").toInt() % 3;
         if (server.hasArg("hits")) hubHits = constrain(server.arg("hits").toInt(), 1, Drill::MAXHITS);
         if (server.hasArg("color")) hubColor = constrain(server.arg("color").toInt(), 0, MIX);
+        if (server.hasArg("mode")) hubMode = constrain(server.arg("mode").toInt(), 0, DM_COUNT - 1);
+        if (server.hasArg("secs")) hubSecs = constrain(server.arg("secs").toInt(), 5, 120);
+        if (server.hasArg("swap")) hubSwap = server.arg("swap").toInt() != 0;
         saveHub();
         lastColor = -1;
-        doOut(drill.start(millis(), hubHits, PROFILES[hubAge]));
+        doOuts(drill.start(millis(), (DrillMode)hubMode, hubHits, hubSecs * 1000UL, hubSwap, PROFILES[hubAge]));
         server.send(200, "text/plain", "ok");
     });
     server.on("/color", HTTP_POST, []() {
         hubColor = constrain(server.arg("v").toInt(), 0, MIX);
         saveHub();
-        // show it: the hub lights in the new colour for a moment ("mix" shows cyan)
-        if (!lightCmd.on && (drill.st == Drill::Idle || drill.st == Drill::Done)) {
-            lightCmd.color = TARGETS[hubColor < MIX ? hubColor : 0].c;
-            setLook(L_SHOW, millis());
-        }
+        // show it: every ring that isn't lit glows in the new colour for a moment ("mix" shows cyan)
+        if (drill.st == Drill::Idle || drill.st == Drill::Done)
+            sendCmd(TO_ALL, C_SHOW, &TARGETS[hubColor < MIX ? hubColor : 0].c, 0, 0);
         server.send(200, "text/plain", "ok");
     });
+    server.on("/mode", HTTP_POST, []() {
+        hubMode = constrain(server.arg("v").toInt(), 0, DM_COUNT - 1);
+        if (server.hasArg("secs")) hubSecs = constrain(server.arg("secs").toInt(), 5, 120);
+        saveHub();
+        if (hubMode == DM_VERSUS && (drill.st == Drill::Idle || drill.st == Drill::Done)) showTeams();
+        server.send(200, "text/plain", "ok");
+    });
+    server.on("/swap", HTTP_POST, []() {   // versus: swap which ring is team blue and which team orange
+        hubSwap = !hubSwap;
+        saveHub();
+        if (drill.st == Drill::Idle || drill.st == Drill::Done) showTeams();
+        server.send(200, "text/plain", "ok");
+    });
+    server.on("/score", HTTP_POST, []() {   // versus: wins back to 0-0
+        drill.resetScore();
+        server.send(200, "text/plain", "ok");
+    });
+    // stop a drill, and turn every ring off: the green of a hit (held 15 s) too
     server.on("/stop", HTTP_POST, []() {
-        doOut(drill.stop());
+        doOuts(drill.stop());
         sendCmd(TO_ALL, C_OFF, nullptr, 0, 0);
         server.send(200, "text/plain", "ok");
     });

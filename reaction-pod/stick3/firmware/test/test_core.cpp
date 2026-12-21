@@ -336,53 +336,235 @@ static void testPower() {
     CHECK(powerScale(dim.data(), 105, 1200, 13, 0.6f) == 1.0f, "a dim frame isn't scaled");
 }
 
+static void setRings(StickView *s, int n, bool ready) {
+    for (int i = 0; i < n; i++) {
+        s[i] = StickView();
+        s[i].id = (uint16_t)(10 * (i + 1));
+        s[i].online = true;
+        s[i].ready = ready;
+    }
+}
+
+// Runs a one-at-a-time drill (random or in turn), hitting each light after `react` ms. Returns the rings lit.
+static std::vector<int> runSingle(Drill &d, DrillMode m, int nHits, StickView *s, int n, uint32_t &t) {
+    std::vector<int> order;
+    Drill::Outs o = d.start(t, m, nHits, 0, false, PROFILES[1]);
+    CHECK(o.n == 1 && o.o[0].kind == Drill::Out::Countdown, "starts with the countdown");
+    while (d.st != Drill::Done && t < 200000) {
+        t += 10;
+        o = d.tick(t, s, n);
+        const Drill::Out *l = o.find(Drill::Out::Light);
+        if (!l) continue;
+        CHECK(o.count(Drill::Out::Light) == 1, "one ring at a time");
+        CHECK(t >= 3000, "nothing lights during the countdown");
+        CHECK(l->timeoutMs == PROFILES[1].timeoutMs && l->team < 0, "a reaction target: the age's time, no team");
+        order.push_back(l->stick);
+        Drill::Outs r = d.result(l->stick, l->litSeq, true, 400 + (uint32_t)order.size() * 10, t + 400);
+        CHECK(d.result(l->stick, l->litSeq, true, 999, t + 410).n == 0, "a repeated result is ignored");
+        if ((int)order.size() == nHits) CHECK(r.find(Drill::Out::Finish) && r.find(Drill::Out::Finish)->celebrate,
+                                              "finishes after %d, and every ring celebrates", nHits);
+        else CHECK(r.n == 0, "no orders between targets (%d)", r.n);
+        t += 400;
+    }
+    return order;
+}
+
 static void testDrill() {
-    printf("drill: countdown, alternating sticks, results\n");
+    StickView s[3];
+    setRings(s, 2, true);
+    uint32_t t = 0;
+
+    printf("drill, random: either ring, the same one at most 3 times running\n");
     Drill d;
     d.seed(7);
-    StickView s[2];
-    s[0].id = 10; s[1].id = 20;
-    s[0].online = s[1].online = true;
-    s[0].ready = s[1].ready = true;
-    uint32_t t = 0;
-    Drill::Out o = d.start(t, 6, PROFILES[1]);
-    CHECK(o.kind == Drill::Out::Countdown, "starts with the countdown");
-    int lights = 0, prev = -1, repeats = 0;
-    while (d.st != Drill::Done && t < 60000) {
-        t += 10;
-        o = d.tick(t, s, 2);
-        if (o.kind == Drill::Out::Light) {
-            lights++;
-            if (o.stick == prev) repeats++;
-            prev = o.stick;
-            CHECK(t >= 3000, "nothing lights during the countdown");
-            Drill::Out r = d.result(o.stick, o.litSeq, true, 400 + lights * 10, t + 400);
-            Drill::Out dup = d.result(o.stick, o.litSeq, true, 999, t + 410);
-            CHECK(dup.kind == Drill::Out::None, "a repeated result is ignored");
-            if (lights == 6) CHECK(r.kind == Drill::Out::Finish, "finishes after 6");
-            t += 400;
-        }
+    std::vector<int> order = runSingle(d, DM_RANDOM, 30, s, 2, t);
+    int run = 1, longest = 1, repeats = 0, uses[2] = {0, 0};
+    for (size_t i = 0; i < order.size(); i++) {
+        uses[order[i]]++;
+        if (i && order[i] == order[i - 1]) { run++; repeats++; } else run = 1;
+        if (run > longest) longest = run;
     }
-    CHECK(lights == 6 && d.hits == 6 && d.misses == 0, "lights %d hits %d", lights, d.hits);
-    CHECK(repeats == 0, "never the same stick twice in a row when both are ready (%d)", repeats);
-    CHECK(d.best() == 410 && d.average() == 435, "best %u average %u", d.best(), d.average());
+    CHECK(order.size() == 30 && d.hits == 30 && d.misses == 0, "lights %zu hits %d", order.size(), d.hits);
+    CHECK(longest <= 3, "never the same ring 4 times in a row (longest run %d)", longest);
+    CHECK(repeats > 3, "but it does repeat, so you can't guess the next (%d repeats)", repeats);
+    CHECK(uses[0] > 8 && uses[1] > 8, "both rings get used (%d, %d)", uses[0], uses[1]);
+    CHECK(d.best() == 410 && d.average() == 555, "best %u average %u", d.best(), d.average());
 
-    printf("drill: waits for a ready stick, and a lost result is a miss\n");
+    printf("drill, in turn: 1, 2, 1, 2, skipping one that isn't ready\n");
+    Drill q;
+    q.seed(5);
+    t = 0;
+    order = runSingle(q, DM_SEQUENCE, 6, s, 2, t);
+    CHECK(order.size() == 6, "6 lights (%zu)", order.size());
+    for (size_t i = 0; i < order.size(); i++) CHECK(order[i] == (int)(i % 2), "light %zu on ring %d", i, order[i]);
+    setRings(s, 3, true);
+    s[1].ready = false;
+    t = 0;
+    order = runSingle(q, DM_SEQUENCE, 4, s, 3, t);
+    CHECK(order.size() == 4 && order[0] == 0 && order[1] == 2 && order[2] == 0 && order[3] == 2,
+          "3 rings, the middle one not ready: 1, 3, 1, 3");
+    setRings(s, 2, true);
+    // ring 2 is still settling when its turn comes: it waits for it, rather than lighting ring 1 again
+    Drill w;
+    w.seed(2);
+    t = 0;
+    w.start(t, DM_SEQUENCE, 4, 0, false, PROFILES[1]);
+    int firstLit = -1, nextLit = -1;
+    uint32_t hitAt = 0, nextAt = 0;
+    for (; t < 30000 && nextLit < 0; t += 10) {
+        Drill::Outs ow = w.tick(t, s, 2);
+        const Drill::Out *l = ow.find(Drill::Out::Light);
+        if (l && firstLit < 0) {
+            firstLit = l->stick;
+            w.result(l->stick, l->litSeq, true, 500, t + 500);
+            t += 500;
+            hitAt = t;
+            s[1].ready = false;
+        } else if (l) {
+            nextLit = l->stick;
+            nextAt = t;
+        }
+        if (firstLit >= 0 && t >= hitAt + 2500) s[1].ready = true;
+    }
+    CHECK(firstLit == 0 && nextLit == 1 && nextAt >= hitAt + 2500, "in turn waits for ring 2 (lit %d at +%u ms)", nextLit,
+          nextAt - hitAt);
+    setRings(s, 2, true);
+
+    printf("drill: waits for a ready ring, and a lost result is a miss\n");
     Drill e;
     e.seed(3);
-    s[0].ready = s[1].ready = false;
+    setRings(s, 2, false);
     t = 0;
-    e.start(t, 2, PROFILES[0]);
-    for (; t < 6000; t += 10) {
-        o = e.tick(t, s, 2);
-        CHECK(o.kind == Drill::Out::None, "nothing ready: nothing lights");
-    }
+    e.start(t, DM_RANDOM, 2, 0, false, PROFILES[0]);
+    bool any = false;
+    for (; t < 6000; t += 10) any |= e.tick(t, s, 2).n > 0;
+    CHECK(!any, "nothing ready: nothing lights");
     CHECK(e.waitingForStick, "says it's waiting");
     s[1].ready = true;
-    o = e.tick(t, s, 2);
-    CHECK(o.kind == Drill::Out::Light && o.stick == 1, "lights the ready one");
-    for (t += 10; t < 20000 && e.st == Drill::Lit; t += 10) o = e.tick(t, s, 2);
-    CHECK(e.misses == 1, "no answer within the timeout: a miss");
+    Drill::Outs o = e.tick(t, s, 2);
+    CHECK(o.find(Drill::Out::Light, 1), "lights the ready one");
+    bool off = false;
+    for (t += 10; t < 20000 && e.st == Drill::Lit; t += 10) off |= e.tick(t, s, 2).find(Drill::Out::Off, 1) != nullptr;
+    CHECK(e.misses == 1 && off, "no answer within the timeout: a miss, and it's turned off");
+
+    printf("drill, beat the clock: both light at once and run down together\n");
+    setRings(s, 2, true);
+    Drill c;
+    c.seed(9);
+    t = 0;
+    c.start(t, DM_CLOCK, 10, 20000, false, PROFILES[1]);
+    for (t = 10; t < 2990; t += 10) CHECK(c.tick(t, s, 2).n == 0, "countdown first");
+    for (; t < 3100 && c.st != Drill::Lit; t += 10) o = c.tick(t, s, 2);
+    CHECK(t <= 3010 && o.count(Drill::Out::Light) == 2, "both light on \"go\" (%d at %u)", o.count(Drill::Out::Light), t);
+    CHECK(o.o[0].timeoutMs == 20000 && o.o[1].timeoutMs == 20000, "each runs for the whole 20 s");
+    CHECK(o.o[0].team < 0 && o.o[1].team < 0, "no teams");
+    uint16_t a = o.o[0].litSeq, b = o.o[1].litSeq;
+    CHECK(a != b, "each lighting has its own number");
+    CHECK(c.sinceLit(t - 10 + 5000) == 5000 && c.sinceLit(t - 10) == 0, "time lit so far, for the phone page");
+    Drill::Outs r1 = c.result(1, b, true, 4200, t + 4200);
+    CHECK(r1.n == 0 && c.st == Drill::Lit, "one hit: the other keeps running");
+    CHECK(c.clockTime() == 0, "not beaten yet");
+    Drill::Outs r2 = c.result(0, a, true, 7300, t + 7300);
+    const Drill::Out *fin = r2.find(Drill::Out::Finish);
+    CHECK(fin && !fin->celebrate && c.st == Drill::Done, "both hit: done, and the hits stay green");
+    CHECK(c.clockTime() == 7300 && c.hits == 2, "beat the clock in %u ms", c.clockTime());
+
+    Drill c2;
+    c2.seed(4);
+    t = 0;
+    c2.start(t, DM_CLOCK, 10, 10000, false, PROFILES[1]);
+    for (; t < 3100 && c2.st != Drill::Lit; t += 10) o = c2.tick(t, s, 2);
+    a = o.o[0].litSeq;
+    b = o.o[1].litSeq;
+    c2.result(0, a, true, 3000, t + 3000);
+    CHECK(c2.result(1, b, false, 0, t + 10000).find(Drill::Out::Finish) && c2.clockTime() == 0 && c2.misses == 1,
+          "one ran out: the clock won");
+    Drill c3;
+    c3.seed(4);
+    t = 0;
+    c3.start(t, DM_CLOCK, 10, 10000, false, PROFILES[1]);
+    for (; t < 3100 && c3.st != Drill::Lit; t += 10) o = c3.tick(t, s, 2);
+    uint32_t lit = t;
+    int offs = 0;
+    for (; t < lit + 13000 && c3.st == Drill::Lit; t += 10) offs += c3.tick(t, s, 2).count(Drill::Out::Off);
+    CHECK(offs == 2 && c3.misses == 2 && c3.st == Drill::Done && t >= lit + 11500, "no word from either: both missed");
+
+    printf("drill, versus: blue and orange race, the faster hit wins\n");
+    Drill v;
+    v.seed(11);
+    t = 0;
+    v.start(t, DM_VERSUS, 10, 15000, false, PROFILES[1]);
+    for (; t < 3100 && v.st != Drill::Lit; t += 10) o = v.tick(t, s, 2);
+    CHECK(o.count(Drill::Out::Light) == 2, "both light at once");
+    const Drill::Out *blue = nullptr, *orange = nullptr;
+    for (int i = 0; i < o.n; i++) {
+        if (o.o[i].team == 0) blue = &o.o[i];
+        if (o.o[i].team == 1) orange = &o.o[i];
+    }
+    CHECK(blue && orange && blue->stick == 0 && orange->stick == 1, "ring 1 blue, ring 2 orange");
+    CHECK(blue->timeoutMs == 15000 && orange->timeoutMs == 15000, "both run for 15 s");
+    CHECK(v.teamStick(0) == 0 && v.teamStick(1) == 1, "the page can tell which is which");
+    a = blue->litSeq;
+    b = orange->litSeq;
+    // orange's message comes in first, but blue's ring measured the faster time
+    Drill::Outs p1 = v.result(1, b, true, 1500, t + 1520);
+    const Drill::Out *po = p1.find(Drill::Out::Place, 1), *pb = p1.find(Drill::Out::Place, 0);
+    CHECK(po && po->place == 1 && pb && pb->place == 2 && v.winner == 1, "orange hit first: orange leads");
+    CHECK(v.st == Drill::Lit, "blue still has to hit");
+    Drill::Outs p2 = v.result(0, a, true, 1480, t + 1530);
+    po = p2.find(Drill::Out::Place, 1);
+    pb = p2.find(Drill::Out::Place, 0);
+    CHECK(pb && pb->place == 1 && po && po->place == 2, "blue's time was faster: blue wins after all");
+    CHECK(p2.find(Drill::Out::Finish) && !p2.find(Drill::Out::Finish)->celebrate, "the race is over");
+    CHECK(v.winner == 0 && v.score[0] == 1 && v.score[1] == 0, "blue 1, orange 0 (winner %d)", v.winner);
+
+    // the next race, teams swapped: ring 2 is blue now
+    t = 0;
+    v.start(t, DM_VERSUS, 10, 15000, true, PROFILES[1]);
+    for (; t < 3100 && v.st != Drill::Lit; t += 10) o = v.tick(t, s, 2);
+    CHECK(v.teamStick(0) == 1 && v.teamStick(1) == 0, "swapped: ring 2 blue, ring 1 orange");
+    for (int i = 0; i < o.n; i++)
+        if (o.o[i].kind == Drill::Out::Light) CHECK(o.o[i].team == (o.o[i].stick == 1 ? 0 : 1), "team colours follow");
+    uint16_t sq[2] = {0, 0};
+    for (int i = 0; i < o.n; i++) if (o.o[i].kind == Drill::Out::Light) sq[o.o[i].stick] = o.o[i].litSeq;
+    Drill::Outs p3 = v.result(0, sq[0], true, 900, t + 900);   // ring 1, orange now, is faster
+    CHECK(p3.find(Drill::Out::Place, 0)->place == 1 && v.winner == 1, "orange leads");
+    Drill::Outs p4 = v.result(1, sq[1], false, 0, t + 15000);   // blue ran out of time
+    CHECK(p4.find(Drill::Out::Finish) && p4.count(Drill::Out::Place) == 0, "blue missed: no change of places");
+    CHECK(v.score[0] == 1 && v.score[1] == 1, "1 all");
+    // a tie
+    t = 0;
+    v.start(t, DM_VERSUS, 10, 15000, false, PROFILES[1]);
+    for (; t < 3100 && v.st != Drill::Lit; t += 10) o = v.tick(t, s, 2);
+    v.result(0, o.o[0].litSeq, true, 777, t + 777);
+    Drill::Outs p5 = v.result(1, o.o[1].litSeq, true, 777, t + 778);
+    CHECK(v.winner == 2 && p5.find(Drill::Out::Place, 0)->place == 1 && p5.find(Drill::Out::Place, 1)->place == 1,
+          "the same time: a tie, both green");
+    CHECK(v.score[0] == 1 && v.score[1] == 1, "a tie scores nothing");
+    v.resetScore();
+    CHECK(v.score[0] == 0 && v.score[1] == 0, "score reset");
+    // both missed
+    t = 0;
+    v.start(t, DM_VERSUS, 10, 15000, false, PROFILES[1]);
+    for (; t < 3100 && v.st != Drill::Lit; t += 10) o = v.tick(t, s, 2);
+    v.result(0, o.o[0].litSeq, false, 0, t + 15000);
+    Drill::Outs p6 = v.result(1, o.o[1].litSeq, false, 0, t + 15000);
+    CHECK(p6.find(Drill::Out::Finish) && v.winner == -1 && v.score[0] == 0 && v.score[1] == 0, "nobody hit: no winner");
+
+    // it waits for both racers: the first two rings, even if a third is ready
+    setRings(s, 3, true);
+    s[1].ready = false;
+    t = 0;
+    v.start(t, DM_VERSUS, 10, 15000, false, PROFILES[1]);
+    bool lights = false;
+    for (; t < 8000; t += 10) lights |= v.tick(t, s, 3).count(Drill::Out::Light) > 0;
+    CHECK(!lights && v.waitingForStick, "ring 2 isn't ready: the race waits for it");
+    s[1].ready = true;
+    o = v.tick(t, s, 3);
+    CHECK(o.count(Drill::Out::Light) == 2 && o.find(Drill::Out::Light, 0) && o.find(Drill::Out::Light, 1),
+          "then rings 1 and 2 race, not ring 3");
+    Drill::Outs st = v.stop();
+    CHECK(st.count(Drill::Out::Off) == 2 && v.st == Drill::Idle, "stop turns both off");
 }
 
 static void testMsg() {

@@ -17,7 +17,7 @@
 #define CAP_LEDS      13      // stick: the top 13 (131-143) are inside the cap (stick3.scad "info")
 #define GAP_LEDS      2       // the 2 under them (129, 130) sit at the disc between blade and cap: always dark
 #define CAP_COLOR     3       // the cap's own colour (a ring: its idle glow at 12 o'clock): 0 cyan, 1 blue,
-                              // 2 purple, 3 pink, 4 white, 5 the target colour. Give each its own if you like.
+                              // 2 purple, 3 pink, 4 orange, 5 the target colour. Give each its own if you like.
 #define LED_MAX_MA    1500    // cap for the strip. The power bank gives 3 A at 5 V; the board and radio use about 0.11 A
 #define LED_MA_PER_CH 15      // WS2812B at 5 V: mA per colour channel at full
 #define LED_IDLE_MA   0.6f    // quiescent mA per LED, even when dark
@@ -30,4 +30,4 @@
 // ---------------------------------------------------------------- drills (phone page defaults)
 #define DEFAULT_HITS   10
 #define DEFAULT_AGE    1             // 0: ages 6-8, 1: ages 9-14, 2: adults
-#define DEFAULT_COLOR  0             // target colour: 0 cyan, 1 blue, 2 purple, 3 pink, 4 white, 5 mix
+#define DEFAULT_COLOR  0             // target colour: 0 cyan, 1 blue, 2 purple, 3 pink, 4 orange, 5 mix

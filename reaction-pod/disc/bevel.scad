@@ -73,6 +73,13 @@ ROWS   = [3, 16];            // the strip's two turns: their bottom edges
 JOG    = [74, 98];           // the climb from the bottom turn to the top one (12 o'clock); the strip starts at 98
 TAIL_A = 79;                 // the slot for the strip's far end, just past where the top turn ends (74)
 LEDGE  = 1.2;                // the ledge under the bottom turn: how far it sticks out
+// the slots the strip's plugs go through, into the bay: 12 wide and 11.6 / 12 tall (8 tall was too small for the JST
+// SM plugs). The input's sits on the ledge, under the climb. The far end's sits above the climb, where the top
+// turn has ended, and notches the seat's underside locally: the face the bevel rests on stays whole
+SLOT_W = 12;
+SLOT_IN   = [ROWS[0] - 0.2, ROWS[0] - 0.2 + 11.6];
+TAIL_Z0   = ROWS[0] + STRIP_W + (TAIL_A + SLOT_W / 2 / R_CI * 180 / PI - JOG[0]) / (JOG[1] - JOG[0]) * (ROWS[1] - ROWS[0]) + 0.4;
+SLOT_TAIL = [TAIL_Z0, TAIL_Z0 + 12];
 Z_CT   = C_OUT - R_BI + 0.3; // the carrier's top = the striker's underside: 36.8
 SEAT   = [ROWS[1] + STRIP_W + 0.4, 0.2];  // the seat: its underside starts just above the strip; its gap under the bevel
 R_ST   = 86.5;               // the striker: 173 mm across; it covers the bevel's inner 3.5 mm
@@ -224,14 +231,14 @@ module bv_base() difference() {
     // the switch: you press its button through this hole; the box lies face down over it
     translate(concat(C_SW, [0])) rbox(SW_HOLE[0], SW_HOLE[1], 3, Z_BK - 1, Z_FL + 1);
     for (p = C_CLAMP) translate(concat(p, [Z_FL])) cylinder(d = 2.5, h = CLAMP_B + 1);
-    wire_slot(JOG[1], ROWS[0] + 6);              // the strip's input plug and wires, at its start
-    wire_slot(TAIL_A, ROWS[1] + 8);              // its far end's plug and spare wires
+    wire_slot(JOG[1], SLOT_IN);                  // the strip's input plug and wires, at its start
+    wire_slot(TAIL_A, SLOT_TAIL);                // its far end's plug and spare wires
     translate([0, EYE[0], Z_BK - 1]) cylinder(r = EYE[1], h = 20);
     for (a = FOOT[1]) translate(concat(polar(FOOT[0], a), [0])) bv_foot_hole();
 }
-// a slot through the carrier wall, big enough for the strip's plug (JST SM): 12 wide, 8 tall
-module wire_slot(a, zc) rotate(a) translate([R_CI - 1, 0, zc]) rotate([0, 90, 0])
-    linear_extrude(5) offset(r = 2) square([8 - 4, 12 - 4], center = true);
+// a slot through the carrier wall (and the seat's underside), big enough for the strip's plug (JST SM)
+module wire_slot(a, z) rotate(a) translate([R_CI - 1, 0, (z[0] + z[1]) / 2]) rotate([0, 90, 0])
+    linear_extrude(R_BI + 0.5 - (R_CI - 1)) offset(r = 2) square([z[1] - z[0] - 4, SLOT_W - 4], center = true);
 module bv_eye_tab() hull() {
     box(-9, 9, 88, 96, Z_BK, Z_EYE);
     translate([0, EYE[0], Z_BK]) cylinder(r = 13, h = Z_EYE - Z_BK);

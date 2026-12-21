@@ -3,6 +3,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
+#include <cstring>
+#include <initializer_list>
 
 #include "config.h"
 #include "stick_core.h"
@@ -114,8 +116,8 @@ static void testCountdown() {
         render(f, v);
         tops[s] = countLit(0, BODY);
         CHECK(countLit(tops[s], BODY) == 0 && countLit(BODY, N - CAP) == 0, "second %d: a solid bar from the bottom", s + 1);
-        CHECK(is(0, ORANGE, 1.0f - 50 / 600.0f), "second %d: orange, bright at the start", s + 1);
-        CHECK(countLit(N - CAP, N) == CAP && is(N - 1, ORANGE, 1.0f - 50 / 600.0f), "second %d: the cap pulses too", s + 1);
+        CHECK(is(0, WHITE, 1.0f - 50 / 600.0f), "second %d: white, bright at the start", s + 1);
+        CHECK(countLit(N - CAP, N) == CAP && is(N - 1, WHITE, 1.0f - 50 / 600.0f), "second %d: the cap pulses too", s + 1);
         View d = base(L_COUNTDOWN, s * 1000 + 700);
         render(f, d);
         CHECK(countLit() == 0, "second %d: dark gap before the next count", s + 1);
@@ -131,8 +133,37 @@ static void testFlashes() {
     View v = base(L_HIT, 0);
     render(f, v);
     CHECK(countLit() == N - GAP && is(0, GREEN, 1) && is(N - 1, GREEN, 1), "hit: blade and cap green");
-    CHECK(expire(L_HIT, 451, false) == L_IDLE, "hit ends after 450 ms");
-    CHECK(expire(L_HIT, 451, true) == L_TARGET, "back to the target if one is lit");
+    // then it stays green, at half brightness, for 15 s, fading out over the last second
+    for (uint32_t t : {450u, 1000u, 5000u, 13999u}) {
+        v.t = t;
+        render(f, v);
+        CHECK(countLit() == N - GAP && is(0, GREEN, 0.5f), "hit: still green at %u ms", t);
+    }
+    v.t = 14500;
+    render(f, v);
+    CHECK(is(0, GREEN, 0.25f), "hit: fading at 14.5 s");
+    CHECK(expire(L_HIT, 14999, false) == L_HIT && expire(L_HIT, 15001, false) == L_IDLE, "hit ends after 15 s");
+    CHECK(expire(L_HIT, 15001, true) == L_TARGET, "back to the target if one is lit");
+    // versus, second place: the team colour, held the same way
+    v = base(L_SECOND, 0);
+    v.target = TARGETS[TEAM[1]].c;
+    render(f, v);
+    CHECK(countLit() == N - GAP && is(0, TARGETS[TEAM[1]].c, 1), "second: its team colour");
+    v.t = 8000;
+    render(f, v);
+    CHECK(is(0, TARGETS[TEAM[1]].c, 0.5f), "second: held");
+    CHECK(expire(L_SECOND, 15001, false) == L_IDLE, "second ends after 15 s");
+    // the end of a drill: green pulses, then green held
+    v = base(L_DONE, 0);
+    render(f, v);
+    CHECK(countLit() == 0, "done: the first pulse starts dark");
+    v.t = 2000;
+    render(f, v);
+    CHECK(is(0, GREEN, 1), "done: the last pulse at its brightest at 2 s");
+    v.t = 9000;
+    render(f, v);
+    CHECK(is(0, GREEN, 0.5f), "done: then green held");
+    CHECK(expire(L_DONE, 14999, false) == L_DONE && expire(L_DONE, 15001, false) == L_IDLE, "done ends after 15 s");
     v = base(L_MISS, 0);
     render(f, v);
     CHECK(countLit() == N - GAP && is(0, RED, 1), "miss: red");
@@ -143,7 +174,7 @@ static void testFlashes() {
     v.target = TARGETS[3].c;
     render(f, v);
     CHECK(countLit() == N - GAP && is(0, TARGETS[3].c, 0.8f), "colour preview shows the picked colour");
-    CHECK(expire(L_SHOW, 1201, false) == L_IDLE, "preview ends");
+    CHECK(expire(L_SHOW, 1999, false) == L_SHOW && expire(L_SHOW, 2001, false) == L_IDLE, "preview lasts 2 s");
     v = base(L_IDLE, 0);
     v.imuOk = false;
     v.now = 301;
@@ -161,7 +192,7 @@ static void testStates() {
     v.fallen = true;
     v.now = 400;
     render(f, v);
-    CHECK(countLit() == N - GAP && is(0, AMBER, 0.25f), "fallen: amber blink");
+    CHECK(countLit() == N - GAP && is(0, RED, 0.25f), "fallen: red blink");
     v.stillFor = 31000;
     v.now = 6000;
     render(f, v);
@@ -181,7 +212,7 @@ static void testStates() {
     v.leaning = true;
     v.now = 700;
     render(f, v);
-    CHECK(countLit() == N - GAP && is(0, AMBER, 0.2f), "leaning: amber blink");
+    CHECK(countLit() == N - GAP && is(0, RED, 0.2f), "leaning: red blink");
 }
 
 static void testColors() {
@@ -194,9 +225,10 @@ static void testColors() {
         };
         CHECK(dist(c, GREEN) > 120, "%s isn't hit green (%.0f)", TARGETS[i].name, dist(c, GREEN));
         CHECK(dist(c, RED) > 120, "%s isn't miss red (%.0f)", TARGETS[i].name, dist(c, RED));
-        CHECK(dist(c, ORANGE) > 120, "%s isn't countdown orange (%.0f)", TARGETS[i].name, dist(c, ORANGE));
+        CHECK(dist(c, WHITE) > 120, "%s isn't countdown white (%.0f)", TARGETS[i].name, dist(c, WHITE));
         CHECK(pickColor(i, 3, 12345) == i, "a fixed choice sticks");
     }
+    CHECK(strcmp(TARGETS[TEAM[0]].name, "Blue") == 0 && strcmp(TARGETS[TEAM[1]].name, "Orange") == 0, "team blue, team orange");
     int counts[NTARGETS] = {0};
     int last = -1;
     uint32_t r = 1;
@@ -215,7 +247,7 @@ static void testColors() {
 static void testPower() {
     printf("power\n");
     // every look, at every moment: the strip stays under the cap
-    const Look looks[] = {L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW};
+    const Look looks[] = {L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW, L_SECOND};
     float worst = 0;
     for (Look l : looks)
         for (int ci = 0; ci < NTARGETS; ci++)
@@ -367,7 +399,7 @@ static void testRingStates() {
     float idle = (float)(sum / n), standby = N * LED_IDLE_MA;
     printf("  idle ring: %.0f mA average (%.0f mA of it the LEDs' own standby)\n", idle, standby);
     CHECK(idle - standby < 30, "the dot itself uses under 30 mA, like the stick's cap (%.0f)", idle - standby);
-    // face down: blinks amber; after 30 s left alone, only a faint wink every 4 s
+    // face down: blinks red; after 30 s left alone, only a faint wink every 4 s
     View fd = base(L_IDLE, 0);
     fd.fallen = true;
     int on = 0;
@@ -376,7 +408,8 @@ static void testRingStates() {
         renderRing(ring, fd);
         on += countLit() == N;
     }
-    CHECK(on > 20 && on < 60, "face down: the whole ring blinks amber (%d of 80)", on);
+    CHECK(on > 20 && on < 60, "face down: the whole ring blinks red (%d of 80)", on);
+    CHECK(is(0, RED, 0.25f) || countLit() == 0, "face down: red");
     fd.stillFor = 40000;
     double fsum = 0;
     int fn = 0;
@@ -386,7 +419,7 @@ static void testRingStates() {
         fsum += frameMilliamps(buf, N, LED_MA_PER_CH, LED_IDLE_MA);
     }
     CHECK(fsum / fn - standby < 5, "left face down: %.0f mA over standby", fsum / fn - standby);
-    // on its edge: an amber dot that blinks
+    // on its edge: a red dot that blinks
     View e = base(L_IDLE, 0);
     e.leaning = true;
     int dots = 0;
@@ -401,7 +434,7 @@ static void testRingStates() {
 
 static void testRingPower() {
     printf("ring: power\n");
-    const Look looks[] = {L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW};
+    const Look looks[] = {L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW, L_SECOND};
     float worst = 0;
     for (Look l : looks)
         for (int ci = 0; ci < NTARGETS; ci++)

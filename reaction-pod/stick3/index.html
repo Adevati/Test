@@ -49,7 +49,7 @@ p{margin:0 0 12px;max-width:70ch}
 .sws{display:flex;gap:8px;flex-wrap:wrap}
 .sw{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;border:2px solid #0000;display:grid;place-items:center}
 .sw::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
-.sw[data-c="5"]::after{background:conic-gradient(#2fd9ff,#2850ff,#a032ff,#ff28c8,#e8f4ff,#2fd9ff);box-shadow:none}
+.sw[data-c="5"]::after{background:conic-gradient(#2fd9ff,#2850ff,#a032ff,#ff28c8,#ff7800,#2fd9ff);box-shadow:none}
 .sw[aria-pressed=true]{border-color:var(--ink)}
 .swn{font-size:13px;color:var(--mute);margin-top:4px}
 .btn{all:unset;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;background:#0b1118;border:1px solid var(--line)}
@@ -135,13 +135,14 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
     <h2>What it shows</h2>
     <ul>
       <li><b>Idle:</b> the cap breathes softly in its own colour, so you can see it's on.</li>
-      <li><b>Countdown:</b> 3, 2, 1 in orange. The whole blade, then its lower two thirds, then its lower third. The cap pulses with each count.</li>
+      <li><b>Countdown:</b> 3, 2, 1 in white. The whole blade, then its lower two thirds, then its lower third. The cap pulses with each count.</li>
       <li><b>Target:</b> the blade lights in the target colour and drains from the top as the time runs out. The cap stays lit in its own colour to the end.</li>
-      <li><b>Cap colour:</b> one line in <code>config.h</code> picks it: cyan, blue, purple, pink (the default), white, or the same as the blade. Give each stick its own so kids can tell them apart.</li>
-      <li><b>Colours:</b> pick <span class="dot" style="--c:#2fd9ff"></span>cyan, <span class="dot" style="--c:#2850ff"></span>blue, <span class="dot" style="--c:#a032ff"></span>purple, <span class="dot" style="--c:#ff28c8"></span>pink, <span class="dot" style="--c:#e8f4ff"></span>white or <b>mix</b> on the phone page. Mix picks a new colour each time and never repeats one twice in a row. None of them looks like hit green, miss red or countdown orange.</li>
-      <li><b>Hit:</b> the blade and the cap flash green.</li>
+      <li><b>Cap colour:</b> one line in <code>config.h</code> picks it: cyan, blue, purple, pink (the default), orange, or the same as the blade. Give each stick its own so kids can tell them apart.</li>
+      <li><b>Colours:</b> pick <span class="dot" style="--c:#2fd9ff"></span>cyan, <span class="dot" style="--c:#2850ff"></span>blue, <span class="dot" style="--c:#a032ff"></span>purple, <span class="dot" style="--c:#ff28c8"></span>pink, <span class="dot" style="--c:#ff7800"></span>orange or <b>mix</b> on the phone page. Mix picks a new colour each time and never repeats one twice in a row. None of them looks like hit green, miss red or the white countdown.</li>
+      <li><b>Drills:</b> random, in turn, beat the clock (every stick lit at once, draining together over the time you pick) and versus (a side-by-side race, team blue against team orange).</li>
+      <li><b>Hit:</b> the blade and the cap flash green, then stay green for 15 s (or until it's lit again, or Reset lights on the phone).</li>
       <li><b>Miss:</b> red blinks when the time runs out.</li>
-      <li><b>Stand me up:</b> amber blinks while it lies on its side. After 30 s lying still, it drops to a small blip every 4 s.</li>
+      <li><b>Stand me up:</b> red blinks while it lies on its side. After 30 s lying still, it drops to a small blip every 4 s.</li>
       <li><b>No sensor:</b> magenta blinks. Check the sensor cable.</li>
     </ul>
     <p class="note">The viewer runs the same light patterns as the firmware (<code>looks.h</code>), shown brighter so the dim ones are visible. The real stick limits the strip to 1.5 A, so a lit target runs at about a third of full brightness. That is still bright indoors.</p>
@@ -269,9 +270,9 @@ const NOTE={ground:'Stands on its foot ring. A slap knocks it over, and it count
   rig:'Hangs upside down from a paracord loop and a carabiner, hilt up, cap down. A slap makes it swing at about 0.9 Hz. A shaking bar barely moves it.',
   kit:'Every part laid out: foot ring, dish with the sensor and magnets, the hilt with the board, switch, socket and USB joint in their seats, the power bank and its plugs, the lid, the core with the strip wound on, the crown, the blade, the divider (or the open ring) and the cap. In front: the grass pad and its washer.'};
 // the firmware's colours (looks.h)
-const C={CYAN:[47,217,255],GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31],AMBER:[255,120,0],WHITE:[232,244,255],MAGENTA:[255,0,200]};
-const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['White',[232,244,255]]];
-const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
+const C={CYAN:[47,217,255],GREEN:[40,255,70],RED:[255,0,30],WHITE:[232,244,255],MAGENTA:[255,0,200]};
+const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['Orange',[255,120,0]]];
+const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#ff7800'];
 const KC={black:'#2a2f36',core:'#cfd5da',diffuser:'#5fe3ff',ringn:'#cfd5da',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',leds:'#fff3c4',metal:'#9aa6b2'};
 // geometry from stick3.scad (part "info") and tools/check_stick3.py
 // LEDs 0-128 light the blade, 129-130 sit at the disc (dark), 131-143 light the cap
@@ -312,21 +313,22 @@ const LED=new Float32Array(N*3);   // 0..1 per channel, before the display boost
 const pulse=(t,p)=>0.5-0.5*Math.cos(2*Math.PI*(t%p)/p);
 function setLed(i,c,k){LED[i*3]=c[0]/255*k;LED[i*3+1]=c[1]/255*k;LED[i*3+2]=c[2]/255*k}
 function range(a,b,c,k){for(let i=a;i<b;i++)setLed(i,c,k)}
-const LOOK_MS={hit:450,miss:700,countdown:3000,show:1200};
+const HOLD_MS=15000,holdK=(t,f=0)=>t<f?0:t<f+450?1-0.5*(t-f)/450:t+1000<HOLD_MS?0.5:t>=HOLD_MS?0:0.5*(HOLD_MS-t)/1000;   // a hit: a flash, then green held 15 s (firmware looks.h)
+const LOOK_MS={hit:HOLD_MS,miss:700,countdown:3000,show:2000};
 const TARGET_MS=4000;   // the viewer gives you 4 s to slap (the phone page sets the real time)
 const capCol=()=>state.capChoice<5?TARGETS[state.capChoice][1]:state.target;   // looks.h capColor()
 function render(now){
   LED.fill(0);const t=now-state.lookT0,body=BODY,cap0=N-CAP;
   switch(state.look){
   case 'target':{const left=Math.max(0,1-t/TARGET_MS);range(0,Math.ceil(body*left),state.target,1);range(cap0,N,capCol(),1);break}
-  case 'hit':range(0,N,C.GREEN,1-0.5*Math.min(1,t/450));break;
+  case 'hit':range(0,N,C.GREEN,holdK(t));break;
   case 'miss':if(Math.floor(t/140)%2===0)range(0,N,C.RED,1);break;
-  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),top=body-Math.floor(s*body/3),ms=t%1000,k=ms<600?1-ms/600:0;range(0,top,C.ORANGE,k);range(cap0,N,C.ORANGE,k);break}
+  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),top=body-Math.floor(s*body/3),ms=t%1000,k=ms<600?1-ms/600:0;range(0,top,C.WHITE,k);range(cap0,N,C.WHITE,k);break}
   case 'show':range(0,N,state.target,0.8);break;
   default:
     if(state.fallen){const still=now-state.fallT;
-      if(!state.drill&&still>30000){if(now%4000<200)setLed(N-1,C.AMBER,0.1)}
-      else if(Math.floor(now/400)%2)range(0,N,C.AMBER,0.25)}
+      if(!state.drill&&still>30000){if(now%4000<200)setLed(N-1,C.RED,0.1)}
+      else if(Math.floor(now/400)%2)range(0,N,C.RED,0.25)}
     else if(state.drill)range(cap0,N,capCol(),0.10);
     else range(cap0,N,capCol(),0.03+0.09*pulse(now,3000));
   }
@@ -569,7 +571,7 @@ function step(now){
     if(d<Tf){state.tip=TF*Math.pow(d/Tf,2);const deg=state.tip/D2R;
       if(deg>=30&&!anim.hit){anim.hit=1;anim.lit?(setLook('hit',now),say('HIT: tilted past 30°','hit')):say('Knocked over, but it wasn\'t lit: no hit','ign')}}
     else if(d<Tf+0.14){state.tip=TF-2.5*D2R*Math.sin(Math.PI*(d-Tf)/0.14)}
-    else if(d<Tf+3.0){state.tip=TF;if(!state.fallen){state.fallen=true;state.fallT=now;state.drill=false;say('Down: it blinks amber until someone stands it up')}}
+    else if(d<Tf+3.0){state.tip=TF;if(!state.fallen){state.fallen=true;state.fallT=now;state.drill=false;say('Down: it blinks red until someone stands it up')}}
     else if(d<Tf+3.9){state.tip=TF*(1-ease((d-Tf-3.0)/0.9));state.fallen=false;say('Stood up: ready when it is still for 1 s')}
     else{state.tip=0;anim=null;say('Ready')}
   }else if(anim.type==='swing'){    // slap: a sudden jump in spin, then a damped 1 Hz swing

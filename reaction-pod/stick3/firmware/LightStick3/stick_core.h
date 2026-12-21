@@ -529,7 +529,9 @@ inline float powerScale(const uint8_t *rgb, int leds, float capMa, float maPerCh
 // ===================================================================== messages
 enum MsgType : uint8_t { M_BEACON = 1, M_STATUS, M_CMD, M_RESULT, M_JUMP };
 enum Cmd : uint8_t {
-    C_LIGHT = 1, C_OFF, C_COUNTDOWN, C_DONE, C_FIND, C_CAL_LEVEL, C_TUNE_QUIET, C_TUNE_SLAPS, C_TUNE_STOP
+    C_LIGHT = 1, C_OFF, C_COUNTDOWN, C_DONE, C_FIND, C_CAL_LEVEL, C_TUNE_QUIET, C_TUNE_SLAPS, C_TUNE_STOP,
+    C_PLACE,   // versus: 1 you won (green), 2 you came second (your team colour), shown when you're hit
+    C_SHOW     // show this colour for a moment: the colour just picked, or a ring's team in versus
 };
 enum Mode : uint8_t { MODE_STAND = 0, MODE_DOWN = 1, MODE_HANG = 2 };
 enum StatusFlags : uint8_t {
@@ -564,13 +566,14 @@ struct __attribute__((packed)) Msg {
         struct __attribute__((packed)) {
             uint8_t cmd;
             uint8_t r, g, b;
-            uint16_t timeoutMs;
+            uint32_t timeoutMs; // up to minutes: beat the clock and versus light for the whole run
             uint16_t litSeq;    // which lighting this is, echoed in the result
+            uint8_t place;      // C_PLACE: 1 first, 2 second
         } cmd;
         struct __attribute__((packed)) {
             uint16_t litSeq;
             uint8_t hit;        // 1 hit, 0 miss
-            uint16_t ms;        // reaction time
+            uint32_t ms;        // reaction time, or the run's time
         } result;
         struct __attribute__((packed)) {
             uint16_t mag;       // jump, deg/s
@@ -609,119 +612,289 @@ struct StickView {
 
 // The game: countdown, then light a random ready stick, wait for its hit or
 // miss, wait a random gap, and repeat until the round is done.
+// The drills. The hub runs one; each ring (or stick) only lights, detects and reports.
+//   Random:     one lit at a time, any ready ring, the same one at most 3 times in a row
+//   Sequence:   one lit at a time, in turn: ring 1, 2, 1, 2... It waits for the next ring to be ready, and
+//               skips it only if it still isn't after 3 s (knocked face down, say)
+//   Clock:      beat the clock: every ready ring lights at once and they all drain together over the
+//               total time. Hit each before it runs out; a hit one stays green.
+//   Versus:     a side-by-side race: two rings light at once, one blue, one orange, draining over the total
+//               time. The faster hit wins (green); the other shows its team colour when it's hit.
+enum DrillMode : uint8_t { DM_RANDOM = 0, DM_SEQUENCE, DM_CLOCK, DM_VERSUS, DM_COUNT };
+
 class Drill {
   public:
     enum State : uint8_t { Idle, Countdown, Gap, Lit, Done };
     struct Out {
-        enum Kind : uint8_t { None, Countdown, Light, Off, Finish } kind = None;
+        enum Kind : uint8_t { None, Countdown, Light, Off, Place, Finish } kind = None;
         int stick = -1;
         uint16_t litSeq = 0;
+        uint32_t timeoutMs = 0;   // Light: how long it stays lit
+        int8_t team = -1;         // Light in versus: 0 blue, 1 orange
+        uint8_t place = 0;        // Place: 1 first, 2 second
+        bool celebrate = false;   // Finish: every ring shows "done" (random and sequence)
     };
-    static const int MAXHITS = 30;
+    struct Outs {
+        static const int CAP = 12;
+        Out o[CAP];
+        int n = 0;
+        void add(const Out &x) { if (n < CAP) o[n++] = x; }
+        int count(Out::Kind k) const {
+            int c = 0;
+            for (int i = 0; i < n; i++) c += o[i].kind == k;
+            return c;
+        }
+        const Out *find(Out::Kind k, int stick = -1) const {
+            for (int i = 0; i < n; i++) if (o[i].kind == k && (stick < 0 || o[i].stick == stick)) return &o[i];
+            return nullptr;
+        }
+    };
+    static const int MAXHITS = 30, MAXLIT = 8, MAX_STREAK = 3;
+    static const uint32_t SKIP_MS = 3000;   // in turn: how long to wait for the next ring before skipping it
+    struct Slot {
+        int stick = -1;
+        uint16_t seq = 0;
+        uint8_t res = 0;          // 0 lit, 1 hit, 2 miss
+        uint32_t ms = 0;
+    };
 
     State st = Idle;
+    DrillMode mode = DM_RANDOM;
     uint8_t hitsWanted = 10;
+    uint32_t totalMs = 30000;     // clock and versus
+    bool swap = false;            // versus: the first ring is orange, not blue
     Profile prof = PROFILES[1];
     uint8_t done = 0, hits = 0, misses = 0;
-    uint16_t times[MAXHITS] = {0};
+    uint32_t times[MAXHITS] = {0};
     int8_t who[MAXHITS] = {0};
-    int target = -1, last = -1;
+    Slot slot[MAXLIT];
+    int nLit = 0;
+    int winner = -1;              // versus: the winning slot (0 blue, 1 orange), 2 a tie, -1 none
+    uint16_t score[2] = {0, 0};   // versus wins, blue and orange, until reset
     uint16_t litSeq = 0;
-    bool waitingForStick = false;   // nothing ready: someone needs to stand a stick up
+    bool waitingForStick = false;
 
     void seed(uint32_t s) { rng = s ? s : 1; }
+    bool multi() const { return mode == DM_CLOCK || mode == DM_VERSUS; }
 
-    Out start(uint32_t now, uint8_t nHits, const Profile &p) {
+    Outs start(uint32_t now, DrillMode m, uint8_t nHits, uint32_t total, bool sw, const Profile &p) {
+        Outs r;
         prof = p;
+        mode = m < DM_COUNT ? m : DM_RANDOM;
         hitsWanted = nHits > MAXHITS ? MAXHITS : (nHits ? nHits : 1);
+        totalMs = total < 3000 ? 3000 : total;
+        swap = sw;
         done = hits = misses = 0;
-        target = last = -1;
+        nLit = 0;
+        winner = -1;
+        last = -1;
+        streak = 0;
+        waitingForStick = false;
         st = Countdown;
         tState = now;
         Out o;
         o.kind = Out::Countdown;
-        return o;
+        r.add(o);
+        return r;
     }
-    Out stop() {
-        Out o;
-        if (st == Lit) { o.kind = Out::Off; o.stick = target; o.litSeq = litSeq; }
+    Outs stop() {
+        Outs r;
+        if (st == Lit)
+            for (int k = 0; k < nLit; k++)
+                if (!slot[k].res) {
+                    Out o;
+                    o.kind = Out::Off;
+                    o.stick = slot[k].stick;
+                    o.litSeq = slot[k].seq;
+                    r.add(o);
+                }
         st = Idle;
-        return o;
+        nLit = 0;
+        return r;
     }
+    void resetScore() { score[0] = score[1] = 0; }
 
-    Out tick(uint32_t now, const StickView *s, int n) {
-        Out o;
-        if (st == Countdown && now - tState >= 3000) { st = Gap; tState = now; gap = 300 + rnd(700); }
-        else if (st == Gap && now - tState >= gap) {
-            int pick = choose(s, n);
-            waitingForStick = pick < 0;
-            if (pick >= 0) {
-                st = Lit;
-                target = pick;
-                tState = now;
-                litSeq++;
-                o.kind = Out::Light;
-                o.stick = pick;
-                o.litSeq = litSeq;
-            }
-        } else if (st == Lit && now - tState >= (uint32_t)prof.timeoutMs + 1500) {
-            // no result came back: count a miss and turn it off
-            o.kind = Out::Off;
-            o.stick = target;
-            o.litSeq = litSeq;
-            record(target, false, 0, now);
-            if (st == Done) o.kind = Out::Finish;
+    Outs tick(uint32_t now, const StickView *s, int n) {
+        Outs r;
+        if (st == Countdown && now - tState >= 3000) {
+            st = Gap;
+            tState = now;
+            gap = multi() ? 0 : 300 + rnd(700);      // a race starts on "go"; a reaction drill after a random wait
         }
-        return o;
+        if (st == Gap && now - tState >= gap) {
+            if (multi()) lightAll(now, s, n, r);
+            else lightOne(now, s, n, r);
+        } else if (st == Lit && now - tState >= (multi() ? totalMs : (uint32_t)prof.timeoutMs) + 1500) {
+            // no result came back from some: count a miss and turn them off
+            for (int k = 0; k < nLit && st == Lit; k++)
+                if (!slot[k].res) {
+                    Out o;
+                    o.kind = Out::Off;
+                    o.stick = slot[k].stick;
+                    o.litSeq = slot[k].seq;
+                    r.add(o);
+                    resolve(k, false, 0, now, r);
+                }
+        }
+        return r;
     }
 
-    // A stick reported a hit or a miss. Returns Finish when the round is over.
-    Out result(int stick, uint16_t seq, bool hit, uint16_t ms, uint32_t now) {
-        Out o;
-        if (st != Lit || stick != target || seq != litSeq) return o;   // stale or repeated
-        record(stick, hit, ms, now);
-        if (st == Done) o.kind = Out::Finish;
-        return o;
+    // A ring reported a hit or a miss. Stale or repeated results are ignored.
+    Outs result(int stick, uint16_t seq, bool hit, uint32_t ms, uint32_t now) {
+        Outs r;
+        if (st != Lit) return r;
+        for (int k = 0; k < nLit; k++)
+            if (slot[k].stick == stick && slot[k].seq == seq && !slot[k].res) {
+                resolve(k, hit, ms, now, r);
+                break;
+            }
+        return r;
     }
 
-    uint16_t best() const {
-        uint16_t b = 0;
-        for (int i = 0; i < done; i++) if (times[i] && (!b || times[i] < b)) b = times[i];
+    uint32_t best() const {
+        uint32_t b = 0;
+        for (int i = 0; i < done && i < MAXHITS; i++) if (times[i] && (!b || times[i] < b)) b = times[i];
         return b;
     }
-    uint16_t average() const {
+    uint32_t average() const {
         uint32_t s = 0, k = 0;
-        for (int i = 0; i < done; i++) if (times[i]) { s += times[i]; k++; }
-        return k ? (uint16_t)(s / k) : 0;
+        for (int i = 0; i < done && i < MAXHITS; i++) if (times[i]) { s += times[i]; k++; }
+        return k ? s / k : 0;
     }
+    // beat the clock: the time the last ring was hit, if every one was; 0 if any ran out
+    uint32_t clockTime() const {
+        uint32_t m = 0;
+        for (int k = 0; k < nLit; k++) {
+            if (slot[k].res != 1) return 0;
+            if (slot[k].ms > m) m = slot[k].ms;
+        }
+        return m;
+    }
+    // how long the rings have been lit (beat the clock, versus): 0 when none is
+    uint32_t sinceLit(uint32_t now) const { return st == Lit ? now - tState : 0; }
+    // versus: which ring is which team in the current or last race (-1: none)
+    int teamStick(int team) const { return mode == DM_VERSUS && nLit == 2 && (team == 0 || team == 1) ? slot[team].stick : -1; }
 
   private:
     uint32_t rng = 1, tState = 0, gap = 0;
+    int last = -1, streak = 0;
     uint32_t rnd(uint32_t n) {
         rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
         return n ? rng % n : 0;
     }
-    int choose(const StickView *s, int n) {
+    static bool ok(const StickView &v) { return v.online && v.ready; }
+    int chooseRandom(const StickView *s, int n) {
         int ready[16], k = 0;
-        for (int i = 0; i < n && k < 16; i++) if (s[i].online && s[i].ready) ready[k++] = i;
+        for (int i = 0; i < n && k < 16; i++) if (ok(s[i])) ready[k++] = i;
         if (!k) return -1;
-        if (k > 1 && last >= 0) {        // not the same stick twice in a row
+        if (k > 1 && last >= 0 && streak >= MAX_STREAK) {   // not the same one a 4th time running
             int m = 0;
             for (int i = 0; i < k; i++) if (ready[i] != last) ready[m++] = ready[i];
             k = m;
         }
         return ready[rnd(k)];
     }
-    void record(int stick, bool hit, uint16_t ms, uint32_t now) {
-        if (done < MAXHITS) { times[done] = hit ? ms : 0; who[done] = (int8_t)stick; }
+    // the next ring in turn after the last one: the next that is ready, or (online) the next that's on at all
+    int chooseNext(const StickView *s, int n, bool online) {
+        for (int j = 0; j < n; j++) {
+            int i = last < 0 ? j : (last + 1 + j) % n;
+            if (online ? s[i].online : ok(s[i])) return i;
+        }
+        return -1;
+    }
+    Out light(int k, int stick, uint32_t timeout, int8_t team) {
+        slot[k] = Slot();
+        slot[k].stick = stick;
+        slot[k].seq = ++litSeq;
+        Out o;
+        o.kind = Out::Light;
+        o.stick = stick;
+        o.litSeq = slot[k].seq;
+        o.timeoutMs = timeout;
+        o.team = team;
+        return o;
+    }
+    void lightOne(uint32_t now, const StickView *s, int n, Outs &r) {
+        int pick;
+        if (mode == DM_SEQUENCE) {
+            int nx = chooseNext(s, n, true);
+            if (nx >= 0 && ok(s[nx])) pick = nx;
+            else if (now - tState >= gap + SKIP_MS) pick = chooseNext(s, n, false);   // still not ready: skip it
+            else pick = -1;
+        } else {
+            pick = chooseRandom(s, n);
+        }
+        waitingForStick = pick < 0;
+        if (pick < 0) return;
+        st = Lit;
+        tState = now;
+        nLit = 1;
+        r.add(light(0, pick, prof.timeoutMs, -1));
+    }
+    void lightAll(uint32_t now, const StickView *s, int n, Outs &r) {
+        int ready[MAXLIT], k = 0;
+        if (mode == DM_VERSUS) {
+            // the first two rings switched on (by id), so the teams stay put; wait until both are ready
+            for (int i = 0; i < n && k < 2; i++) if (s[i].online) ready[k++] = i;
+            waitingForStick = k < 2 || !ok(s[ready[0]]) || !ok(s[ready[1]]);
+            if (waitingForStick) return;
+            if (swap) { int t = ready[0]; ready[0] = ready[1]; ready[1] = t; }
+        } else {
+            for (int i = 0; i < n && k < MAXLIT; i++) if (ok(s[i])) ready[k++] = i;
+            waitingForStick = k < 1;
+            if (waitingForStick) return;
+        }
+        st = Lit;
+        tState = now;
+        nLit = k;
+        winner = -1;
+        for (int i = 0; i < k; i++) r.add(light(i, ready[i], totalMs, mode == DM_VERSUS ? (int8_t)i : (int8_t)-1));
+    }
+    void resolve(int k, bool hit, uint32_t ms, uint32_t now, Outs &r) {
+        Slot &sl = slot[k];
+        sl.res = hit ? 1 : 2;
+        sl.ms = hit ? ms : 0;
+        if (done < MAXHITS) { times[done] = sl.ms; who[done] = (int8_t)sl.stick; }
         done++;
         if (hit) hits++; else misses++;
-        last = target;
-        target = -1;
-        if (done >= hitsWanted) { st = Done; return; }
-        st = Gap;
-        tState = now;
-        gap = prof.gapMin + rnd(prof.gapMax - prof.gapMin + 1);
+        if (!multi()) {
+            streak = sl.stick == last ? streak + 1 : 1;
+            last = sl.stick;
+            nLit = 0;
+            if (done >= hitsWanted) { finish(r, true); return; }
+            st = Gap;
+            tState = now;
+            gap = prof.gapMin + rnd(prof.gapMax - prof.gapMin + 1);
+            return;
+        }
+        if (mode == DM_VERSUS) placeVersus(r);
+        for (int i = 0; i < nLit; i++) if (!slot[i].res) return;
+        if (mode == DM_VERSUS && (winner == 0 || winner == 1)) score[winner]++;
+        finish(r, false);
+    }
+    // The faster hit wins, by the times the rings measured, not by whose message came first. If a slower
+    // result arrived first, the places are swapped when the faster one comes in.
+    void placeVersus(Outs &r) {
+        int w = -1;
+        if (slot[0].res == 1 && slot[1].res == 1) w = slot[0].ms < slot[1].ms ? 0 : (slot[1].ms < slot[0].ms ? 1 : 2);
+        else if (slot[0].res == 1) w = 0;
+        else if (slot[1].res == 1) w = 1;
+        if (w < 0 || w == winner) return;
+        winner = w;
+        for (int i = 0; i < 2; i++) {
+            Out o;
+            o.kind = Out::Place;
+            o.stick = slot[i].stick;
+            o.place = (w == 2 || w == i) ? 1 : 2;
+            r.add(o);
+        }
+    }
+    void finish(Outs &r, bool celebrate) {
+        st = Done;
+        Out o;
+        o.kind = Out::Finish;
+        o.celebrate = celebrate;
+        r.add(o);
     }
 };
 

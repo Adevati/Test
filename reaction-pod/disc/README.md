@@ -226,9 +226,15 @@ The ring runs the stick's firmware with one setting changed. Sticks and rings wo
   - A bar that jolts, or a knock that rings out, is ignored too. With both rings on the same bar, a kick both feel at once is the bar, not a slap.
 - **The looks:**
   - A target drains round the ring like a clock, back to 12.
-  - The 3-2-1 countdown fills the whole ring, then two thirds, then a third.
+  - The 3-2-1 countdown, in white, fills the whole ring, then two thirds, then a third.
+  - A hit flashes green, then stays green for 15 s, or until the ring lights again or you tap **Reset lights**.
   - Idle, a dot breathes at 12 o'clock.
-  - Face down, it blinks amber: turn it over. On its edge, the dot blinks amber: lay it flat.
+  - Face down, it blinks red: turn it over. On its edge, the dot blinks red: lay it flat.
+- **The drills** (phone page; details in the [stick guide](../stick3/README.md#the-drills)):
+  - **Random:** one ring at a time, either ring, the same one up to 3 times in a row.
+  - **In turn:** ring 1, 2, 1, 2…
+  - **Beat the clock:** both rings light at once and drain together over 10–90 s. Hit both before they run out.
+  - **Versus:** ring 1 team blue, ring 2 team orange (**Swap teams** swaps them). They light together; the faster hit glows green, the other its team colour. The page keeps the score.
 - **The phone page** says Ring on its card, and shows the last jolt in g while it lies. Use that to tune:
   - slap it gently, and watch the reading;
   - if gentle slaps don't count, lower `tapCg` for that age in `PROFILES` (`stick_core.h`), in hundredths of a g.
@@ -239,6 +245,7 @@ The thresholds come from a model, not a real ring: **check them on the first rin
 
 - **Base** (black, one print):
   - The carrier wall in the middle carries the strip: two level turns at r 81.7, with a ledge under the first.
+  - Two slots in it pass the strip's plugs into the bay, each 12 mm wide and 11.6 mm tall (12 mm at the far end), so a JST SM plug goes through whichever way up. The far end's slot notches the underside of the seat; the seat's bearing face is untouched.
   - At its top, a 45° seat that the diffuser's hidden inner edge rests on. A slap on the bevel can't bend the diffuser: the seat takes it after 0.3 mm.
   - The bay inside holds the bank in a corral, the board and the sensor on snap-in mounts, the switch box face down under its clamp, and the charging socket just past the bank's plugs, its flange in a pocket in the back.
   - 12 cross-shaped tie anchors on the bay floor, one or two near every plug, so each cable can be tied down a few cm from its plug.

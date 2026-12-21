@@ -18,24 +18,26 @@ struct Rgb {
     uint8_t r, g, b;
 };
 
-const Rgb CYAN = {47, 217, 255}, GREEN = {40, 255, 70}, RED = {255, 40, 60};
-const Rgb ORANGE = {255, 138, 31}, AMBER = {255, 120, 0}, WHITE = {232, 244, 255};
+// Green: a hit. Red: a miss, and "not ready" (face down, on its edge, fallen over). White: the countdown.
+const Rgb CYAN = {47, 217, 255}, GREEN = {40, 255, 70}, RED = {255, 0, 30};
+const Rgb ORANGE = {255, 120, 0}, WHITE = {232, 244, 255};
 const Rgb MAGENTA = {255, 0, 200};
 
 // ===================================================================== target colours
-// The colours on the phone page. Green means a hit, red a miss and orange
-// the countdown, so none of them (nor yellow, too close to orange) is on the list. "Mix" picks one of these at
-// random each time.
+// The colours on the phone page. Green means a hit, red a miss (or not ready) and white the countdown, so none
+// of them (nor yellow, too close to green and orange) is on the list. "Mix" picks one of these at random each
+// time. In versus the two rings are team blue and team orange.
 struct NamedColor {
     const char *name;
     Rgb c;
 };
 static const NamedColor TARGETS[] = {
     {"Cyan", {47, 217, 255}}, {"Blue", {40, 80, 255}}, {"Purple", {160, 50, 255}},
-    {"Pink", {255, 40, 200}}, {"White", {232, 244, 255}},
+    {"Pink", {255, 40, 200}}, {"Orange", {255, 120, 0}},
 };
 const int NTARGETS = sizeof(TARGETS) / sizeof(TARGETS[0]);
 const int MIX = NTARGETS;   // the colour choice that means "mix"
+const int TEAM[2] = {1, 4}; // versus: team blue and team orange (TARGETS index)
 
 // The cap's colour: one of the target colours, or (any other setting) the
 // same as the blade's target colour.
@@ -53,23 +55,40 @@ inline int pickColor(int choice, int last, uint32_t rnd) {
 }
 
 // ===================================================================== looks
-enum Look : uint8_t { L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW };
+// L_SECOND: versus, hit but beaten: its team colour, held like a hit's green.
+enum Look : uint8_t { L_IDLE, L_TARGET, L_HIT, L_MISS, L_COUNTDOWN, L_DONE, L_FIND, L_CAL_OK, L_CAL_BAD, L_SHOW, L_SECOND };
+
+// A hit stays green this long, unless the next target, a new start or "reset lights" on the phone page
+// comes first. So does the end of a drill, and second place in versus.
+const uint32_t HOLD_MS = 15000;
 
 // How long a look lasts before the stick goes back to idle (or to its
 // target, if one is lit). 0: until something changes it.
 inline uint32_t lookMs(Look l) {
     switch (l) {
-    case L_HIT: return 450;
+    case L_HIT:
+    case L_DONE:
+    case L_SECOND: return HOLD_MS;
     case L_MISS: return 700;
     case L_COUNTDOWN: return 3000;
-    case L_DONE: return 2400;
     case L_FIND: return 3000;
     case L_CAL_OK:
-    case L_CAL_BAD:
-    case L_SHOW: return 1200;
+    case L_CAL_BAD: return 1200;
+    case L_SHOW: return 2000;
     default: return 0;
     }
 }
+
+// A held glow: a bright flash starting at `from` ms that eases to half in 450 ms, holds, and fades out over
+// the last second of HOLD_MS.
+inline float holdK(uint32_t t, uint32_t from = 0) {
+    if (t < from) return 0;
+    if (t < from + 450) return 1.0f - 0.5f * (float)(t - from) / 450.0f;
+    if (t + 1000 < HOLD_MS) return 0.5f;
+    if (t >= HOLD_MS) return 0;
+    return 0.5f * (float)(HOLD_MS - t) / 1000.0f;
+}
+
 inline Look expire(Look l, uint32_t t, bool lit) {
     uint32_t d = lookMs(l);
     if (d && t > d) return lit ? L_TARGET : L_IDLE;
@@ -97,6 +116,8 @@ inline float clamp01(float v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 inline float pulse(uint32_t t, uint32_t period) {
     return 0.5f - 0.5f * cosf(6.2831853f * (float)(t % period) / (float)period);
 }
+// The end of a drill: three green pulses, the last at its brightest at 2 s, then the held glow.
+inline float doneK(uint32_t t) { return t < 2000 ? pulse(t, 800) : holdK(t, 2000); }
 
 // A frame: rgb triplets, LED 0 at the bottom of the spiral.
 class Frame {
@@ -135,7 +156,8 @@ inline void renderLook(Frame &f, const View &v) {
         f.capRing(v.cap, 1);
         break;
     }
-    case L_HIT: f.fill(GREEN, 1.0f - 0.5f * clamp01(t / 450.0f)); break;
+    case L_HIT: f.fill(GREEN, holdK(t)); break;
+    case L_SECOND: f.fill(v.target, holdK(t)); break;   // versus: hit, but the other team was faster
     case L_MISS:
         if ((t / 140) % 2 == 0) f.fill(RED, 1);
         break;
@@ -147,11 +169,11 @@ inline void renderLook(Frame &f, const View &v) {
         int top = body - (int)(s * body / 3);
         uint32_t ms = t % 1000;
         float k = ms < 600 ? 1.0f - ms / 600.0f : 0;
-        f.range(0, top, ORANGE, k);
-        f.capRing(ORANGE, k);
+        f.range(0, top, WHITE, k);
+        f.capRing(WHITE, k);
         break;
     }
-    case L_DONE: f.fill(GREEN, pulse(t, 800)); break;
+    case L_DONE: f.fill(GREEN, doneK(t)); break;
     case L_FIND:
         if ((t / 200) % 2 == 0) f.fill(WHITE, 0.8f);
         break;
@@ -165,14 +187,14 @@ inline void renderLook(Frame &f, const View &v) {
     default:
         if (v.fallen) {
             if (!v.drill && v.stillFor > 30000) {
-                if (now % 4000 < 200) f.set(f.n - 1, AMBER, 0.1f);   // lying still a long time: just a blip
+                if (now % 4000 < 200) f.set(f.n - 1, RED, 0.1f);   // lying still a long time: just a blip
             } else if ((now / 400) % 2) {
-                f.fill(AMBER, 0.25f);                                // stand me up
+                f.fill(RED, 0.25f);                                  // stand me up
             }
         } else if (v.moving) {
             f.capRing(v.cap, 0.12f);                                 // being set out: no warning yet
         } else if (v.leaning) {
-            if ((now / 700) % 2) f.fill(AMBER, 0.2f);
+            if ((now / 700) % 2) f.fill(RED, 0.2f);
         } else if (v.drill) {
             f.capRing(v.cap, 0.10f);                                 // waiting its turn
         } else {
@@ -240,7 +262,8 @@ inline void renderRingLook(Frame &f, const View &v) {
     }
     switch (v.look) {
     case L_TARGET: ringArc(f, clamp01(v.left), v.target, 1); break;   // drains back to 12 o'clock, like a clock
-    case L_HIT: f.fill(GREEN, 1.0f - 0.5f * clamp01(t / 450.0f)); break;
+    case L_HIT: f.fill(GREEN, holdK(t)); break;
+    case L_SECOND: f.fill(v.target, holdK(t)); break;   // versus: hit, but the other team was faster
     case L_MISS:
         if ((t / 140) % 2 == 0) f.fill(RED, 1);
         break;
@@ -249,10 +272,10 @@ inline void renderRingLook(Frame &f, const View &v) {
         uint32_t s = t / 1000;
         if (s > 2) s = 2;
         uint32_t ms = t % 1000;
-        ringArc(f, 1.0f - s / 3.0f + 0.001f, ORANGE, ms < 600 ? 1.0f - ms / 600.0f : 0);
+        ringArc(f, 1.0f - s / 3.0f + 0.001f, WHITE, ms < 600 ? 1.0f - ms / 600.0f : 0);
         break;
     }
-    case L_DONE: f.fill(GREEN, pulse(t, 800)); break;
+    case L_DONE: f.fill(GREEN, doneK(t)); break;
     case L_FIND:
         if ((t / 200) % 2 == 0) f.fill(WHITE, 0.8f);
         break;
@@ -266,14 +289,14 @@ inline void renderRingLook(Frame &f, const View &v) {
     default:
         if (v.fallen) {                                          // face down: turn me over
             if (!v.drill && v.stillFor > 30000) {
-                if (now % 4000 < 200) ringDot(f, AMBER, 0.1f);
+                if (now % 4000 < 200) ringDot(f, RED, 0.1f);
             } else if ((now / 400) % 2) {
-                f.fill(AMBER, 0.25f);
+                f.fill(RED, 0.25f);
             }
         } else if (v.moving) {
             ringDot(f, v.cap, 0.12f);
         } else if (v.leaning) {                                  // propped up on its edge, not lying or hanging
-            if ((now / 700) % 2) ringDot(f, AMBER, 0.3f);
+            if ((now / 700) % 2) ringDot(f, RED, 0.3f);
         } else if (v.drill) {
             ringDot(f, v.cap, 0.10f);
         } else {

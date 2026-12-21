@@ -185,7 +185,8 @@ code{font-size:.92em;color:#bfe9ff;overflow-wrap:anywhere}
       <li>The stick's firmware, with <code>RING 1</code> in <code>config.h</code>. Sticks and rings work together in one drill.</li>
       <li>Lying: a slap is a sudden jolt. The threshold rises by itself if the floor keeps shaking.</li>
       <li>Hung: the stick's rig detection. Rocking in the plane of its face is ignored.</li>
-      <li>A target drains round like a clock. Face down, it blinks amber: turn it over.</li>
+      <li>Four drills on the phone page: random, in turn, beat the clock (both rings lit at once, draining together) and versus (team blue against team orange, side by side).</li>
+      <li>A target drains round like a clock. A hit glows green for 15 s. Face down, it blinks red: turn it over.</li>
     </ul>
   </div>
 </section>
@@ -221,12 +222,12 @@ const PARTS=[
  {id:'rig_loop',set:'rig',name:'Paracord loop',kind:'cord',mat:'3–4 mm paracord'},
  {id:'rig_carabiner',set:'rig',name:'Carabiner',kind:'metal',mat:'Aluminium'}];
 const NOTE={
- ground:'On the ground it lies face up on 4 squashy TPU feet. A slap pushes it down a few mm and it bounces back: the motion sensor feels that jolt. It works on a mat, on grass or on a hard floor. Face down, it blinks amber until you turn it over.',
+ ground:'On the ground it lies face up on 4 squashy TPU feet. A slap pushes it down a few mm and it bounces back: the motion sensor feels that jolt. It works on a mat, on grass or on a hard floor. Face down, it blinks red until you turn it over.',
  rig:'Hangs from the bar by the stick\'s paracord loop and carabiner, through the eye on its back at 12 o\'clock. The ring faces along the bar, so kids moving down the rig meet it face on. The wall glows all the way round, so it shows from the side too. A slap swings it at about 1 Hz, and only a front-to-back swing counts.'};
 const FACTS=[['Ø215 mm','8.5 in across, 74 mm tall on its feet'],['144 LEDs','all of them, in two level turns'],['0 seams','in the light: the diffuser is one print'],['No glue','6 screws; the rest snaps or pushes in'],['± 9 %','the bevel\'s evenness, inside to out, in the light model'],['≈ 670 g','with its power bank']];
-const C={GREEN:[40,255,70],RED:[255,40,60],ORANGE:[255,138,31]};
-const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['White',[232,244,255]]];
-const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#e8f4ff'];
+const C={GREEN:[40,255,70],RED:[255,0,30],WHITE:[232,244,255]};
+const TARGETS=[['Cyan',[47,217,255]],['Blue',[40,80,255]],['Purple',[160,50,255]],['Pink',[255,40,200]],['Orange',[255,120,0]]];
+const SWC=['#2fd9ff','#2850ff','#a032ff','#ff28c8','#ff7800'];
 const KC={black:'#2a2f36',natural:'#cfd8dc',tpuclear:'#b9c6cc',tpu:'#111',v:'#c9d6e2',cord:'#3b424b',strip:'#15181c',metal:'#9aa6b2'};
 
 // geometry from disc/bevel.scad and tools/build_bevel.py
@@ -268,16 +269,17 @@ const LED=new Float32Array(N*3);
 const pulse=(t,p)=>0.5-0.5*Math.cos(2*Math.PI*(t%p)/p);
 function setLed(i,c,k){LED[i*3]=c[0]/255*k;LED[i*3+1]=c[1]/255*k;LED[i*3+2]=c[2]/255*k}
 function range(a,b,c,k){for(let i=a;i<b;i++)setLed(i,c,k)}
-const LOOK_MS={hit:450,miss:700,countdown:3000,show:1200},TARGET_MS=4000;
+const HOLD_MS=15000,holdK=(t,f=0)=>t<f?0:t<f+450?1-0.5*(t-f)/450:t+1000<HOLD_MS?0.5:t>=HOLD_MS?0:0.5*(HOLD_MS-t)/1000;   // a hit: a flash, then green held 15 s (firmware looks.h)
+const LOOK_MS={hit:HOLD_MS,miss:700,countdown:3000,show:2000},TARGET_MS=4000;
 // clock position of each LED: 0 at 12 o'clock, rising clockwise as seen from the front
 const CLK=LED_A.map(a=>(((90-a)%360)+360)%360/360);
 function render(now){
   LED.fill(0);const t=(state.freeze??now)-state.lookT0,K=CLK;
   switch(state.look){
   case 'target':{const f=Math.min(1,t/TARGET_MS);for(let i=0;i<N;i++)if(K[i]>=f)setLed(i,state.target,1);break}   // a dark wedge sweeps round like a clock hand
-  case 'hit':range(0,N,C.GREEN,1-0.5*Math.min(1,t/450));break;
+  case 'hit':range(0,N,C.GREEN,holdK(t));break;
   case 'miss':if(Math.floor(t/140)%2===0)range(0,N,C.RED,1);break;
-  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),lim=(3-s)/3,ms=t%1000,k=ms<600?1-ms/600:0;for(let i=0;i<N;i++)if(K[i]<lim)setLed(i,C.ORANGE,k);break}
+  case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),lim=(3-s)/3,ms=t%1000,k=ms<600?1-ms/600:0;for(let i=0;i<N;i++)if(K[i]<lim)setLed(i,C.WHITE,k);break}
   case 'show':range(0,N,state.target,0.8);break;
   default:range(0,N,state.target,0.03+0.07*pulse(now,3000));   // idle: the ring breathes softly
   }
