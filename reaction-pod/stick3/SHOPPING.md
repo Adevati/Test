@@ -79,7 +79,12 @@ Adafruit usually ships within 1–2 business days from New York ([shipping](http
   - 3 per grass pad. Or any garden centre.
 - [ ] **Small zip ties, about 100 mm (4 in) long and 2.5 mm wide:** about $3–5
   - 5 per stick: 2 for the USB joint, 1 for the switch, 1 for the sensor and 1 to bundle the sensor cable's spare length. Take spares.
-  - **Halo rings instead:** 13 per ring, 2 for the bank strap and 11 to tie each cable down near its plug. A pack of 100 covers both rings, with spares for re-tying.
+  - **Halo rings instead:** 11 per ring, to tie each cable down near its plug. A pack of 100 covers both rings, with spares for re-tying.
+- [ ] *Halo rings only:* **Long zip ties, 8 in, 40 lb, no wider than 4 mm (0.16 in):** about $5 a pack
+  - 2 per ring, for the bank strap: it runs about 14 cm from anchor to anchor, too far for 4 in ties.
+  - 50 lb and heavy-duty ties are about 4.8 mm wide: too wide for the ring's anchors.
+  - Get black ones marked UV or outdoor, and the same pack covers the timing gates' 4 long ties too.
+  - No long ties? Chain 3 small ones per ring instead (the ring guide's step 7).
 - [ ] **2-part epoxy,** a slow-setting one (20–30 minutes to work) if they have it: about $6–8, hardware store or Walmart. It glues each blade into its lid. Epoxy fills the 0.3 mm gap and takes knocks better than super glue ([Hackaday's PETG glue test](https://hackaday.com/2025/01/30/comparing-adhesives-for-gluing-petg-prints)).
 - From the hardware store, the metric bins (M3-0.5 thread):
   - [ ] **14 × M3 × 10 mm Phillips pan-head screws:** 6 per stick and 2 spare (4 hold the dish, 2 hold the lid). About $3–5. If you already bought some with the gate's 8, you need 14 on top of those.

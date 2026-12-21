@@ -9,7 +9,7 @@ Stronger alternatives to Light Stick v3: the same electronics in a flat shape, s
 
 A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light round it.
 - One printed diffuser over two level turns of the strip: **all 144 LEDs, no seams in the light, no paper, nothing to cut.**
-- No glue. 6 screws and 13 small zip ties; everything else snaps or pushes in.
+- No glue. 6 screws and 13 zip ties; everything else snaps or pushes in.
 - Built to take a beating: every cable is zip-tied to an anchor in the floor near its plug, so a slap, kick or drop can't pull a plug out.
 - It lies on the ground on 4 squashy TPU feet, or hangs on the rig from the eye at 12 o'clock.
 
@@ -34,7 +34,9 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - A JST SM pigtail.
 - Your USB-C charging socket: the small panel socket with an M11 thread, an 18 mm flange, a dust cap and a 15 cm cable. They came as a pair, one per ring.
 - 6 × M3 × 10 Phillips screws: **4 flat-head (countersunk)** for the striker, so they sit flush in its face, and **2 pan-head** for the switch clamp.
-- 13 small zip ties (100 mm, 2.5 mm wide, from the shopping list): 2 for the bank strap, 11 to tie the cables down. Keep spares: you use a new one whenever you unplug something.
+- 13 zip ties:
+  - 11 small ones (100 mm / 4 in, 2.5 mm wide) to tie the cables down. Keep spares: you use a new one whenever you unplug something.
+  - 2 long ones (8 in, 40 lb, no wider than 4 mm) for the bank strap. It runs about 14 cm, anchor to anchor, so 4 in ties are too short. 50 lb ties are too wide for the anchors. No long ties? Chain 3 small ones (step 7).
 
 **Still to buy:** TPU 95A, about $20. You don't have any yet.
 - The feet need about 12 g per ring.
@@ -173,9 +175,14 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    3. From the back, press the button through the slot to check it clicks.
 7. **Bank.**
    1. Plug the switch cable's USB-A plug and the socket's USB-C plug into the bank's ports. The socket sits just past the plugs' ends, so its 15 cm cable reaches with about 8 cm spare: fold that in a loop beside the plugs.
-   2. Lay the bank flat in its corral, **ports toward the board**.
-   3. Plug the short USB-A to USB-C cable into the switch cable's socket (this is the USB joint), and its C end into the board.
-   4. Lay the joint on top of the bank. Thread a zip tie through each of the 2 anchors, one at the bank's top edge and one at its bottom edge. Join them over the bank and the joint, and pull snug.
+   2. **Ready the bank strap before the bank goes in.** It's the 2 long zip ties, through the 2 anchors at the corral's long edges.
+      1. Push the first tie's tail through one anchor, from the outside in. Its head is too big to follow, so it catches on the anchor.
+      2. Run the tail across the empty corral and through the other anchor, from the inside out.
+      3. Push it 2–3 clicks into the second tie's head, just outside that anchor. That head catches on the anchor too. Leave the strap loose.
+      - No long ties? Chain 3 small ones. Push the first one through the anchor as above, then its tail 2–3 clicks into the second one's head. Push that one's tail through the other anchor, inside out, and 2–3 clicks into the third one's head.
+   3. Lay the bank flat in its corral, under the strap, **ports toward the board**.
+   4. Plug the short USB-A to USB-C cable into the switch cable's socket (this is the USB joint), and its C end into the board.
+   5. Lay the joint on top of the bank, under the strap. Pull the tail (or both tails, if you chained small ties) until the strap is snug over the bank and the joint. Trim the tails, and snip the unused strap off the head at the far anchor.
 8. **Tie the cables down.** This is what keeps every plug in when the ring gets slapped, kicked or dropped.
    - The floor has 12 small cross-shaped anchors. A zip tie threads under each one either way, so use whichever suit how your cables run. You won't need them all.
    - Tie each cable 2–4 cm from its plug, leaving a little slack between the tie and the plug. Then a tug pulls on the tie, not the plug.
