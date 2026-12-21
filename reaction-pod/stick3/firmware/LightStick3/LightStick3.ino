@@ -82,6 +82,11 @@ InMsg inq[INQ];
 volatile uint8_t inHead = 0, inTail = 0;
 Dedupe dedupe;
 uint16_t mySeq = 0;
+// for the start-up report: every ESP-NOW frame that arrives, before any check, and how the radio started
+volatile uint32_t rxFrames = 0;
+esp_err_t chanErr = 0, nowErr = 0, peerErr = 0;
+uint16_t heard[16];
+int nHeard = 0;
 
 struct OutMsg {
     Msg m;
@@ -92,6 +97,7 @@ static const int OUTQ = 12;
 OutMsg outq[OUTQ];
 
 static void queueIn(const uint8_t *data, int n) {
+    rxFrames++;
     if (n != (int)sizeof(Msg) || data[0] != MAGIC) return;
     uint8_t h = inHead, nh = (h + 1) % INQ;
     if (nh == inTail) return;           // full: drop
@@ -132,10 +138,16 @@ void radioLoop(uint32_t now) {
 
 void radioInit() {
     WiFi.mode(WIFI_STA);
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+    // On the ESP32 core 3.x the radio finishes starting in the background. Wait for it: the channel and
+    // ESP-NOW need it running, and when it does start the core re-applies its own power saving
+    for (int i = 0; i < 200 && !WiFi.STA.started(); i++) delay(5);
+#endif
+    WiFi.setSleep(false);                         // no power saving: it makes the radio miss broadcasts
     WiFi.disconnect();
     esp_wifi_set_ps(WIFI_PS_NONE);
     esp_wifi_set_promiscuous(true);
-    esp_wifi_set_channel(WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
+    chanErr = esp_wifi_set_channel(WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
     esp_wifi_set_promiscuous(false);
     // the id: the last 2 bytes of the chip's own MAC address, burned into it at the factory. Not from
     // WiFi.macAddress(): on the ESP32 core 3.x that can still read 00:00:00:00:00:00 this soon after
@@ -143,7 +155,7 @@ void radioInit() {
     uint64_t mac = ESP.getEfuseMac();            // the MAC's first byte is the lowest byte here
     myId = (uint16_t)((((mac >> 32) & 0xFF) << 8) | ((mac >> 40) & 0xFF));
     if (myId == 0 || myId == TO_ALL) myId = 1;
-    esp_now_init();
+    nowErr = esp_now_init();
     esp_now_register_recv_cb(onRecv);
     esp_now_peer_info_t peer;
     memset(&peer, 0, sizeof(peer));
@@ -151,7 +163,18 @@ void radioInit() {
     peer.channel = 0;
     peer.ifidx = WIFI_IF_STA;
     peer.encrypt = false;
-    esp_now_add_peer(&peer);
+    peerErr = esp_now_add_peer(&peer);
+}
+
+// One line on how the radio is doing, after the start-up line. On the bench, with two rings on:
+// "heard 0 frames" means this one hears nothing at all.
+void radioReport() {
+    uint8_t ch = 0;
+    wifi_second_chan_t sc;
+    esp_wifi_get_channel(&ch, &sc);
+    Serial.printf("radio: channel %u (should be %u), ESP-NOW %s, broadcast %s, channel set %s, heard %lu frames so far\n",
+                  ch, (unsigned)WIFI_CHANNEL, esp_err_to_name(nowErr), esp_err_to_name(peerErr), esp_err_to_name(chanErr),
+                  (unsigned long)rxFrames);
 }
 
 // ===================================================================== motion sensor
@@ -741,11 +764,21 @@ void processRadio(uint32_t now) {
         uint32_t t = im.t;
         inTail = (inTail + 1) % INQ;
         if (m.from == myId || !dedupe.fresh(m.from, m.seq)) continue;
+        bool known = false;
+        for (int i = 0; i < nHeard; i++) known |= heard[i] == m.from;
+        if (!known && nHeard < 16) {
+            heard[nHeard++] = m.from;
+            Serial.printf("heard %04x%s\n", m.from, m.type == M_BEACON ? ", the hub" : "");
+        }
         switch (m.type) {
         case M_BEACON:
             if (isHub) {
                 // two hubs: the lower id keeps the job, the other starts again as a stick
-                if (m.from < myId) ESP.restart();
+                if (m.from < myId) {
+                    Serial.printf("%04x is a hub too, with the lower id: restarting to join it\n", m.from);
+                    Serial.flush();
+                    ESP.restart();
+                }
                 break;
             }
             hubId = m.from;
@@ -787,6 +820,7 @@ void setup() {
     lastBeacon = millis();
     Serial.printf("%s %04x: %s, motion sensor %s, %s\n", RING ? "Halo ring" : "Light Stick v3", myId, isHub ? "hub" : "stick",
                   imuOk ? imuName() : "MISSING", calibrated ? "calibrated" : "not calibrated");
+    radioReport();
 }
 
 void loop() {

@@ -8,6 +8,7 @@
 #include <string>
 #include <functional>
 #define ESP_IDF_VERSION_MAJOR 5
+#define ESP_ARDUINO_VERSION_MAJOR 3
 #define PROGMEM
 typedef const char *PGM_P;
 static const uint8_t D0 = 2, D1 = 3, D2 = 4, D3 = 5, D4 = 6, D5 = 7, D6 = 21, D7 = 20, D8 = 8, D9 = 9, D10 = 10;
@@ -31,6 +32,7 @@ struct HWSerial {
     size_t print(const char *) { return 0; }
     size_t println(const char *) { return 0; }
     size_t println(void) { return 0; }
+    void flush() {}
 };
 #define LOW 0x0
 #define HIGH 0x1
