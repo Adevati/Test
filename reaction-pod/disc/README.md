@@ -158,12 +158,12 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    6. It ends just right of 12 o'clock. Push the far end's plug and spare wires through the **slot just past the end**, near the top of the wall.
    7. Tape over the bare ends of the spare red and white wires at both ends, each one on its own.
 4. **Board.**
-   1. Screw the pigtail's 3 wires into the board's terminals: **red `5V`, green `33`, white `G`**. Tug each one.
+   1. The pigtail's 3 wires should still be in the board's terminals from the bench test: **red `5V`, green `33`, white `G`**. If not, screw them in. Tug each one.
    2. Click the pigtail into the strip's input plug.
    3. The board goes on its mount at the bay's left, **parts up** (its ESP32 module underneath), its USB-C end toward the middle.
    4. Tilt its edge toward 6 o'clock in under the 2 hooks. Press the edge toward 12 o'clock down onto the 2 pins until both latches click over it.
 5. **Sensor.**
-   1. Plug the STEMMA QT cable into the sensor, and into the board's STEMMA QT socket.
+   1. The STEMMA QT cable should still be in the sensor and the board's STEMMA QT socket from the bench test. If not, plug it into both.
    2. The sensor goes on its mount near 12 o'clock, **chip up**.
    3. Its 2 holes go toward 12 o'clock. Tilt the other long edge in under the 2 hooks, then press the edge with the holes down onto the pins until the latches click.
    4. Coil the spare cable beside the board. You'll tie it down in step 8.
