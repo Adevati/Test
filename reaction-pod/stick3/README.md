@@ -96,11 +96,11 @@ Open **one** Mini Sparkle Motion and **one** sensor. Test them with one strip an
    1. Unroll it on the table, LEDs up. Leave the backing on.
    2. Find its **input** end: the small arrows on the strip point away from it. Its plug there is a 3-pin JST SM. Some strips also have a spare red and a spare white wire beside it; many don't.
    3. Click a **JST SM pigtail** into that plug.
-   4. Put the pigtail's 3 bare ends into the board's screw terminals, then tighten each screw until the wire won't pull out:
-      - **red → `5V`**
-      - **green → `33`**
-      - **white → `G`** (ground)
-      - The block's fourth terminal, `32`, stays empty.
+   4. Put the pigtail's 3 bare ends into the board's screw terminals, then tighten each screw until the wire won't pull out. The terminals' labels are printed under the green block, where you can't see them. Hold the board parts up, USB-C socket on the left, and go from the top screw down:
+      - **top: white → `G`** (ground)
+      - **2nd: green → `33`**
+      - **3rd: empty** (pin `32`)
+      - **bottom: red → `5V`**, the one nearest the two small white sockets
    5. **If your strip has spare red and white wires, tape over their bare ends,** each one on its own, so they can't touch anything. Do the same at the far end. No spare wires: skip this.
 2. **Sensor:** plug the STEMMA QT cable into the sensor and into the board's STEMMA QT socket. It only goes in one way.
 3. **Power:**
@@ -231,7 +231,7 @@ The slices are seen from above, with the back of the stick (the switch and the c
 
 It's the bench-test wiring, inside the stick:
 
-- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `5V`, green → `33`, white → `G`**. The strip's spare wires, if it has any, stay taped off.
+- **Strip → board:** the JST SM pigtail clicks into the strip's input plug. Its wires go into the screw terminals: **red → `5V`, green → `33`, white → `G`**. With the board parts up and its USB-C on the left, the terminals run G, 33, 32, 5V from the top; 32 stays empty. The strip's spare wires, if it has any, stay taped off.
 - **Sensor → board:** the 300 mm STEMMA QT cable. Fold its spare length beside the bank's plugs and hold it with a zip tie.
 - **Power:** power bank USB-A → switch cable → USB joint → USB-A to USB-C cable → board.
 - **Charging:** socket on the back of the hilt → its 30 cm cable → one of the bank's USB-C ports. Coil the spare cable in the back half of the hilt.

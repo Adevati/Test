@@ -158,7 +158,7 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    6. It ends just right of 12 o'clock. Push the far end's plug (and any spare wires) through the **slot just past the end**, near the top of the wall.
    7. If your strip has spare red and white wires (many don't), tape over their bare ends at both ends, each one on its own.
 4. **Board.**
-   1. The pigtail's 3 wires should still be in the board's terminals from the bench test: **red `5V`, green `33`, white `G`**. If not, screw them in. Tug each one.
+   1. The pigtail's 3 wires should still be in the board's terminals from the bench test: **red `5V`, green `33`, white `G`**. If not, screw them in: with the board parts up and its USB-C on the left, the screws from the top are G (white), 33 (green), 32 (empty), 5V (red). Tug each one.
    2. Click the pigtail into the strip's input plug.
    3. The board goes on its mount at the bay's left, **parts up** (its ESP32 module underneath), its USB-C end toward the middle.
    4. Tilt its edge toward 6 o'clock in under the 2 hooks. Press the edge toward 12 o'clock down onto the 2 pins until both latches click over it.
