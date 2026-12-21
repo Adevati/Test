@@ -9,7 +9,7 @@ Stronger alternatives to Light Stick v3: the same electronics in a flat shape, s
 
 A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light round it.
 - One printed diffuser over two level turns of the strip: **all 144 LEDs, no seams in the light, no paper, nothing to cut.**
-- No glue. 6 screws and about 12 small zip ties; everything else snaps or pushes in.
+- No glue. 6 screws and 13 small zip ties; everything else snaps or pushes in.
 - Built to take a beating: every cable is zip-tied to an anchor in the floor near its plug, so a slap, kick or drop can't pull a plug out.
 - It lies on the ground on 4 squashy TPU feet, or hangs on the rig from the eye at 12 o'clock.
 
@@ -34,7 +34,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - A JST SM pigtail.
 - Your USB-C charging socket: the small panel socket with an M11 thread, an 18 mm flange, a dust cap and a 15 cm cable. They came as a pair, one per ring.
 - 6 × M3 × 10 screws: 4 hold the striker, 2 hold the switch clamp. Two rings use 12 of the 14 on the list.
-- About 12 small zip ties (100 mm, 2.5 mm wide, from the shopping list): 2 for the bank strap, the rest to tie the cables down.
+- 13 small zip ties (100 mm, 2.5 mm wide, from the shopping list): 2 for the bank strap, 11 to tie the cables down. Keep spares: you use a new one whenever you unplug something.
 
 **Still to buy:** TPU 95A, about $20. You don't have any yet.
 - The feet need about 12 g per ring.
