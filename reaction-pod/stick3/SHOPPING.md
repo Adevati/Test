@@ -99,7 +99,7 @@ Not in the total. The stock 0.4 mm nozzle prints all of it.
   - **Natural, not clear.** Natural PETG is undyed and prints milky, which is what spreads the light into a glow. Look for "natural" in the colour name. Crystal-clear or "transparent" PETG prints more see-through, so the strip would show.
   - It replaces the Elegoo clear PETG in your old cart.
 - [ ] **TPU 95A, 1 kg (Sunlu or similar):** about $20. **You don't have it yet.**
-  - The sticks' two foot rings take a few grams, and the halo rings' 8 feet about 26 g.
+  - The sticks' two foot rings take a few grams, and the halo rings' 8 feet about 25 g.
   - If you might print the halo ring's TPU diffuser (about 70 g each), buy **clear or translucent** TPU: it does for the feet too.
 - [ ] **A glue stick,** for the build plate.
 - [ ] *Optional:* **White PETG,** only if the glow test shows the bands more than you like. If you bought Sunlu white PETG for the gate boxes, use that for a second glow test.

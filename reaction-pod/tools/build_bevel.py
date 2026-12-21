@@ -42,6 +42,7 @@ WALL = (0.0, 12.0)                # the diffuser's wall glows from the base's to
 R_RIM, LIP_R, R_BI = 105.6, 104.0, 83.0
 BANK_P, BANK, PLUG_C = (-26, -6), (84, 53.2, 26), (26, 12, 7)   # as bevel.scad
 FOOT_BOTTOM, Z_BK = -32.0, -20.0
+NECK_D, FOOT_SLOT = 8.0, 2.0      # the foot hole's neck; the cross slot that cuts the foot's barb into 4 prongs
 # overlaps that are meant to be there: pair -> the most it can be (mm3). The socket's thread passes through
 # the 0.4 mm skin over its hole, which you cut out after printing (pi x 5.5^2 x 0.4 = 38 mm3).
 EXPECTED = {("bv_base", "bv_socket"): 40,
@@ -60,7 +61,7 @@ SPOOL = {"black": 1000, "natural": 1000}
 # accelerations, Generic PETG 12 mm3/s, Generic TPU 3.5 mm3/s), with the settings in disc/README.md and
 # gate/README.md: grams and hours each. The quick estimate above came out about 25 % light for the base.
 SLICED = {"bv_base": (231, 7.2), "bv_striker": (108, 3.4), "bv_clamp": (3, 0.2), "bv_diffuser": (67, 1.6),
-          "bv_diffuser_tpu": (70, 4.6), "bv_foot": (3.3, 0.25),
+          "bv_diffuser_tpu": (70, 4.6), "bv_foot": (3.1, 0.25),    # the 4-prong foot: 0.2 g under the first (OrcaSlicer)
           "grid": (83, 3.0), "grid_test": (8, 0.3), "back": (85, 3.1), "box": (106, 3.4), "lid": (9, 0.3)}
 BOUGHT = {"bv_bank": 160, "bv_strip": 30, "bv_board": 5, "bv_imu": 2, "bv_switch": 15, "bv_plug": 12, "bv_socket": 15,
           "bv_joint": 10}
@@ -135,6 +136,26 @@ def floating_holes(m):
     return [(r.bounds[0, 2] - m.bounds[0, 2], r.area) for r in roofs if r.area > 0.5 and len(r.outline().entities) > 1]
 
 
+def foot_squeeze(m):
+    """the foot's barb at its widest, with each prong pushed toward the axis until the slots beside it close:
+    (its width, its width squeezed). TPU hardly squashes, so the squeezed width is what must pass the neck."""
+    best = None
+    for z in np.arange(Z_BK + 0.55, Z_BK + 7.0, 0.1):
+        s = m.section([0, 0, 1], [0, 0, z])
+        if s is None:
+            continue
+        w = 2 * np.hypot(*s.vertices[:, :2].T).max()
+        if best is None or w > best[0]:
+            best = (w, s)
+    w, s = best
+    sq = 0.0
+    for loop in s.discrete:
+        c = loop[:, :2].mean(0)
+        shift = np.where(np.abs(c) > 0.5, -np.sign(c) * FOOT_SLOT / 2, 0.0)
+        sq = max(sq, np.hypot(*(loop[:, :2] + shift).T).max())
+    return w, 2 * sq
+
+
 def to_bed(m):
     """sit a print on z = 0, centred"""
     m = m.copy()
@@ -191,6 +212,11 @@ def main():
     print(f"  the feet: the ring stands on them at z {fb:.1f}; everything else is {low - fb:.1f} mm higher"
           f" (the back, the socket's flange, the eye), so they can squash 5 mm and more")
     bad += low - fb < 6
+    # a foot goes in: squeezed shut, its barb must pass the neck, with room for a hole that prints small
+    w, sq = foot_squeeze(P["bv_foot"])
+    print(f"  a foot goes in: its barb is {w:.1f} mm, {sq:.1f} mm with its prongs squeezed together, the neck"
+          f" {NECK_D:.0f} mm; then {(w - NECK_D) / 2:.1f} mm of it holds behind the neck")
+    bad += sq > NECK_D - 0.3
     # the striker over the electronics
     top = max(P[n].bounds[1, 2] for n in ["bv_bank", "bv_joint", "bv_plug", "bv_board", "bv_imu", "bv_switch", "bv_socket", "bv_clamp"])
     rib = P["bv_striker"].bounds[0, 2]

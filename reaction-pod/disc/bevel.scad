@@ -95,6 +95,10 @@ Z_EYE  = -13;                // top of the eye tab: 7 mm thick, to fit inside a 
 FOOT   = [88, [45 : 90 : 315]];   // r, angles
 FOOT_D = 26;                 // the pad: diameter...
 FOOT_H = 12;                 // ...and height (squashy: print it with 15 % gyroid infill)
+FOOT_STEM = 3.5;             // its stem's radius: 7 mm in the 8 mm neck, room for a hole that prints small
+FOOT_BARB = 4.8;             // the barb's radius: 9.6 mm, so 0.8 mm of it holds behind the neck
+FOOT_BORE = 2;               // the hollow core's radius, so the prongs can fold in...
+FOOT_SLOT = 2;               // ...and the cross slot that cuts the barb into 4 prongs: squeezed shut, they're 7.4 mm
 // the bay
 BANK_P = [-26, -6];          // the bank's -x, -y corner (its ports face -x)
 MSM_P  = [-27.5, -10.25];    // the board, turned 180: its USB-C faces +x, its terminal block -x (toward the strip's wires)
@@ -235,12 +239,16 @@ module bv_eye_tab() hull() {
 // the foot's hole: an 8 mm neck, then a wider pocket the foot's barb springs out into (no overhangs: back down)
 module bv_foot_hole() rotate_extrude($fn = 64) polygon([[0, Z_BK - 1], [4, Z_BK - 1], [4, Z_BK + 3], [5.5, Z_BK + 4.5],
     [5.5, Z_BK + 7], [0, Z_BK + 12.5]]);
-// a foot: TPU. The pad, then a hollow barb, split in two so it squeezes through the neck. Print it pad down.
+// a foot: TPU. The pad, a stem, then a hollow barb cut into 4 prongs by a cross slot. Pushed in, the prongs fold
+// together to pass the neck, then spring out in the pocket; the barb's 45 degree shoulder sits on the neck's
+// chamfer. (The first foot had one 1.2 mm slit: squeezed shut it was still 10.5 mm across, so it never went in.)
+// The slots and the core run 1 mm down into the pad, so the prongs bend from there. Print it pad down.
 module bv_foot() difference() {
-    rotate_extrude($fn = 96) polygon([[1.75, Z_BK + 7.6], [1.75, Z_BK - 1], [0, Z_BK - 1], [0, Z_BK - FOOT_H],
-        [FOOT_D / 2 - 2, Z_BK - FOOT_H], [FOOT_D / 2, Z_BK - FOOT_H + 2], [FOOT_D / 2, Z_BK], [3.9, Z_BK], [3.9, Z_BK + 3],
-        [5.3, Z_BK + 4.4], [5.3, Z_BK + 5.2], [3, Z_BK + 7.6]]);
-    translate([-0.6, -8, Z_BK + 2]) cube([1.2, 16, 8]);
+    rotate_extrude($fn = 96) polygon([[0, Z_BK - FOOT_H], [FOOT_D / 2 - 2, Z_BK - FOOT_H], [FOOT_D / 2, Z_BK - FOOT_H + 2],
+        [FOOT_D / 2, Z_BK], [FOOT_STEM, Z_BK], [FOOT_STEM, Z_BK + 2.7], [FOOT_BARB, Z_BK + 2.7 + FOOT_BARB - FOOT_STEM],
+        [FOOT_BARB, Z_BK + 3.3 + FOOT_BARB - FOOT_STEM], [3, Z_BK + 7.4], [0, Z_BK + 7.4]]);
+    translate([0, 0, Z_BK - 1]) cylinder(r = FOOT_BORE, h = 10, $fn = 48);
+    for (a = [0, 90]) rotate(a) translate([-FOOT_SLOT / 2, -8, Z_BK - 1]) cube([FOOT_SLOT, 16, 10]);
 }
 module bv_feet() for (a = FOOT[1]) translate(concat(polar(FOOT[0], a), [0])) bv_foot();
 

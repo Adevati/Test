@@ -66,7 +66,7 @@ Weigh your spools before you start: the black is the tight one. These grams come
 - **Natural PETG: about 420 g of your 1 kg.**
   - Two PETG diffusers, 67 g each.
   - Gate: the 2 backs, the box and the lid, about 285 g. They print fine in natural instead of white or black. Only the grids, with their louvers, need to be black.
-- **TPU: about 26 g** for 8 feet, plus **140 g** for two TPU diffusers if you choose them.
+- **TPU: about 25 g** for 8 feet, plus **140 g** for two TPU diffusers if you choose them.
 - Keep to the infill below: at 15 % the base alone takes about 15 g more, and the black gets too tight. A ring weighs about 670 g with everything in it.
 
 ### Which diffuser?
@@ -139,7 +139,9 @@ Do the board's bench test first, on the table ([stick guide, step 2](../stick3/R
 
 1. **Feet.**
    - Push a foot into each of the 4 holes in the back, barb first, until its barb pops out inside.
-   - The slit down the barb lets it squeeze through.
+   - The barb is cut into 4 prongs. They fold together to pass the 8 mm hole, then spring out behind it.
+   - If a foot catches at the hole, the first layer may have left a lip round it: scrape it off with the craft knife, or twist an 8 mm drill bit in it by hand.
+   - Feet printed before 20 Dec 2026 have one slit instead of 4 prongs. They don't fit: print new ones.
    - Pull it out with a firm tug if you need to.
 2. **Charging socket.**
    - Take its nut off. If its dust cap's strap ends in a ring, slip the ring over the thread, up against the flange.
