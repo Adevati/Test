@@ -29,6 +29,7 @@ step    = 0;
 // ---- Screws and the nut (from the fit test)
 nut_af  = 11.6;
 pilot_d = 2.6;     // lid: M3 x 10
+lid_hole = 3.7;    // lid's holes for the M3 x 10: printed holes come out smaller than drawn
 
 // ---- Bought parts, published sizes (only used for room round them)
 pcb      = [51.74, 29.0, 1.6];    // ELEGOO ESP-32 USB-C
@@ -122,7 +123,11 @@ module lid_assembled() {
       translate([0, cy - fslot[0] / 2 + 0.3, Hb - tongue]) cube([fw, fslot[0] - 0.6, tongue + 0.01]);
       translate([Lb - wall, cy - bslot[0] / 2 + 0.3, Hb - tongue]) cube([wall, bslot[0] - 0.6, tongue + 0.01]);
     }
-    for (p = cp_pts) translate([p[0], p[1], Hb - 1]) cylinder(d = m3_clear, h = lid_t + 2);
+    for (p = cp_pts) translate([p[0], p[1], Hb - 1]) {
+      cylinder(d = lid_hole, h = lid_t + 2);
+      // 0.4 mm chamfer on the top face: it prints on the bed, where the first layer squashes into the hole
+      translate([0, 0, 1 + lid_t - 0.4]) cylinder(d1 = lid_hole, d2 = lid_hole + 0.8, h = 0.41);
+    }
     if (label != "")
       translate([Lb / 2 + 4, cy, Hb + lid_t - 0.6])
         linear_extrude(1) text(label, size = 9, halign = "center", valign = "center",

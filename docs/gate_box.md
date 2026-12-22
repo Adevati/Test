@@ -196,6 +196,7 @@ and I'll send new files, or change the number yourself and run `cad/build.sh`.
 | The sensor's cable won't lie in its slot | `fslot`, 1st number (8) | +2 |
 | Bank too tight or loose in its holder | `cup_in`, 1st and 2nd numbers (+2.5, +3) | +1 looser, −1 tighter |
 | Holder wobbles on the leg | `rib`, 3rd number (17): the gap between the ribs | about ¾ of the leg's width |
+| Lid screws won't go through the lid | `lid_hole` (3.7) | +0.3, or drill the holes out with a 9/64 in bit |
 | Lid screws strip or split the posts | `pilot_d` (2.6) | +0.2 if they split, −0.2 if they strip |
 | Nut falls out, or won't go in | `nut_af` (11.6) | use the fit test's pick |
 
