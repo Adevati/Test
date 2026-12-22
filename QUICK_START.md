@@ -113,14 +113,12 @@ The gates remember FINISH and START from now on. You can turn them on in any ord
 
 **First, the small screws.**
 
-- They must slide through the sensor's ear holes. **M2** screws do. Old-laptop screws are mostly M2 or M2.5, and M2.5 won't fit the sensor.
-- About **¼ in** (6 mm) long under the head. Self-tapping screws grip best; machine screws work too.
+- **M2**, so they slide through the sensor's ear holes (M2.5 won't). Self-tapping grips best; machine screws work too.
 - Use the **1/16 in** bit. Hold it behind a screw: you should see the threads stick out on both sides.
-- Wrap tape round the bit **¼ in** from its tip. Stop drilling when the tape touches the plastic.
+- **M2 × 6:** wrap tape round the bit **¼ in** from its tip, and stop drilling when the tape touches the plastic.
+- **M2 × 12:** tape at **7/16 in** for the board and **5/16 in** for the sensor. Spin 2 M2 nuts up each sensor screw, tight under the head.
 
-**In the pictures:** the sensor end is at the **right**. The **orange** part is the one you add in that step.
-
-The gate with the **FINISH** tape gets the **FINISH** lid.
+**In the pictures:** the sensor end is at the **right**, and the **orange** part is the one you add. The gate with the **FINISH** tape gets the **FINISH** lid.
 
 ### Step 1: Nut
 
@@ -134,11 +132,9 @@ The gate with the **FINISH** tape gets the **FINISH** lid.
 
 ![Step 2](docs/img/quickstart/step2.png)
 
-The sensor stays wired to the board. Let it hang outside the front for now.
+The sensor stays wired up. Let it hang outside the front for now.
 
-1. Set the board on the 4 posts, **pins down**, its wires hanging between them.
-   - The silver metal square goes **toward the sensor end**.
-   - Push that end against the **little stop** on the front posts.
+1. Set the board on the 4 posts, **pins down**, wires hanging between them. Push its silver-square end against the **little stop** at the sensor end.
 2. Mark through the board's 4 corner holes. Lift it off.
 3. Drill each mark straight down, to the tape.
 4. Set the board back and put in its 4 screws. **Stop as soon as they're snug.**
