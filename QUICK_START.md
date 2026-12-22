@@ -116,7 +116,7 @@ The gates remember FINISH and START from now on. You can turn them on in any ord
 - **M2**, so they slide through the sensor's ear holes (M2.5 won't). Self-tapping grips best; machine screws work too.
 - Use the **1/16 in** bit. Hold it behind a screw: you should see the threads stick out on both sides.
 - **M2 × 6:** wrap tape round the bit **¼ in** from its tip, and stop drilling when the tape touches the plastic.
-- **M2 × 12:** tape at **7/16 in** for the board and **5/16 in** for the sensor. Spin 2 M2 nuts up each sensor screw, tight under the head.
+- **M2 × 12:** tape at **7/16 in** for the board and **5/16 in** for the sensor. Spin 2 M2 nuts up each sensor screw, tight under the head: they stay outside, as a washer.
 
 **In the pictures:** the sensor end is at the **right**, and the **orange** part is the one you add. The gate with the **FINISH** tape gets the **FINISH** lid.
 

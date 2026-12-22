@@ -99,10 +99,12 @@ M2. M2.5 laptop screws are too thick for the sensor but fit the board's holes
   on the bit to match.
 - **M2 × 12 mm** (what the hardware store had) works too:
   - **Board:** put the tape at 7/16 in (11 mm). The posts are 26 mm tall and solid.
-  - **Sensor:** spin two M2 nuts up each screw, tight under the head, as a thick
-    washer, and put the tape at 5/16 in (8 mm). The tip then ends about 1 mm past
-    the inside of the front wall, beside the lid's corner screw post, clear of
-    everything.
+  - **Sensor:** spin two M2 nuts up each screw, tight under the head. They stay
+    outside, between the head and the sensor's ear, as a thick washer. Put the
+    tape at 5/16 in (8 mm): that's through the 6 mm wall and a little beyond. The
+    screw threads into the wall, and its tip ends about 1 mm past the inside,
+    beside the lid's corner screw post, clear of everything. (No nut goes inside:
+    the corner post sits right behind each hole, so a nut couldn't sit flat.)
 
 **The drill bit.** About the thickness of the screw's core, without the threads:
 
