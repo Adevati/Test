@@ -6,6 +6,7 @@
 //   Rig     - hanging stick (or hanging halo ring): a hit is a sudden change in swing rate
 //   Tap     - the halo ring lying on its feet: a hit is a sudden jolt
 //   Drill   - the hub's game: countdown, pick a stick, time it, results
+//   AutoPlay, Poke - play without the phone: slap any ring to start, and the next run starts by itself
 //   power   - keep the LEDs under the current cap
 //   Msg     - the ESP-NOW messages between sticks
 //
@@ -527,7 +528,9 @@ inline float powerScale(const uint8_t *rgb, int leds, float capMa, float maPerCh
 }
 
 // ===================================================================== messages
-enum MsgType : uint8_t { M_BEACON = 1, M_STATUS, M_CMD, M_RESULT, M_JUMP };
+enum MsgType : uint8_t { M_BEACON = 1, M_STATUS, M_CMD, M_RESULT, M_JUMP,
+    M_POKE     // a ring was slapped while not lit: "start", if the hub takes a slap as start now
+};
 enum Cmd : uint8_t {
     C_LIGHT = 1, C_OFF, C_COUNTDOWN, C_DONE, C_FIND, C_CAL_LEVEL, C_TUNE_QUIET, C_TUNE_SLAPS, C_TUNE_STOP,
     C_PLACE,   // versus: 1 you won (green), 2 you came second (your team colour), shown when you're hit
@@ -551,6 +554,7 @@ struct __attribute__((packed)) Msg {
             uint8_t drill;      // 1 while a drill runs
             uint8_t age;
             uint16_t thrDps;    // rig threshold for every stick
+            uint8_t poke;       // 1: a slap on any ring starts a run now (no phone needed)
         } beacon;
         struct __attribute__((packed)) {
             uint8_t mode;
@@ -896,6 +900,78 @@ class Drill {
         o.celebrate = celebrate;
         r.add(o);
     }
+};
+
+// ===================================================================== play without the phone
+// The hub's side. The setting (phone page, kept when switched off):
+//   PLAY_PHONE:  only the phone page starts a run
+//   PLAY_SLAP:   a slap on any ring that isn't lit starts one too
+//   PLAY_REPEAT: as PLAY_SLAP, and after each run the next one starts by itself REST_MS later (the default).
+//                A run with no hits at all means nobody's playing: the repeats stop until the next slap.
+enum PlaySetting : uint8_t { PLAY_PHONE = 0, PLAY_SLAP, PLAY_REPEAT, PLAY_COUNT };
+
+class AutoPlay {
+  public:
+    static const uint32_t SETTLE_MS = 2000;   // after a run ends, a slap doesn't start one for this long
+    static const uint32_t REST_MS = 15000;    // repeat: from the end of one run to the next one's countdown
+    uint8_t setting = PLAY_REPEAT;
+
+    // a run just ended; anyHits: somebody played
+    void finished(uint32_t now, bool anyHits) { doneAt = now; again = anyHits; }
+    // a run started or was stopped: no repeat waiting
+    void cancel() { again = false; }
+    // does a slap start a run now? (st: the drill's state)
+    bool takesPoke(uint8_t st, uint32_t now) const {
+        if (setting == PLAY_PHONE || setting >= PLAY_COUNT) return false;
+        if (st == Drill::Idle) return true;
+        return st == Drill::Done && now - doneAt >= SETTLE_MS;
+    }
+    // a repeat is waiting: the next run will start by itself
+    bool repeating(uint8_t st) const { return setting == PLAY_REPEAT && st == Drill::Done && again; }
+    // while repeating: ms until the next run starts (0: now)
+    uint32_t nextIn(uint32_t now) const { uint32_t e = now - doneAt; return e >= REST_MS ? 0 : REST_MS - e; }
+    bool due(uint8_t st, uint32_t now) const { return repeating(st) && nextIn(now) == 0; }
+
+  private:
+    uint32_t doneAt = 0;
+    bool again = false;
+};
+
+// The ring's side. While the hub takes a slap as "start" (its beacon says so), a ring that isn't lit arms its
+// detector as if it were, once it's ready (lying flat and still, or hanging and settled). A hit then is a
+// poke. It goes to the hub only if, a moment later, the ring is in the same pose (and, lying, still), so
+// lifting a ring off the floor to hang it, or carrying it, doesn't start a run.
+class Poke {
+  public:
+    uint32_t confirmMs = 700;
+    bool armed = false, pending = false;
+    uint8_t pose = MODE_DOWN;   // the pose it was armed in: MODE_STAND (a ring lying flat) or MODE_HANG
+    uint32_t at = 0;
+
+    // Each loop. want: the hub takes a slap as start, and this ring is neither lit nor counting down.
+    // poseNow: MODE_STAND lying flat, MODE_HANG hanging, MODE_DOWN anything else (on its edge, face down, or
+    // a standing stick). ready: its detector is ready. Returns +1: arm the detector, -1: disarm it, 0: leave it.
+    int update(bool want, uint8_t poseNow, bool ready) {
+        if (armed && (!want || poseNow != pose)) { armed = false; return -1; }
+        if (!armed && !pending && want && ready && poseNow != MODE_DOWN) { armed = true; pose = poseNow; return 1; }
+        return 0;
+    }
+    // the armed detector counted a hit
+    void hit(uint32_t now) {
+        if (!armed) return;
+        armed = false;
+        pending = true;
+        at = now;
+    }
+    // Each loop: true once, when the poke should go to the hub. calm: lying, it's still again (a hanging ring
+    // still swings from the slap, so pass true)
+    bool confirm(uint32_t now, uint8_t poseNow, bool calm) {
+        if (!pending || now - at < confirmMs) return false;
+        pending = false;
+        return poseNow == pose && calm;
+    }
+    // the hub lit it, or the countdown started: the detector isn't the poke's any more
+    void cancel() { armed = pending = false; }
 };
 
 }  // namespace ls

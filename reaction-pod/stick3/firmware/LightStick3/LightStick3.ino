@@ -15,6 +15,9 @@
 // The same sketch runs the bevel halo ring (disc/bevel.scad): set RING to 1 in
 // config.h. A ring lying on its feet counts a slap as a jolt (Tap); hung on the
 // rig it uses the stick's swing detector (Rig); its looks go round the clock.
+//
+// No phone needed: by default a slap on any ring that isn't lit starts a run with the last settings, and the
+// next run starts by itself 15 s after each one ends, until a run nobody hits (stick_core.h AutoPlay, Poke).
 #include <Arduino.h>
 #include <Wire.h>
 #include <WiFi.h>
@@ -71,6 +74,11 @@ struct Lighting {
 Look look = L_IDLE;
 uint32_t lookAt = 0;
 bool fellUnlit = false;
+
+// play without the phone: while the hub's beacon says a slap starts a run (pokeOK), a ring that isn't lit
+// arms its detector, and a slap sends the hub a poke (stick_core.h Poke)
+Poke poke;
+bool pokeOK = false;
 
 // ===================================================================== radio
 static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
@@ -352,6 +360,7 @@ bool saveLevel() {
 // ===================================================================== the stick
 void sendResult(bool hit, uint32_t ms);
 void hubResult(uint16_t from, uint16_t seq, bool hit, uint32_t ms);
+void hubPoke(uint16_t from);
 
 void setLook(Look l, uint32_t now) {
     look = l;
@@ -399,6 +408,8 @@ void onSample(const Sample &s) {
         unlight();
         setLook(lightCmd.place == 2 ? L_SECOND : L_HIT, millis());   // versus: beaten shows the team colour
         sendResult(true, e.reactionMs);
+    } else if (e.kind == Ev::Hit && poke.armed) {
+        poke.hit(s.t);                   // slapped while not lit: maybe "start" (stickLoop confirms it)
     } else if (e.kind == Ev::FellUnlit) {
         fellUnlit = true;
     }
@@ -430,6 +441,7 @@ void handleCmd(const Msg &m) {
         lightCmd.timeoutMs = m.u.cmd.timeoutMs ? m.u.cmd.timeoutMs : 1;
         lightCmd.place = 0;
         lightCmd.on = true;
+        poke.cancel();                   // the detector is the target's now
         lightCmd.pending = true;         // the clock starts when the LEDs are on
         setLook(L_TARGET, now);
         break;
@@ -438,6 +450,7 @@ void handleCmd(const Msg &m) {
         break;
     case C_COUNTDOWN:
         unlight();
+        poke.cancel();
         lightCmd.lastSeq = 0xFFFF;       // a new round: the hub may have restarted its numbering
         setLook(L_COUNTDOWN, now);
         break;
@@ -497,7 +510,43 @@ void fillStatus(Msg &m) {
 
 void hubStatus(const Msg &m, uint32_t now);
 
+// The pose, for slap to start: MODE_STAND a ring lying flat, MODE_HANG hanging, MODE_DOWN anything else (a
+// standing stick too: it would have to be knocked over)
+uint8_t pokePose() {
+    if (motion.hanging()) return MODE_HANG;
+#if RING
+    if (tap.lying(motion)) return MODE_STAND;
+#endif
+    return MODE_DOWN;
+}
+
+void sendPoke() {
+    if (isHub) { hubPoke(myId); return; }
+    Msg m;
+    memset(&m, 0, sizeof(m));
+    m.type = M_POKE;
+    m.to = hubId;
+    radioSend(m, 3);
+}
+
+// slap to start: arm the detector while the hub takes a slap as start, and send a confirmed slap to the hub
+void pokeLoop(uint32_t now) {
+    uint8_t pose = pokePose();
+    bool want = pokeOK && imuOk && !lightCmd.on && look != L_COUNTDOWN;
+    bool ready = pose == MODE_HANG ? rig.ready(motion) : (RING && pose == MODE_STAND && tap.ready(motion));
+    int a = poke.update(want, pose, ready);
+    if (a > 0) {
+        if (pose == MODE_HANG) rig.light(now);
+        else tap.light(now);
+    } else if (a < 0 && !lightCmd.on) {
+        rig.unlight();
+        tap.unlight();
+    }
+    if (poke.confirm(now, pose, pose == MODE_HANG || motion.still)) sendPoke();
+}
+
 void stickLoop(uint32_t now) {
+    pokeLoop(now);
     // lit: miss when the time runs out
     if (lightCmd.on && !lightCmd.pending && (int32_t)(now - lightCmd.litAt) >= (int32_t)lightCmd.timeoutMs) {
         unlight();
@@ -543,6 +592,7 @@ void ledLoop(uint32_t now) {
     v.leaning = !hang && !ground.level(motion);
 #endif
     v.drill = drillRunning;
+    v.invite = pokeOK && !lightCmd.on;
     v.stillFor = motion.stillFor();
 #if RING
     renderRing(frame, v);
@@ -583,6 +633,7 @@ uint8_t hubAge = DEFAULT_AGE, hubHits = DEFAULT_HITS, hubColor = DEFAULT_COLOR;
 uint8_t hubMode = DM_RANDOM;          // random, sequence, beat the clock, versus
 uint8_t hubSecs = 30;                 // beat the clock and versus: the total time
 bool hubSwap = false;                 // versus: swap which ring is blue and which orange
+AutoPlay play;                        // slap to start, and repeat (play.setting is kept with the rest)
 int lastColor = -1;
 uint16_t hubTuned = 0;                // rig threshold from tuning; 0 = use the age profile
 
@@ -648,7 +699,10 @@ void doOut(const Drill::Out &o) {
     }
     case Drill::Out::Off: if (o.stick >= 0) sendCmd(sticks[o.stick].v.id, C_OFF, nullptr, 0, o.litSeq); break;
     case Drill::Out::Place: if (o.stick >= 0) sendCmd(sticks[o.stick].v.id, C_PLACE, nullptr, 0, 0, o.place); break;
-    case Drill::Out::Finish: if (o.celebrate) sendCmd(TO_ALL, C_DONE, nullptr, 0, 0); break;   // a race: hits stay as they are
+    case Drill::Out::Finish:
+        if (o.celebrate) sendCmd(TO_ALL, C_DONE, nullptr, 0, 0);   // a race: hits stay as they are
+        play.finished(millis(), drill.hits > 0);
+        break;
     default: break;
     }
 }
@@ -672,8 +726,31 @@ void showTeams() {
     for (int j = 0; j < k; j++) sendCmd(sticks[pick[j]].v.id, C_SHOW, &TARGETS[TEAM[j]].c, 0, 0);
 }
 
+// Start a run with the page's settings. A slap or a repeat may start versus with one ring on: it plays random
+// instead (from the phone page, versus waits for the second ring and says so)
+void startRun(bool fromPhone) {
+    DrillMode m = (DrillMode)hubMode;
+    if (m == DM_VERSUS && !fromPhone) {
+        int on = 0;
+        for (int i = 0; i < nSticks; i++) on += sticks[i].v.online;
+        if (on < 2) m = DM_RANDOM;
+    }
+    lastColor = -1;
+    play.cancel();
+    doOuts(drill.start(millis(), m, hubHits, hubSecs * 1000UL, hubSwap, PROFILES[hubAge]));
+}
+
+// a ring was slapped while not lit
+void hubPoke(uint16_t from) {
+    if (play.takesPoke(drill.st, millis())) {
+        Serial.printf("slap on %04x: start\n", from);
+        startRun(false);
+    }
+}
+
 void hubLoop(uint32_t now) {
     static uint32_t lastB = 0;
+    if (play.due(drill.st, now)) startRun(false);   // repeat: the rest is over
     if (now - lastB >= 300) {
         lastB = now;
         Msg m;
@@ -683,8 +760,10 @@ void hubLoop(uint32_t now) {
         m.u.beacon.drill = drill.st != Drill::Idle && drill.st != Drill::Done;
         m.u.beacon.age = hubAge;
         m.u.beacon.thrDps = hubThr();
+        m.u.beacon.poke = play.takesPoke(drill.st, now);
         radioSend(m, 1);
         drillRunning = m.u.beacon.drill;
+        pokeOK = m.u.beacon.poke;
         rig.jumpDps = hubThr();
         tap.tapG = PROFILES[hubAge].tapCg / 100.0f;
         lastBeacon = now;
@@ -708,12 +787,13 @@ void sendState() {
     int tb = drill.teamStick(0), to = drill.teamStick(1);
     n += snprintf(buf + n, L - n,
                   "{\"st\":%d,\"done\":%d,\"want\":%d,\"hits\":%d,\"misses\":%d,\"avg\":%lu,\"best\":%lu,\"wait\":%d,\"age\":%d,\"nh\":%d,\"col\":%d,\"thr\":%d,\"tuned\":%d,"
-                  "\"dm\":%d,\"md\":%d,\"secs\":%d,\"tt\":%lu,\"sw\":%d,\"sc\":[%u,%u],\"win\":%d,\"tb\":%u,\"to\":%u,\"ct\":%lu,\"nl\":%d,\"el\":%lu,\"t\":[",
+                  "\"dm\":%d,\"md\":%d,\"secs\":%d,\"tt\":%lu,\"sw\":%d,\"sc\":[%u,%u],\"win\":%d,\"tb\":%u,\"to\":%u,\"ct\":%lu,\"nl\":%d,\"el\":%lu,\"pl\":%d,\"nx\":%lu,\"t\":[",
                   drill.st, drill.done, drill.hitsWanted, drill.hits, drill.misses, (unsigned long)drill.average(),
                   (unsigned long)drill.best(), drill.waitingForStick ? 1 : 0, hubAge, hubHits, hubColor, hubThr(), hubTuned,
                   drill.mode, hubMode, hubSecs, (unsigned long)drill.totalMs, hubSwap ? 1 : 0, drill.score[0], drill.score[1],
                   drill.winner, tb >= 0 ? sticks[tb].v.id : 0, to >= 0 ? sticks[to].v.id : 0, (unsigned long)drill.clockTime(),
-                  drill.nLit, (unsigned long)drill.sinceLit(now));
+                  drill.nLit, (unsigned long)drill.sinceLit(now), play.setting,
+                  (unsigned long)(play.repeating(drill.st) ? (play.nextIn(now) ? play.nextIn(now) : 1) : 0));
     int shown = drill.done < Drill::MAXHITS ? drill.done : Drill::MAXHITS;
     for (int i = 0; i < shown && n < L - 60; i++) {
         int w = drill.who[i];
@@ -740,6 +820,7 @@ void saveHub() {
     prefs.putUChar("mode", hubMode);
     prefs.putUChar("secs", hubSecs);
     prefs.putBool("swap", hubSwap);
+    prefs.putUChar("play", play.setting);
     prefs.putUShort("tuned", hubTuned);
     prefs.end();
 }
@@ -752,6 +833,7 @@ void webInit() {
     hubMode = prefs.getUChar("mode", DM_RANDOM) % DM_COUNT;
     hubSecs = constrain(prefs.getUChar("secs", 30), 5, 120);
     hubSwap = prefs.getBool("swap", false);
+    play.setting = prefs.getUChar("play", PLAY_REPEAT) % PLAY_COUNT;
     hubTuned = prefs.getUShort("tuned", 0);
     prefs.end();
 
@@ -765,8 +847,14 @@ void webInit() {
         if (server.hasArg("secs")) hubSecs = constrain(server.arg("secs").toInt(), 5, 120);
         if (server.hasArg("swap")) hubSwap = server.arg("swap").toInt() != 0;
         saveHub();
-        lastColor = -1;
-        doOuts(drill.start(millis(), (DrillMode)hubMode, hubHits, hubSecs * 1000UL, hubSwap, PROFILES[hubAge]));
+        startRun(true);
+        server.send(200, "text/plain", "ok");
+    });
+    // play without the phone: 0 only the phone starts a run, 1 a slap on any ring does too, 2 and the next run
+    // starts by itself after each one
+    server.on("/play", HTTP_POST, []() {
+        play.setting = constrain(server.arg("v").toInt(), 0, PLAY_COUNT - 1);
+        saveHub();
         server.send(200, "text/plain", "ok");
     });
     server.on("/color", HTTP_POST, []() {
@@ -796,6 +884,7 @@ void webInit() {
     });
     // stop a drill, and turn every ring off: the green of a hit (held 15 s) too
     server.on("/stop", HTTP_POST, []() {
+        play.cancel();                   // no repeat either: a slap starts the next run
         doOuts(drill.stop());
         sendCmd(TO_ALL, C_OFF, nullptr, 0, 0);
         server.send(200, "text/plain", "ok");
@@ -859,6 +948,7 @@ void processRadio(uint32_t now) {
             hubId = m.from;
             lastBeacon = now;
             drillRunning = m.u.beacon.drill;
+            pokeOK = m.u.beacon.poke;
             rig.jumpDps = m.u.beacon.thrDps;
             tap.tapG = PROFILES[m.u.beacon.age < 3 ? m.u.beacon.age : 1].tapCg / 100.0f;
             break;
@@ -866,6 +956,7 @@ void processRadio(uint32_t now) {
         case M_RESULT: if (isHub && m.to == myId) hubResult(m.from, m.u.result.litSeq, m.u.result.hit, m.u.result.ms); break;
         case M_CMD: if (m.to == myId || m.to == TO_ALL) handleCmd(m); break;
         case M_JUMP: rig.peerJump(t, m.u.jump.mag); break;
+        case M_POKE: if (isHub && m.to == myId) hubPoke(m.from); break;
         }
     }
 }

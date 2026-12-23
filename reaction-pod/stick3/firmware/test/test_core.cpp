@@ -870,6 +870,201 @@ static void testRingBusyRig() {
     }
 }
 
+// ---------------------------------------------------------------- one ring on its own
+static void testSingleRing() {
+    printf("drill: one ring on its own\n");
+    StickView s[1];
+    setRings(s, 1, true);
+    uint32_t t = 0;
+    Drill d;
+    d.seed(5);
+    std::vector<int> order = runSingle(d, DM_RANDOM, 12, s, 1, t);
+    bool all0 = true;
+    for (int k : order) all0 = all0 && k == 0;
+    CHECK(order.size() == 12 && all0, "random: the one ring, 12 times running (no limit of 3 with nothing else to pick)");
+    Drill q;
+    t = 0;
+    order = runSingle(q, DM_SEQUENCE, 5, s, 1, t);
+    CHECK(order.size() == 5, "in turn: the one ring, every time");
+    Drill c;
+    c.seed(3);
+    t = 0;
+    c.start(t, DM_CLOCK, 10, 10000, false, PROFILES[1]);
+    Drill::Outs o;
+    for (t = 10; t < 4000 && c.st != Drill::Lit; t += 10) o = c.tick(t, s, 1);
+    CHECK(o.count(Drill::Out::Light) == 1, "beat the clock: the one ring lights");
+    o = c.result(0, o.o[0].litSeq, true, 2500, t + 2500);
+    CHECK(c.st == Drill::Done && c.clockTime() == 2500, "and beats the clock in 2.5 s");
+    Drill v;
+    t = 0;
+    v.start(t, DM_VERSUS, 10, 10000, false, PROFILES[1]);
+    bool any = false;
+    for (t = 10; t < 10000; t += 10) any |= v.tick(t, s, 1).n > 0;
+    CHECK(!any && v.waitingForStick, "versus waits for a second ring (a slap or a repeat plays random instead)");
+}
+
+// ---------------------------------------------------------------- play without the phone
+static void testAutoPlay() {
+    printf("no phone: when a slap starts a run, and the repeats\n");
+    AutoPlay a;
+    CHECK(a.setting == PLAY_REPEAT, "slap + repeat is the default");
+    CHECK(a.takesPoke(Drill::Idle, 0), "switched on: a slap starts a run");
+    for (uint8_t st : {Drill::Countdown, Drill::Gap, Drill::Lit})
+        CHECK(!a.takesPoke(st, 50000), "not during a run (state %d)", st);
+    a.finished(10000, true);
+    CHECK(!a.takesPoke(Drill::Done, 11999), "not in the 2 s after a run ends (the last slap's follow-through)");
+    CHECK(a.takesPoke(Drill::Done, 12000), "then a slap starts the next one early");
+    CHECK(a.repeating(Drill::Done) && a.nextIn(12000) == 13000, "the next starts by itself 15 s after the end");
+    CHECK(!a.due(Drill::Done, 24999) && a.due(Drill::Done, 25000), "at 15 s, not before");
+    a.cancel();
+    CHECK(!a.repeating(Drill::Done) && !a.due(Drill::Done, 30000), "stopped (or started again): no repeat waiting");
+    a.finished(40000, false);
+    CHECK(!a.repeating(Drill::Done) && !a.due(Drill::Done, 60000), "a run nobody hit: no repeat");
+    CHECK(a.takesPoke(Drill::Done, 42000), "but a slap still starts one");
+    a.setting = PLAY_SLAP;
+    a.finished(50000, true);
+    CHECK(!a.repeating(Drill::Done) && a.takesPoke(Drill::Done, 52000), "slap a ring: no repeat, a slap starts one");
+    a.setting = PLAY_PHONE;
+    CHECK(!a.takesPoke(Drill::Idle, 0) && !a.takesPoke(Drill::Done, 60000) && !a.repeating(Drill::Done),
+          "phone only: no slap starts, no repeat");
+    a.setting = 9;
+    CHECK(!a.takesPoke(Drill::Idle, 0), "a bad setting starts nothing");
+
+    // the hub's loop: run, rest, run, until a run nobody hits
+    StickView s[2];
+    setRings(s, 2, true);
+    AutoPlay h;
+    Drill d;
+    d.seed(11);
+    uint32_t t = 0;
+    runSingle(d, DM_RANDOM, 5, s, 2, t);
+    CHECK(d.st == Drill::Done, "first run done");
+    h.finished(t, d.hits > 0);
+    uint32_t end = t, started = 0;
+    for (; t < end + 20000 && !started; t += 10)
+        if (h.due(d.st, t)) { d.start(t, DM_RANDOM, 5, 0, false, PROFILES[1]); h.cancel(); started = t; }
+    CHECK(started == end + 15000, "the next run starts by itself 15 s later (%u)", started - end);
+    // nobody hits: every target runs out
+    for (; d.st != Drill::Done && t < end + 200000; t += 10) d.tick(t, s, 2);
+    CHECK(d.st == Drill::Done && d.hits == 0 && d.misses == 5, "nobody playing: 5 misses");
+    h.finished(t, d.hits > 0);
+    bool again = false;
+    for (uint32_t u = t; u < t + 60000; u += 100) again |= h.due(d.st, u);
+    CHECK(!again, "and then it waits for a slap");
+}
+
+static void testPoke() {
+    printf("no phone: a ring's slap to start\n");
+    Poke p;
+    CHECK(p.update(true, MODE_DOWN, true) == 0 && !p.armed, "on its edge or face down: not armed");
+    CHECK(p.update(true, MODE_STAND, false) == 0 && !p.armed, "not ready yet: not armed");
+    CHECK(p.update(false, MODE_STAND, true) == 0 && !p.armed, "the hub isn't taking a slap: not armed");
+    CHECK(p.update(true, MODE_STAND, true) == 1 && p.armed, "lying, ready: armed");
+    CHECK(p.update(true, MODE_STAND, false) == 0 && p.armed, "stays armed while it moves (the slap itself)");
+    CHECK(p.update(true, MODE_HANG, true) == -1 && !p.armed, "lifted onto the rig: disarmed");
+    CHECK(p.update(true, MODE_HANG, true) == 1 && p.pose == MODE_HANG, "hanging, ready: armed again");
+    CHECK(p.update(false, MODE_HANG, true) == -1, "the hub stops taking slaps: disarmed");
+    p.update(true, MODE_STAND, true);
+    p.hit(1000);
+    CHECK(!p.armed && p.pending, "a hit: waiting to confirm it");
+    CHECK(p.update(true, MODE_STAND, true) == 0 && !p.armed, "not armed again meanwhile");
+    CHECK(!p.confirm(1699, MODE_STAND, true), "waits 0.7 s");
+    CHECK(p.confirm(1700, MODE_STAND, true) && !p.pending, "still lying and still: start");
+    CHECK(!p.confirm(1800, MODE_STAND, true), "once");
+    p.update(true, MODE_STAND, true);
+    p.hit(2000);
+    CHECK(!p.confirm(2700, MODE_DOWN, true), "picked up (not lying any more): no start");
+    p.update(true, MODE_STAND, true);
+    p.hit(3000);
+    CHECK(!p.confirm(3700, MODE_STAND, false), "still moving (carried flat): no start");
+    p.update(true, MODE_STAND, true);
+    p.hit(4000);
+    p.cancel();
+    CHECK(!p.armed && !p.pending && !p.confirm(5000, MODE_STAND, true), "the countdown started meanwhile: nothing to send");
+    Poke q;
+    q.hit(5);
+    CHECK(!q.pending, "a hit while not armed is nothing");
+}
+
+// A ring that does what the sketch's pokeLoop() does, every 5 ms, on the simulated sensor
+struct PokeRing : Ring {
+    Poke p;
+    bool want = true;
+    int sent = 0;
+    uint32_t sentAt = 0;
+    uint8_t pose() { return m.hanging() ? (uint8_t)MODE_HANG : (tap.lying(m) ? (uint8_t)MODE_STAND : (uint8_t)MODE_DOWN); }
+    void step(const Sample &x) {
+        m.update(x);
+        Event e = m.hanging() ? r.update(m) : tap.update(m, x);
+        if (e.kind == Ev::Hit && p.armed) p.hit(x.t);
+        uint8_t ps = pose();
+        bool rdy = ps == MODE_HANG ? r.ready(m) : (ps == MODE_STAND && tap.ready(m));
+        int a = p.update(want, ps, rdy);
+        if (a > 0) { if (ps == MODE_HANG) r.light(x.t); else tap.light(x.t); }
+        else if (a < 0) { r.unlight(); tap.unlight(); }
+        if (p.confirm(x.t, ps, ps == MODE_HANG || m.still)) { sent++; sentAt = x.t; }
+    }
+    // lying at tilt ang(t), rotating at rate(t); jolts: (time, g)
+    template <class A, class R>
+    void lieP(uint32_t until, const std::vector<std::pair<uint32_t, float>> &jolts, A ang, R rate) {
+        for (; t < until; t += 5) {
+            float z = 0;
+            for (auto &j : jolts) z += wobble(t, j.first, j.second);
+            step(s.read(t, false, ang(t), rate(t), v3(0, 0, z)));
+        }
+    }
+    void lieP(uint32_t until, const std::vector<std::pair<uint32_t, float>> &jolts = {}) {
+        lieP(until, jolts, [](uint32_t) { return 0.0f; }, [](uint32_t) { return 0.0f; });
+    }
+};
+
+static void testPokeRing() {
+    printf("no phone: slapping a ring that isn't lit\n");
+    PokeRing k;
+    k.tap.tapG = 1.2f;
+    k.lieP(1000);
+    CHECK(k.p.armed, "lying still: armed");
+    k.lieP(3000, {{1500, 3.0f}});
+    CHECK(k.sent == 1 && k.sentAt >= 2200 && k.sentAt <= 2250, "a slap: start, %u ms later", k.sentAt - 1500);
+    CHECK(k.p.armed, "it arms again once it's ready");
+    k.lieP(5000, {{4000, 0.4f}});
+    CHECK(k.sent == 1, "a kid landing nearby (0.4 g) doesn't start one");
+
+    PokeRing u;
+    u.tap.tapG = 1.2f;
+    u.lieP(1000);
+    // picked up to be hung: a 2.5 g grab, then it tips up to 80 degrees over 0.4 s
+    auto ang = [](uint32_t t) { return t < 1550 ? 0.0f : (t < 1950 ? (t - 1550) * 0.2f : 80.0f); };
+    auto rate = [](uint32_t t) { return t >= 1550 && t < 1950 ? 200.0f : 0.0f; };
+    u.lieP(1600, {{1500, 2.5f}}, ang, rate);
+    CHECK(u.p.pending, "the grab counts as a slap...");
+    u.lieP(3000, {{1500, 2.5f}}, ang, rate);
+    CHECK(u.sent == 0 && !u.p.pending, "...but it's tipped up by the time it's checked: no start (tilt %.0f)", u.m.tilt);
+
+    PokeRing w;
+    w.want = false;
+    w.lieP(1000);
+    w.lieP(3000, {{1500, 3.0f}});
+    CHECK(!w.p.armed && w.sent == 0, "while a run is on (or phone only): a slap does nothing");
+
+    // hung on the rig: a slap on the face
+    PokeRing h;
+    h.r.jumpDps = 45;
+    Pendulum pd;
+    pd.f = 1.03f;
+    auto run = [&](uint32_t until, uint32_t kickAt, float kick) {
+        for (; h.t < until; h.t += 5) {
+            if (h.t == kickAt) pd.rate += kick;
+            pd.step(0.005f);
+            h.step(h.s.read(h.t, true, pd.phi, pd.rate));
+        }
+    };
+    run(1500, 0, 0);
+    CHECK(h.p.armed && h.p.pose == MODE_HANG, "hanging still: armed");
+    run(3500, 2000, 70);
+    CHECK(h.sent == 1 && h.sentAt - 2000 < 900, "a slap on the hung ring: start, %u ms later", h.sentAt - 2000);
+}
+
 int main() {
 #ifdef SENSOR_LSM6DS
     printf("sensor model: LSM6DS (67 Hz gyro filter)\n");
@@ -897,6 +1092,10 @@ int main() {
     testRingLockout();
     testRingHanging();
     testRingBusyRig();
+    testSingleRing();
+    testAutoPlay();
+    testPoke();
+    testPokeRing();
     printf("\n%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

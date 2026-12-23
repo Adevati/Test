@@ -281,7 +281,7 @@ function render(now){
   case 'miss':if(Math.floor(t/140)%2===0)range(0,N,C.RED,1);break;
   case 'countdown':{const s=Math.min(2,Math.floor(t/1000)),lim=(3-s)/3,ms=t%1000,k=ms<600?1-ms/600:0;for(let i=0;i<N;i++)if(K[i]<lim)setLed(i,C.WHITE,k);break}
   case 'show':range(0,N,state.target,0.8);break;
-  default:range(0,N,state.target,0.03+0.07*pulse(now,3000));   // idle: the ring breathes softly
+  default:{const h=(now%3000)/3000;for(let i=0;i<N;i++){let d=h-K[i];d-=Math.floor(d);if(d<0.2)setLed(i,state.target,0.3*(1-d/0.2))}}   // waiting: "slap me to start", a light runs round once every 3 s (looks.h ringComet)
   }
 }
 function setLook(l,now){state.look=l;state.lookT0=now}

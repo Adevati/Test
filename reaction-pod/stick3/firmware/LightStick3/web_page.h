@@ -51,6 +51,9 @@ details summary{cursor:pointer;color:var(--mute);padding:8px 0}
 <div class="card" id="vsbox" hidden><div id="teams"></div>
 <div class="vs" style="margin-top:8px"><div class="b"><b id="sb">0</b><span class="small">blue wins</span></div><div class="small">vs</div><div class="o"><b id="so">0</b><span class="small">orange wins</span></div></div>
 <button class="btn" id="swap">Swap teams</button><button class="btn" id="scr">Reset score</button></div>
+<div class="small">Start a run</div>
+<div class="seg" id="pl"><button data-v="0">Phone only</button><button data-v="1">Slap a ring</button><button data-v="2">Slap + repeat</button></div>
+<div class="small" id="plhelp"></div>
 <button class="btn go" id="go">Start</button>
 <div id="msg"></div>
 <div class="card"><div class="big" id="last">-</div>
@@ -72,10 +75,12 @@ const post=(p)=>fetch(p,{method:'POST'}).then(()=>poll());
 function seg(id,v){for(const b of $(id).children)b.classList.toggle('on',b.dataset.v==String(v))}
 const sel=(id,d)=>$(id).dataset.sel??d;
 $('col').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!==undefined){seg('col',v);$('col').dataset.sel=v;post('/color?v='+v)}});
+$('pl').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!==undefined){seg('pl',v);$('pl').dataset.sel=v;post('/play?v='+v)}});
 $('md').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!==undefined){seg('md',v);$('md').dataset.sel=v;post('/mode?v='+v);if(S)draw()}});
 for(const id of['age','hits','secs'])$(id).addEventListener('click',e=>{const v=e.target.dataset.v;if(v!==undefined){seg(id,v);$(id).dataset.sel=v}});
 $('go').onclick=()=>{if(S&&S.st>=1&&S.st<=3)post('/stop');else post('/start?mode='+sel('md',S.md)+'&age='+sel('age',S.age)+'&hits='+sel('hits',S.nh)+'&secs='+sel('secs',S.secs)+'&color='+sel('col',S.col))};
 $('rst').onclick=()=>post('/stop');$('swap').onclick=()=>post('/swap');$('scr').onclick=()=>post('/score?a=reset');
+const PLHELP=['Only this page starts a run.','Slap any ring to start a run, no phone needed.','Slap any ring to start. After each run the next one starts by itself 15 s later, until a run nobody hits.'];
 const HELP=['One ring at a time, any ring. The same ring may come up to 3 times in a row.','One ring at a time, taking turns: ring 1, ring 2, ring 1…','Every ring lights at once and runs down together. Hit them all before the time runs out.','A race, side by side: one ring blue, one orange. Both run down together; the faster hit wins and glows green.'];
 $('cal').onclick=()=>post('/cal');$('tq').onclick=()=>post('/tune?a=quiet');$('ts').onclick=()=>post('/tune?a=slaps');
 $('tclr').onclick=()=>post('/tune?a=clear');
@@ -97,9 +102,9 @@ function nm(id){const i=S.s.findIndex(k=>k.id==id);return i<0?'?':(S.s[i].fl&64?
 // versus: which two race. During and after a race the hub says; before it, the first two in the list
 function teams(){const s=S;if(s.dm==3&&s.tb)return[s.tb,s.to];const on=s.s.filter(k=>k.on).map(k=>k.id);if(on.length<2)return[0,0];return s.sw?[on[1],on[0]]:[on[0],on[1]]}
 function draw(){
- const s=S;for(const[id,v]of[['md',s.md],['age',s.age],['hits',s.nh],['secs',s.secs],['col',s.col]])if(!$(id).dataset.sel)seg(id,v);
+ const s=S;for(const[id,v]of[['md',s.md],['age',s.age],['hits',s.nh],['secs',s.secs],['col',s.col],['pl',s.pl]])if(!$(id).dataset.sel)seg(id,v);
  const md=+sel('md',s.md),multi=md>=2,vs=md==3,run=s.st>=1&&s.st<=3,dm=run||s.st==4?s.dm:md;
- $('mdhelp').textContent=HELP[md];$('hits').hidden=multi;$('secs').hidden=!multi;$('colbox').hidden=vs;$('vsbox').hidden=!vs;
+ $('mdhelp').textContent=HELP[md];$('plhelp').textContent=PLHELP[+sel('pl',s.pl)];$('hits').hidden=multi;$('secs').hidden=!multi;$('colbox').hidden=vs;$('vsbox').hidden=!vs;
  const[tb,to]=teams();
  $('sticks').innerHTML=s.s.map((k,i)=>{const[c,t]=status(k);const tm=vs&&k.id==tb?'<span class="team tb">BLUE</span>':vs&&k.id==to?'<span class="team to">ORANGE</span>':'';return`<div class="card st"><span class="dot" style="background:${c}"></span><b>${k.fl&64?'Ring':'Stick'} ${i+1}${k.hub?' (hub)':''}${tm}<br><span class="small">${t}${k.mode==2?' · jump '+k.pk+' / bg '+k.bg:(k.fl&64&&k.pk?' · jolt '+(k.pk/100).toFixed(1)+' g':'')}</span></b><button class="btn mini" onclick="post('/find?id=${k.id}')">Find</button></div>`}).join('')||'<div class="card small">Looking for rings…</div>';
  $('teams').innerHTML=tb?`<span class="team tb">BLUE</span> ${nm(tb)} &nbsp; <span class="team to">ORANGE</span> ${nm(to)}`:'<span class="small">Versus needs two rings switched on.</span>';
@@ -114,6 +119,9 @@ function draw(){
   else if(s.st==4){msg=s.ct?'Beat the clock!':'Time ran out: '+s.hits+' of '+s.nl+' hit';big=s.ct?sec(s.ct):'✗'}}
  else{if(s.st==3){msg='Go!';big=left+' s'}
   else if(s.st==4){big=s.win==0?'BLUE WINS':s.win==1?'ORANGE WINS':s.win==2?'A TIE':'No hits';msg=s.t.map(x=>(x[1]==s.tb?'Blue ':'Orange ')+(x[0]?sec(x[0]):'miss')).join(' · ')}}
+ if(s.st==0&&s.pl)msg='Slap any ring to start';
+ else if(s.st==4&&s.nx)msg+=(msg?' · ':'')+'Next run in '+Math.ceil(s.nx/1000)+' s';
+ else if(s.st==4&&s.pl)msg+=(msg?' · ':'')+'Slap a ring to go again';
  $('msg').textContent=msg;$('last').textContent=big;
  $('last').style.color=dm==3&&s.st==4?(s.win==0?'#6f8cff':s.win==1?'var(--orange)':'var(--ok)'):'';
  $('stats').hidden=dm>=2;$('avg').textContent=sec(s.avg);$('best').textContent=sec(s.best);$('miss').textContent=s.misses;

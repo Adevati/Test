@@ -337,13 +337,33 @@ In random and in turn:
 
 **A hit stays green for 15 s,** or until that stick lights again, a new Start, or **Reset lights** on the phone page.
 
+**One on its own works too.** Random, in turn and beat the clock all run with a single ring or stick. Versus needs two.
+
+### No phone needed
+
+Out of the box, kids can play without the phone:
+1. Switch the rings on and set them out. While a ring waits, a light runs round it (a stick's cap breathes quickly): **slap me to start**.
+2. **Slap any ring.** The white countdown starts, and the run uses the last settings from the phone page. Until you change them, that's random, 10 hits, ages 9–14, cyan.
+3. When the run ends, the hits glow green. **15 s later the next run starts by itself,** with the countdown. Slap a ring to go sooner (from 2 s after the end).
+4. A run that nobody hits means nobody's playing. The repeats stop, and the rings wait for a slap again. Or just switch them off.
+
+Notes:
+- If versus was last chosen and only one ring is on, a slap plays random instead.
+- Only a ring lying flat and still, or hanging settled, takes a slap. A ring picked up or carried doesn't start a run.
+- The phone page's **Start a run** setting changes this:
+  - **Phone only:** only Start on the page starts a run.
+  - **Slap a ring:** a slap starts a run, with no repeats.
+  - **Slap + repeat:** the default, as above.
+- **Reset lights** on the page also stops the repeats.
+
 ### The colours
 
 Pick on the phone page: **cyan, blue, purple, pink, orange** or **mix**. Mix picks a new colour each time and never the same one twice in a row. None of them looks like hit green, miss red or the white countdown. Versus always uses team blue and team orange.
 
 ### What the lights mean
 
-- **The cap breathing slowly and dimly:** on and ready.
+- **The cap breathing quickly and brighter (a ring: a light running round it):** slap me to start a run.
+- **The cap breathing slowly and dimly:** on and ready, with the phone page set to Phone only.
 - **The cap steady and dim:** a drill is running, and it's waiting its turn.
 - **The blade lit, draining from the top, and the cap bright:** hit me!
 - **Green, flashing then held for 15 s:** hit. **Fast red blinks:** miss.

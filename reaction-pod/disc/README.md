@@ -198,7 +198,7 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    - Trim every tail flush.
    - To unplug something later, snip its tie and use a new one.
 9. **Test.**
-   - Press the switch on (through the back). The ring should breathe at 12 o'clock. Switch off.
+   - Press the switch on (through the back). A dot should breathe at 12 o'clock for a moment, then a light runs round the ring (it's the hub, waiting for a slap). Switch off.
    - Plug a USB-C charger into the socket on the back. The bank's lights should show it charging.
 10. **Diffuser.**
     - **PETG:** turn it so its 3 lugs drop into the 3 gaps in the rim. Push down and **twist 30° clockwise**, until the 2 notches in its inner edge are at **3 and 9 o'clock**. The lugs are then under the rim, so it can't lift off.
@@ -235,13 +235,18 @@ The ring runs the stick's firmware with one setting changed. Sticks and rings wo
   - A target drains round the ring like a clock, back to 12.
   - The 3-2-1 countdown, in white, fills the whole ring, then two thirds, then a third.
   - A hit flashes green, then stays green for 15 s, or until the ring lights again or you tap **Reset lights**.
-  - Idle, a dot breathes at 12 o'clock.
+  - Waiting for a slap to start, a light runs round the ring once every 3 s (with the phone page set to Phone only, a dot breathes at 12 o'clock instead).
   - Face down, it blinks red: turn it over. On its edge, the dot blinks red: lay it flat.
 - **The drills** (phone page; details in the [stick guide](../stick3/README.md#the-drills)):
   - **Random:** one ring at a time, either ring, the same one up to 3 times in a row.
   - **In turn:** ring 1, 2, 1, 2…
   - **Beat the clock:** both rings light at once and drain together over 10–90 s. Hit both before they run out.
   - **Versus:** ring 1 team blue, ring 2 team orange (**Swap teams** swaps them). They light together; the faster hit glows green, the other its team colour. The page keeps the score.
+  - **One ring on its own** plays random, in turn and beat the clock.
+- **No phone needed** (details in the [stick guide](../stick3/README.md#no-phone-needed)):
+  - Slap any ring to start a run with the last settings.
+  - The next run starts by itself 15 s after each one, until a run nobody hits.
+  - The phone page's **Start a run** setting turns this down to a slap only, or off.
 - **The phone page** says Ring on its card, and shows the last jolt in g while it lies. Use that to tune:
   - slap it gently, and watch the reading;
   - if gentle slaps don't count, lower `tapCg` for that age in `PROFILES` (`stick_core.h`), in hundredths of a g.

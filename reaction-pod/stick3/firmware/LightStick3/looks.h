@@ -108,6 +108,7 @@ struct View {
     bool moving = false;     // being carried or set out
     bool leaning = false;    // standing, but not level
     bool drill = false;      // a drill is running: waiting its turn
+    bool invite = false;     // no drill, and a slap starts one: "slap me"
     uint32_t stillFor = 0;   // ms it has been still
 };
 
@@ -197,6 +198,8 @@ inline void renderLook(Frame &f, const View &v) {
             if ((now / 700) % 2) f.fill(RED, 0.2f);
         } else if (v.drill) {
             f.capRing(v.cap, 0.10f);                                 // waiting its turn
+        } else if (v.invite) {
+            f.capRing(v.cap, 0.06f + 0.24f * pulse(now, 1500));      // slap me to start: a quicker, brighter breath
         } else {
             f.capRing(v.cap, 0.03f + 0.09f * pulse(now, 3000));      // idle: the cap breathes slowly
         }
@@ -243,6 +246,18 @@ inline void ringDot(Frame &f, Rgb c, float k) {
     for (int i = 0; i < f.n; i++) {
         float d = ringClock(i);
         if (d < 0.03f || d > 0.97f) f.set(i, c, k);
+    }
+}
+// "Slap me to start": a comet running clockwise round the ring once every INVITE_MS, its tail a fifth of
+// the way round, fading behind it.
+const uint32_t INVITE_MS = 3000;
+const float INVITE_TAIL = 0.2f, INVITE_K = 0.3f;
+inline void ringComet(Frame &f, uint32_t now, Rgb c) {
+    float head = (float)(now % INVITE_MS) / (float)INVITE_MS;
+    for (int i = 0; i < f.n; i++) {
+        float d = head - ringClock(i);           // how far behind the head, round the clock
+        d -= floorf(d);
+        if (d < INVITE_TAIL) f.set(i, c, INVITE_K * (1.0f - d / INVITE_TAIL));
     }
 }
 // The climb's LEDs light less of the bevel each: drive them brighter.
@@ -299,6 +314,8 @@ inline void renderRingLook(Frame &f, const View &v) {
             if ((now / 700) % 2) ringDot(f, RED, 0.3f);
         } else if (v.drill) {
             ringDot(f, v.cap, 0.10f);
+        } else if (v.invite) {
+            ringComet(f, now, v.cap);                            // slap me to start
         } else {
             ringDot(f, v.cap, 0.03f + 0.09f * pulse(now, 3000));  // idle: 12 o'clock breathes slowly
         }

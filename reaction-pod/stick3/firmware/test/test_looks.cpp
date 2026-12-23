@@ -456,6 +456,78 @@ static void testRingPower() {
     CHECK(cappedMa() > LED_MAX_MA * 0.97f, "a lit ring uses the whole budget (%.0f mA)", cappedMa());
 }
 
+static void testInvite() {
+    printf("no phone: slap me to start\n");
+    // the ring: a comet round the clock, a fifth of the way round, once every 3 s
+    View v = base(L_IDLE, 0);
+    v.invite = true;
+    v.cap = TARGETS[3].c;
+    double sum = 0;
+    int n = 0, fewest = N, most = 0;
+    float prevHead = -1, moved = 0;
+    bool dim = true;
+    for (uint32_t now = 0; now < 3000; now += 10, n++) {
+        v.now = now;
+        renderRing(ring, v);
+        int c = countLit();
+        if (c < fewest) fewest = c;
+        if (c > most) most = c;
+        int hi = 0, hv = -1;
+        for (int i = 0; i < N; i++) {
+            int b = buf[i * 3] + buf[i * 3 + 1] + buf[i * 3 + 2];
+            if (b > hv) { hv = b; hi = i; }
+            if (i < RING_JOG0 || i >= RING_JOG1)
+                dim = dim && buf[i * 3] <= (uint8_t)(255 * INVITE_K) + 1 && buf[i * 3 + 2] <= (uint8_t)(200 * INVITE_K) + 1;
+        }
+        float head = ringClock(hi);
+        if (prevHead >= 0) { float d = head - prevHead; d -= floorf(d); if (d < 0.5f) moved += d; }
+        prevHead = head;
+        sum += frameMilliamps(buf, N, LED_MA_PER_CH, LED_IDLE_MA);
+    }
+    CHECK(fewest >= 22 && most <= 34, "a comet of %d-%d LEDs (a fifth of the ring is about 29)", fewest, most);
+    CHECK(moved > 0.9f && moved < 1.1f, "it goes round once in 3 s (%.2f turns)", moved);
+    CHECK(dim, "at most 30 %% brightness");
+    float ma = (float)(sum / n) - N * LED_IDLE_MA;
+    printf("  slap me to start: %.0f mA average over standby\n", ma);
+    CHECK(ma < 200, "cheap enough to wait all day (%.0f mA)", ma);
+    v.now = 750;
+    renderRing(ring, v);
+    int at = -1, best = -1;
+    for (int i = 0; i < N; i++) { int b = buf[i * 3] + buf[i * 3 + 2]; if (b > best) { best = b; at = i; } }
+    CHECK(fabsf(ringClock(at) - 0.25f) < 0.03f, "at 0.75 s its head is at 3 o'clock: clockwise (%.3f)", ringClock(at));
+    // the warnings come first, and a running drill shows its usual dot
+    View w = base(L_IDLE, 0);
+    w.invite = true;
+    w.fallen = true;
+    w.now = 400;
+    renderRing(ring, w);
+    CHECK(countLit() == N && is(0, RED, 0.25f), "face down: still the red warning");
+    w = base(L_IDLE, 0);
+    w.invite = true;
+    w.leaning = true;
+    w.now = 700;
+    renderRing(ring, w);
+    for (int i = 0; i < N; i++) if (lit(i)) CHECK(nearTwelve(ringClock(i), 0.035f), "on its edge: the red dot, not the comet");
+    w = base(L_IDLE, 0);
+    w.invite = true;
+    w.drill = true;
+    renderRing(ring, w);
+    CHECK(countLit() >= 5 && countLit() <= 20, "a drill running: the waiting dot (%d)", countLit());
+    View hit = base(L_HIT, 5000);
+    hit.invite = true;
+    renderRing(ring, hit);
+    CHECK(countLit() == N && is(0, GREEN, 0.5f), "a hit's green hold isn't cut short");
+    // the stick: its cap breathes quicker and brighter
+    View st = base(L_IDLE, 0);
+    st.invite = true;
+    st.now = 750;
+    render(f, st);
+    CHECK(countLit(0, N - CAP) == 0 && countLit(N - CAP, N) == CAP, "stick: the cap only");
+    const uint8_t *cp = buf + (N - 1) * 3;
+    CHECK(abs(cp[0] - (int)(st.cap.r * 0.3f)) <= 1 && abs(cp[1] - (int)(st.cap.g * 0.3f)) <= 1 && abs(cp[2] - (int)(st.cap.b * 0.3f)) <= 1,
+          "stick: the cap at 30 %% at the top of its breath (%d %d %d)", cp[0], cp[1], cp[2]);
+}
+
 int main() {
     testLayout();
     testTarget();
@@ -468,6 +540,7 @@ int main() {
     testRingLooks();
     testRingStates();
     testRingPower();
+    testInvite();
     printf("\n%d checks, %d failed\n", checks, failures);
     return failures ? 1 : 0;
 }
