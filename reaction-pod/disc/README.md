@@ -153,9 +153,12 @@ Do the board's bench test first, on the table. **Step by step, with every click:
    - Leave its plug loose for now (step 7).
 3. **Strip.** Look at the base from the front, eye at 12 o'clock.
    1. Start at the **slot just left of 12 o'clock**, near the bottom of the wall. Push the strip's input plug (and its spare wires, if it has any) through the slot into the bay.
-   2. Peel the backing off as you go. Stick the strip to the wall, LEDs facing out, **with its lower edge on the ledge** at the bottom of the wall.
+   2. Peel the backing off as you go. Stick the strip to the wall, LEDs facing out, **with its lower edge on the ledge** at the bottom of the wall. It stands on its edge, like a label round a can: it bends that way easily. Never bend it sideways, in its own plane: it won't go, and forcing it can crack its copper.
    3. Wind **anticlockwise** (toward 9 o'clock) once round. Its own tape holds it.
    4. Back at 12 o'clock, the strip climbs: angle it up across the gap at 12 o'clock so it comes round again **right on top of the first turn**.
+      - It rises 13 mm in about 4 cm, so don't try to keep that part flat on the wall: that would bend it sideways.
+      - Leave the backing on the climb's 4 cm (its 6 LEDs) and let it lift off the wall and twist a little as it rises. Up to 3–4 mm off the wall is fine: the diffuser is 14 mm or more away there.
+      - Stick it down again once it's on top of the first turn. The top turn's upper edge must lie flat against the wall: the seat that holds the diffuser starts just above it.
    5. Wind the second turn round, its lower edge on top of the first turn's upper edge.
    6. It ends just right of 12 o'clock. Push the far end's plug (and any spare wires) through the **slot just past the end**, near the top of the wall.
    7. If your strip has spare red and white wires (many don't), tape over their bare ends at both ends, each one on its own.
