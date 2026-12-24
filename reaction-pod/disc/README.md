@@ -13,7 +13,7 @@ A glowing ring 215 mm (8.5 in) across: a black striker with a halo of light roun
 - Built to take a beating: every cable is zip-tied to an anchor in the floor near its plug, so a slap, kick or drop can't pull a plug out.
 - It lies on the ground on 4 squashy TPU feet, or hangs on the rig from the eye at 12 o'clock.
 
-3D viewer: [`index.html`](index.html). Printable assembly and setup guide, with a picture for each step: [`halo-ring-guide.pdf`](halo-ring-guide.pdf) (half-letter, 5.5 × 8.5 in).
+3D viewer: [`index.html`](index.html). Printable assembly and setup guide, with a picture for each step: [`halo-ring-guide.pdf`](halo-ring-guide.pdf) (half-letter, 5.5 × 8.5 in). Operating instructions for running a session, with a card for the kids: [`halo-ring-operating.pdf`](halo-ring-operating.pdf).
 
 ### What you need for one ring
 
